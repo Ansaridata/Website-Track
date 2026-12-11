@@ -1,0 +1,42 @@
+name: Fetch Portal Updates
+
+on:
+  schedule:
+    - cron: '0 */4 * * *'
+  workflow_dispatch:
+  push:
+    paths:
+      - 'sources.json'
+
+permissions:
+  contents: write
+
+jobs:
+  scrape-updates:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Fetch latest updates
+        env:
+          NODE_TLS_REJECT_UNAUTHORIZED: '0'
+        run: node scripts/fetch-updates.mjs
+
+      - name: Commit updated feed data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/updates.json
+          if git diff --staged --quiet; then
+            echo "No changes to commit."
+          else
+            git commit -m "chore: update portal feeds"
+            git push
+          fi
