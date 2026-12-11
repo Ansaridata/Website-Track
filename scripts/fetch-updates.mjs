@@ -8,7 +8,7 @@ import crypto from 'node:crypto';
 
 const SOURCES_PATH = path.resolve('sources.json');
 const DATA_PATH = path.resolve('data/updates.json');
-const MAX_STORED_ITEMS = 800;
+const MAX_STORED_ITEMS = 900;
 const BATCH_SIZE = 8;
 const FETCH_TIMEOUT_MS = 22000;
 
@@ -25,7 +25,7 @@ const DEFAULT_HEADERS = {
 };
 
 const GENERIC_ICON_PATTERN =
-  /(?:^|\/|_|-)(?:pdf|icon|logo|download|spacer|arrow|bullet|doc|file|new\.gif)(?:[_.-]|$)|\.ico(?:$|\?)|\.svg(?:$|\?)|pdf[_-]?icon/i;
+  /(?:^|\/|_|-)(?:pdf|icon|logo|download|spacer|arrow|bullet|doc|file|new\.gif|gstatic|googleusercontent)(?:[_.-]|$)|\.ico(?:$|\?)|\.svg(?:$|\?)|pdf[_-]?icon/i;
 
 function formatIstTimestamp(date = new Date()) {
   const parts = new Intl.DateTimeFormat('en-GB', {
@@ -52,17 +52,57 @@ function readJsonSafe(filePath, fallback) {
   }
 }
 
-async function fetchText(url, extraHeaders = {}) {
+async function fetchText(url, extraHeaders = {}, timeoutMs = FETCH_TIMEOUT_MS) {
   const response = await fetch(url, {
     redirect: 'follow',
     headers: { ...DEFAULT_HEADERS, ...extraHeaders },
-    signal: AbortSignal.timeout(FETCH_TIMEOUT_MS)
+    signal: AbortSignal.timeout(timeoutMs)
   });
 
   if (response.status >= 200 && response.status < 400) {
     return await response.text();
   }
   return '';
+}
+
+async function enrichArticleMetadata(item) {
+  if (!item || !item.link || !/^https?:\/\//i.test(item.link)) return item;
+  if (/\.pdf(?:[?#].*)?$/i.test(item.link)) return item;
+  if (/news\.google\.com/i.test(item.link)) return item;
+  if (item.imageUrl && (item.summary || '').length > 260) return item;
+
+  try {
+    const html = await fetchText(item.link, {}, 9000);
+    if (!html) return item;
+
+    if (!item.imageUrl) {
+      const img = extractImageUrl(html, item.link);
+      if (img) item.imageUrl = img;
+    }
+
+    if ((item.summary || '').length < 240) {
+      const descMatch =
+        /<meta[^>]+(?:name|property)=["'](?:description|og:description|twitter:description)["'][^>]+content=["']([^"']+)["']/i.exec(html) ||
+        /<meta[^>]+content=["']([^"']+)["'][^>]+(?:name|property)=["'](?:description|og:description|twitter:description)["']/i.exec(html);
+
+      const pMatches = [...html.matchAll(/<p[^>]*>([\s\S]*?)<\/p>/gi)]
+        .map((m) => cleanHtmlText(m[1]))
+        .filter((t) => t.length >= 65 && !/cookie|subscribe|sign in|all rights reserved|privacy policy/i.test(t))
+        .slice(0, 3);
+
+      const metaDesc = descMatch ? cleanHtmlText(descMatch[1]) : '';
+      const combined = [metaDesc, ...pMatches]
+        .filter(Boolean)
+        .filter((v, idx, arr) => arr.indexOf(v) === idx)
+        .join('\n\n')
+        .slice(0, 950);
+
+      if (combined.length > (item.summary || '').length) {
+        item.summary = combined;
+      }
+    }
+  } catch {}
+  return item;
 }
 
 async function fetchPubMedFallback(rawUrl) {
@@ -169,13 +209,7 @@ async function fetchGoogleNewsFallback(cfg) {
       `https://news.google.com/rss/search?q=${encodeURIComponent(queryStr)}&hl=en-IN&gl=IN&ceid=IN:en`;
     const xml = await fetchText(newsUrl);
     if (xml) {
-      const parsed = parseRssContent(xml, newsUrl).slice(0, 15);
-      return parsed.map((item) => ({
-        ...item,
-        summary: item.summary
-          ? `${item.summary}\n(Fetched via Google News index for ${cfg.sourceName})`
-          : `Indexed update for ${cfg.sourceName}`
-      }));
+      return parseRssContent(xml, newsUrl).slice(0, 15);
     }
   } catch (err) {
     console.warn(`Google News fallback error for ${cfg.sourceName}:`, err.message);
@@ -235,7 +269,7 @@ function parseHtmlContent(html, baseUrl, sourceName) {
     items.push({
       title,
       link: fullUrl,
-      summary: 'Table Row Details: ' + rowPlainText,
+      summary: rowPlainText,
       pubDate: dateMatch ? dateMatch[1] : '',
       imageUrl: extractImageUrl(rowHtml, baseUrl)
     });
@@ -328,7 +362,7 @@ function parseHtmlContent(html, baseUrl, sourceName) {
         link: fullUrl,
         summary: isPdf
           ? 'Direct PDF notice detected on ' + sourceName
-          : 'Extracted from ' + sourceName,
+          : 'Published on ' + sourceName,
         pubDate: '',
         imageUrl: extractImageUrl(anchorMatch[0], baseUrl)
       });
@@ -575,7 +609,7 @@ async function main() {
   );
 
   const nowStr = formatIstTimestamp(new Date());
-  const newItems = [];
+  const candidateItems = [];
 
   for (let i = 0; i < activeConfigs.length; i += BATCH_SIZE) {
     const batch = activeConfigs.slice(i, i + BATCH_SIZE);
@@ -614,21 +648,29 @@ async function main() {
         if (existingKeys.has(uniqueKey)) continue;
         existingKeys.add(uniqueKey);
 
-        newItems.push({
+        candidateItems.push({
           id: crypto.randomUUID().slice(0, 8),
           timestamp: nowStr,
           category: cfg.category,
           source: cfg.sourceName,
           title: item.title,
           link: item.link,
-          summary:
-            item.summary ||
-            'Click "Open Portal / PDF" to view the full document.',
+          summary: item.summary || '',
           pubDate: item.pubDate || nowStr.split(' ')[0],
           imageUrl: item.imageUrl || ''
         });
       }
     }
+  }
+
+  // Enrich top new items with article meta description / paragraphs & og:image
+  const newItems = [];
+  for (let i = 0; i < candidateItems.length; i += BATCH_SIZE) {
+    const slice = candidateItems.slice(i, i + BATCH_SIZE);
+    const enriched = await Promise.all(
+      slice.map((it, idx) => (i + idx < 45 ? enrichArticleMetadata(it) : Promise.resolve(it)))
+    );
+    newItems.push(...enriched);
   }
 
   const mergedItems = [...newItems, ...existingItems].slice(0, MAX_STORED_ITEMS);
