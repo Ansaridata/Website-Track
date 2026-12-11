@@ -193,7 +193,6 @@ function parseHtmlContent(html, baseUrl, sourceName) {
   const datePattern =
     /\b(\d{1,2}[-/.]\d{1,2}[-/.]\d{2,4}|\d{4}[-/.]\d{1,2}[-/.]\d{1,2}|\d{1,2}\s+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*[\s,]+\d{4})\b/i;
 
-  // 1. Parse HTML table rows (<tr>)
   const rowRegex = /<tr[^>]*>([\s\S]*?)<\/tr>/gi;
   let rowMatch;
 
@@ -242,7 +241,6 @@ function parseHtmlContent(html, baseUrl, sourceName) {
     });
   }
 
-  // 2. Parse list items (<li>) with links/dates if table rows are sparse
   if (items.length < 5) {
     const liRegex = /<li[^>]*>([\s\S]*?)<\/li>/gi;
     let liMatch;
@@ -284,7 +282,6 @@ function parseHtmlContent(html, baseUrl, sourceName) {
     }
   }
 
-  // 3. Fallback to general <a> links & direct PDFs
   if (items.length < 5) {
     const anchorRegex =
       /<a[^>]+href=["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi;
@@ -418,10 +415,12 @@ function extractImageUrl(content, baseUrl) {
     .replace(/&amp;/gi, '&');
 
   const patterns = [
+    /<meta[^>]+(?:property|name)=["'](?:og:image|twitter:image)["'][^>]+content=["']([^"']+)["']/i,
+    /<meta[^>]+content=["']([^"']+)["'][^>]+(?:property|name)=["'](?:og:image|twitter:image)["']/i,
     /<media:thumbnail\b[^>]*\burl=["']([^"']+)["']/i,
     /<media:content\b[^>]*\burl=["']([^"']+)["']/i,
     /<enclosure\b[^>]*\burl=["']([^"']+)["']/i,
-    /<img\b[^>]*\b(?:src|data-src|data-original)=["']([^"']+)["']/i
+    /<img\b[^>]*\b(?:src|data-src|data-lazy-src|data-original)=["']([^"']+)["']/i
   ];
 
   for (const pattern of patterns) {
@@ -536,7 +535,6 @@ async function processSource(cfg) {
       extractedItems = parseHtmlContent(content, cfg.baseUrl, cfg.sourceName);
     }
 
-    // Automatic Google News fallback jab direct HTML/RSS 0 items de (JS-rendered ya blocked portals)
     if (extractedItems.length === 0) {
       console.log(`0 items from direct fetch for ${cfg.sourceName}, trying Google News fallback...`);
       extractedItems = await fetchGoogleNewsFallback(cfg);
