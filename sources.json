@@ -2,6 +2,15 @@
   {
     "active": true,
     "category": "Research",
+    "sourceName": "CDSCO Gazette Notifications",
+    "parserType": "HTML",
+    "url": "https://cdsco.gov.in/opencms/opencms/en/Notifications/Gazette-Notifications/",
+    "baseUrl": "https://cdsco.gov.in",
+    "keywordFilter": ""
+  },
+  {
+    "active": true,
+    "category": "Research",
     "sourceName": "CDSCO Latest Circulars",
     "parserType": "HTML",
     "url": "https://cdsco.gov.in/opencms/opencms/en/Latest-Circulars/",
@@ -64,6 +73,15 @@
   },
   {
     "active": true,
+    "category": "Research",
+    "sourceName": "ClinicalTrials.gov Oncology India",
+    "parserType": "RSS",
+    "url": "https://news.google.com/rss/search?q=site:clinicaltrials.gov+(oncology+OR+CAR-T+OR+India)&hl=en-IN&gl=IN&ceid=IN:en",
+    "baseUrl": "https://clinicaltrials.gov",
+    "keywordFilter": ""
+  },
+  {
+    "active": true,
     "category": "Regulatory",
     "sourceName": "Applied Clinical Trials",
     "parserType": "RSS",
@@ -87,6 +105,33 @@
     "parserType": "HTML",
     "url": "https://www.fda.gov/drugs/cancer-approvals/oncology-cancerhematologic-malignancies-approval-notifications",
     "baseUrl": "https://www.fda.gov",
+    "keywordFilter": ""
+  },
+  {
+    "active": true,
+    "category": "Regulatory",
+    "sourceName": "ICH-GCP & E6(R3) Guidelines",
+    "parserType": "RSS",
+    "url": "https://news.google.com/rss/search?q=(%22ICH+E6(R3)%22+OR+%22ICH+GCP%22+OR+%22NDCT+2019%22+OR+%22clinical+trial+audit%22)&hl=en-IN&gl=IN&ceid=IN:en",
+    "baseUrl": "https://www.ich.org",
+    "keywordFilter": ""
+  },
+  {
+    "active": true,
+    "category": "Regulatory",
+    "sourceName": "EMA Cell & Gene Therapy (ATMP)",
+    "parserType": "RSS",
+    "url": "https://news.google.com/rss/search?q=site:ema.europa.eu+(ATMP+OR+CAR-T+OR+%22gene+therapy%22+OR+oncology)&hl=en-IN&gl=IN&ceid=IN:en",
+    "baseUrl": "https://www.ema.europa.eu",
+    "keywordFilter": ""
+  },
+  {
+    "active": true,
+    "category": "Regulatory",
+    "sourceName": "CDSCO SEC & New Drug Approvals",
+    "parserType": "RSS",
+    "url": "https://news.google.com/rss/search?q=(%22CDSCO%22+OR+%22Subject+Expert+Committee%22)+(%22clinical+trial%22+OR+%22oncology%22+OR+%22biologics%22)&hl=en-IN&gl=IN&ceid=IN:en",
+    "baseUrl": "https://cdsco.gov.in",
     "keywordFilter": ""
   },
   {
@@ -118,11 +163,56 @@
   },
   {
     "active": true,
+    "category": "CART",
+    "sourceName": "ASH Hematology & CAR-T News",
+    "parserType": "RSS",
+    "url": "https://news.google.com/rss/search?q=(site:ashclinicalnews.org+OR+%22American+Society+of+Hematology%22)+(CAR-T+OR+lymphoma+OR+myeloma)&hl=en-IN&gl=IN&ceid=IN:en",
+    "baseUrl": "https://www.ashclinicalnews.org",
+    "keywordFilter": ""
+  },
+  {
+    "active": true,
+    "category": "CART",
+    "sourceName": "Cell & Gene Therapy Insights",
+    "parserType": "RSS",
+    "url": "https://news.google.com/rss/search?q=site:insights.bio+(CAR-T+OR+%22cell+therapy%22+OR+manufacturing)&hl=en-IN&gl=IN&ceid=IN:en",
+    "baseUrl": "https://www.insights.bio",
+    "keywordFilter": ""
+  },
+  {
+    "active": true,
     "category": "Academic",
     "sourceName": "Targeted Oncology",
     "parserType": "RSS",
     "url": "https://news.google.com/rss/search?q=site:targetedonc.com&hl=en-IN&gl=IN&ceid=IN:en",
     "baseUrl": "https://www.targetedonc.com",
+    "keywordFilter": ""
+  },
+  {
+    "active": true,
+    "category": "Academic",
+    "sourceName": "NCI Cancer Currents",
+    "parserType": "RSS",
+    "url": "https://news.google.com/rss/search?q=site:cancer.gov/news-events/cancer-currents-blog&hl=en-IN&gl=IN&ceid=IN:en",
+    "baseUrl": "https://www.cancer.gov",
+    "keywordFilter": ""
+  },
+  {
+    "active": true,
+    "category": "Academic",
+    "sourceName": "ASCO Daily News",
+    "parserType": "RSS",
+    "url": "https://news.google.com/rss/search?q=site:dailynews.ascopubs.org&hl=en-IN&gl=IN&ceid=IN:en",
+    "baseUrl": "https://dailynews.ascopubs.org",
+    "keywordFilter": ""
+  },
+  {
+    "active": true,
+    "category": "Academic",
+    "sourceName": "Tata Memorial & Indian Oncology",
+    "parserType": "RSS",
+    "url": "https://news.google.com/rss/search?q=(%22Tata+Memorial%22+OR+%22ACTREC%22)+(clinical+trial+OR+oncology+OR+research)&hl=en-IN&gl=IN&ceid=IN:en",
+    "baseUrl": "https://tmc.gov.in",
     "keywordFilter": ""
   },
   {
@@ -140,6 +230,24 @@
     "sourceName": "AI in Clinical Research",
     "parserType": "RSS",
     "url": "https://news.google.com/rss/search?q=(%22clinical+trials%22+OR+%22clinical+research%22)+(%22artificial+intelligence%22+OR+%22AI%22+OR+%22automation%22)&hl=en-IN&gl=IN&ceid=IN:en",
+    "baseUrl": "https://news.google.com",
+    "keywordFilter": ""
+  },
+  {
+    "active": true,
+    "category": "PMP & AI",
+    "sourceName": "Excel & Workflow Automation",
+    "parserType": "RSS",
+    "url": "https://news.google.com/rss/search?q=(%22Excel%22+OR+%22Power+Automate%22+OR+%22Power+BI%22)+(automation+OR+dashboard+OR+formula)&hl=en-IN&gl=IN&ceid=IN:en",
+    "baseUrl": "https://news.google.com",
+    "keywordFilter": ""
+  },
+  {
+    "active": true,
+    "category": "PMP & AI",
+    "sourceName": "AI Productivity & Agents",
+    "parserType": "RSS",
+    "url": "https://news.google.com/rss/search?q=(%22Gemini+AI%22+OR+%22AI+agents%22+OR+%22healthcare+AI%22)+India&hl=en-IN&gl=IN&ceid=IN:en",
     "baseUrl": "https://news.google.com",
     "keywordFilter": ""
   },
@@ -172,10 +280,37 @@
   },
   {
     "active": true,
+    "category": "Jobs",
+    "sourceName": "TMC & Govt Research Recruitment",
+    "parserType": "RSS",
+    "url": "https://news.google.com/rss/search?q=(%22Tata+Memorial+Centre%22+OR+%22ACTREC%22+OR+%22DBT%22+OR+%22BIRAC%22)+(recruitment+OR+vacancy+OR+walk-in)&hl=en-IN&gl=IN&ceid=IN:en",
+    "baseUrl": "https://tmc.gov.in",
+    "keywordFilter": ""
+  },
+  {
+    "active": true,
+    "category": "Finance",
+    "sourceName": "ET Wealth & Personal Finance",
+    "parserType": "RSS",
+    "url": "https://economictimes.indiatimes.com/wealth/rssfeeds/837555174.cms",
+    "baseUrl": "https://economictimes.indiatimes.com",
+    "keywordFilter": ""
+  },
+  {
+    "active": true,
+    "category": "Finance",
+    "sourceName": "LiveMint Money & Tax",
+    "parserType": "RSS",
+    "url": "https://www.livemint.com/rss/money",
+    "baseUrl": "https://www.livemint.com",
+    "keywordFilter": ""
+  },
+  {
+    "active": true,
     "category": "News",
-    "sourceName": "THE BETTER INDIA",
-    "parserType": "HTML",
-    "url": "https://thebetterindia.com/r",
+    "sourceName": "The Better India",
+    "parserType": "RSS",
+    "url": "https://thebetterindia.com/rss",
     "baseUrl": "https://thebetterindia.com",
     "keywordFilter": ""
   },
