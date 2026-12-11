@@ -1,1986 +1,806 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta
-    name="viewport"
-    content="width=device-width, initial-scale=1, viewport-fit=cover">
-
-  <title>Regulatory &amp; Clinical Intelligence Hub</title>
-
-  <link
-    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"
-    rel="stylesheet">
-  <link
-    href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css"
-    rel="stylesheet">
-
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f0f0f" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='110' fill='%232563eb'/%3E%3Ccircle cx='256' cy='256' r='115' fill='none' stroke='%23ffffff' stroke-width='36'/%3E%3Ccircle cx='256' cy='256' r='36' fill='%23ffffff'/%3E%3C/svg%3E" />
+  <title>Site Feed Tracker</title>
   <style>
-    :root {
-      --sidebar-width: 248px;
-      --accent-blue: #2563eb;
-      --accent-soft: #eff6ff;
-      --dark-slate: #0f172a;
-      --border-color: #e2e8f0;
-      --bg-page: #f8fafc;
-      --navbar-height: 56px;
-      --mobile-nav-height: 60px;
-    }
-
-    * {
-      box-sizing: border-box;
-    }
-
-    body {
-      background: var(--bg-page);
-      font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
-      color: #0f172a;
-      overflow-x: hidden;
-      margin: 0;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    /* Navbar */
-    .app-navbar {
-      background: var(--dark-slate);
-      height: var(--navbar-height);
-      position: sticky;
-      top: 0;
-      z-index: 1030;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-    }
-
-    .navbar-brand {
-      font-weight: 700;
-      font-size: 0.96rem;
-      letter-spacing: 0.1px;
-      color: #fff;
-    }
-
-    .sync-pill {
-      font-size: 0.72rem;
-      color: #cbd5e1;
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      padding: 4px 10px;
-      border-radius: 999px;
-      white-space: nowrap;
-    }
-
-    .btn-add-source {
-      background: #10b981;
-      border-color: #10b981;
-      color: #fff;
-      font-weight: 600;
-    }
-
-    .btn-add-source:hover {
-      background: #059669;
-      border-color: #059669;
-      color: #fff;
-    }
-
-    /* Main 3-Pane Workspace */
-    .workspace {
-      display: flex;
-      height: calc(100vh - var(--navbar-height));
-      overflow: hidden;
-    }
-
-    /* Sidebar */
-    .feedly-sidebar {
-      width: var(--sidebar-width);
-      flex-shrink: 0;
-      background: #fff;
-      border-right: 1px solid var(--border-color);
-      height: 100%;
-      overflow-y: auto;
-      padding: 14px 10px;
-      user-select: none;
-    }
-
-    .sidebar-section-label {
-      font-size: 0.68rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.8px;
-      color: #94a3b8;
-      padding: 14px 10px 6px;
-    }
-
-    .nav-item-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 7px 10px;
-      border-radius: 8px;
-      cursor: pointer;
-      color: #334155;
-      font-size: 0.84rem;
-      font-weight: 500;
-      margin-bottom: 2px;
-      transition: background 0.12s ease, color 0.12s ease;
-    }
-
-    .nav-item-row:hover {
-      background: #f1f5f9;
-      color: #0f172a;
-    }
-
-    .nav-item-row.active {
-      background: var(--accent-soft);
-      color: var(--accent-blue);
-      font-weight: 700;
-    }
-
-    .nav-item-row.category-row {
-      font-weight: 600;
-      color: #1e293b;
-      margin-top: 4px;
-    }
-
-    .nav-item-row.source-row {
-      padding-left: 26px;
-      font-size: 0.8rem;
-    }
-
-    .nav-count {
-      font-size: 0.72rem;
-      font-weight: 600;
-      color: #64748b;
-      background: #f1f5f9;
-      padding: 1px 7px;
-      border-radius: 999px;
-      margin-left: 6px;
-      flex-shrink: 0;
-    }
-
-    .nav-item-row.active .nav-count {
-      background: #dbeafe;
-      color: var(--accent-blue);
-    }
-
-    .chevron-btn {
-      padding: 2px 4px;
-      margin-right: 4px;
-      color: #94a3b8;
-      transition: transform 0.15s ease;
-    }
-
-    .chevron-btn.collapsed {
-      transform: rotate(-90deg);
-    }
-
-    /* Middle Feed Column */
-    .feed-column {
-      flex: 1;
-      min-width: 0;
-      height: 100%;
-      overflow-y: auto;
-      background: var(--bg-page);
-      border-right: 1px solid var(--border-color);
-      display: flex;
-      flex-direction: column;
-    }
-
-    .feed-toolbar {
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      background: rgba(248, 250, 252, 0.94);
-      backdrop-filter: blur(8px);
-      border-bottom: 1px solid var(--border-color);
-      padding: 12px 16px;
-    }
-
-    .feed-list-wrap {
-      padding: 12px 16px 24px;
-      flex: 1;
-    }
-
-    .filter-chips {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      overflow-x: auto;
-      scrollbar-width: none;
-    }
-
-    .filter-chips::-webkit-scrollbar {
-      display: none;
-    }
-
-    .chip-btn {
-      border: 1px solid #cbd5e1;
-      background: #fff;
-      color: #475569;
-      font-size: 0.76rem;
-      font-weight: 600;
-      padding: 4px 11px;
-      border-radius: 999px;
-      cursor: pointer;
-      white-space: nowrap;
-      transition: all 0.12s ease;
-    }
-
-    .chip-btn:hover {
-      border-color: #94a3b8;
-      color: #0f172a;
-    }
-
-    .chip-btn.active {
-      background: var(--dark-slate);
-      border-color: var(--dark-slate);
-      color: #fff;
-    }
-
-    .search-box {
-      position: relative;
-      flex: 1;
-      min-width: 170px;
-      max-width: 280px;
-    }
-
-    .search-box input {
-      padding-left: 32px;
-      padding-right: 28px;
-      border-radius: 999px;
-      font-size: 0.84rem;
-      border-color: #cbd5e1;
-      background: #fff;
-    }
-
-    .search-box .search-icon {
-      position: absolute;
-      left: 11px;
-      top: 50%;
-      transform: translateY(-50%);
-      color: #94a3b8;
-      font-size: 0.82rem;
-      pointer-events: none;
-    }
-
-    .search-box .clear-search-btn {
-      position: absolute;
-      right: 8px;
-      top: 50%;
-      transform: translateY(-50%);
-      border: none;
-      background: none;
-      color: #94a3b8;
-      padding: 0 4px;
-      font-size: 0.85rem;
-      display: none;
-    }
-
-    /* Feed Cards */
-    .update-card {
-      cursor: pointer;
-      transition: transform 0.1s ease, box-shadow 0.14s ease, border-color 0.14s ease;
-      border: 1px solid var(--border-color);
-      border-left: 3px solid #cbd5e1;
-      margin-bottom: 10px;
-      border-radius: 10px;
-      background: #fff;
-      padding: 12px 14px;
-    }
-
-    .update-card:hover {
-      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
-      border-color: #cbd5e1;
-    }
-
-    .update-card.unread {
-      border-left-color: var(--accent-blue);
-    }
-
-    .update-card.read {
-      background: #fbfcfd;
-      border-left-color: #e2e8f0;
-    }
-
-    .update-card.active-card {
-      border-color: var(--accent-blue);
-      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.18);
-      background: var(--accent-soft);
-    }
-
-    .unread-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--accent-blue);
-      display: inline-block;
-      margin-right: 6px;
-      flex-shrink: 0;
-    }
-
-    .card-title-clamp {
-      display: -webkit-box;
-      -webkit-line-clamp: 3;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-      font-size: 0.88rem;
-      line-height: 1.45;
-    }
-
-    .unread-title {
-      font-weight: 650;
-      color: #0f172a;
-    }
-
-    .read-title {
-      font-weight: 500;
-      color: #64748b;
-    }
-
-    .card-meta-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 6px;
-    }
-
-    .badge-pill-sm {
-      font-size: 0.7rem;
-      font-weight: 600;
-      padding: 3px 8px;
-      border-radius: 999px;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-    }
-
-    .badge-Regulatory { background: #dbeafe; color: #1e40af; }
-    .badge-Jobs { background: #dcfce7; color: #166534; }
-    .badge-Industry { background: #fef3c7; color: #92400e; }
-    .badge-Academic { background: #f3e8ff; color: #6b21a8; }
-    .badge-Custom { background: #e0f2fe; color: #0369a1; }
-
-    .star-btn {
-      color: #cbd5e1;
-      font-size: 1.05rem;
-      padding: 2px 4px;
-      border-radius: 6px;
-      transition: transform 0.12s ease, color 0.12s ease;
-    }
-
-    .star-btn:hover {
-      color: #f59e0b;
-      transform: scale(1.1);
-    }
-
-    .star-btn.starred {
-      color: #f59e0b;
-    }
-
-    .feed-card-layout {
-      display: flex;
-      align-items: flex-start;
-      gap: 12px;
-    }
-
-    .feed-thumbnail {
-      width: 92px;
-      height: 68px;
-      flex: 0 0 92px;
-      object-fit: cover;
-      border-radius: 8px;
-      background: #e2e8f0;
-    }
-
-    .feed-card-content {
-      flex: 1;
-      min-width: 0;
-    }
-
-    /* Right Preview Column */
-    .preview-column {
-      width: 43%;
-      max-width: 650px;
-      flex-shrink: 0;
-      height: 100%;
-      overflow-y: auto;
-      background: #fff;
-      padding: 24px 26px;
-    }
-
-    .stat-tile {
-      background: #f8fafc;
-      border: 1px solid var(--border-color);
-      border-radius: 12px;
-      padding: 14px 16px;
-      text-align: left;
-    }
-
-    .stat-tile .stat-num {
-      font-size: 1.45rem;
-      font-weight: 700;
-      color: #0f172a;
-      line-height: 1.2;
-    }
-
-    .stat-tile .stat-label {
-      font-size: 0.75rem;
-      color: #64748b;
-      font-weight: 500;
-    }
-
-    .preview-image {
-      display: block;
-      width: 100%;
-      max-height: 260px;
-      object-fit: cover;
-      border-radius: 10px;
-      margin-bottom: 16px;
-      background: #e2e8f0;
-    }
-
-    iframe.doc-preview {
-      width: 100%;
-      height: 460px;
-      border: 1px solid var(--border-color);
-      border-radius: 10px;
-      background: #f8fafc;
-    }
-
-    /* Mobile Bottom Navigation */
-    .mobile-bottom-nav {
-      display: none;
-    }
-
-    .offcanvas-bottom.mobile-drawer {
-      height: 92vh !important;
-      border-top-left-radius: 18px;
-      border-top-right-radius: 18px;
-    }
-
-    .drawer-handle {
-      width: 40px;
-      height: 4px;
-      background: #cbd5e1;
-      border-radius: 999px;
-      margin: 8px auto 2px;
-    }
-
-    /* Custom Scrollbars */
-    .feedly-sidebar::-webkit-scrollbar,
-    .feed-column::-webkit-scrollbar,
-    .preview-column::-webkit-scrollbar {
-      width: 6px;
-    }
-
-    .feedly-sidebar::-webkit-scrollbar-thumb,
-    .feed-column::-webkit-scrollbar-thumb,
-    .preview-column::-webkit-scrollbar-thumb {
-      background: #cbd5e1;
-      border-radius: 999px;
-    }
-
-    /* Responsive Mobile Styles */
-    @media (max-width: 991.98px) {
-      .workspace {
-        display: block;
-        height: auto;
-        overflow: visible;
-      }
-
-      .feed-column {
-        height: auto;
-        overflow: visible;
-        border-right: none;
-      }
-
-      .feed-toolbar {
-        top: var(--navbar-height);
-        padding: 10px 12px;
-      }
-
-      .feed-list-wrap {
-        padding: 10px 12px calc(var(--mobile-nav-height) + 22px);
-      }
-
-      .search-box {
-        max-width: 100%;
-        width: 100%;
-      }
-
-      .search-box input {
-        font-size: 16px; /* prevents iOS zoom */
-        padding-top: 7px;
-        padding-bottom: 7px;
-      }
-
-      .update-card {
-        padding: 12px;
-        margin-bottom: 9px;
-      }
-
-      .feed-thumbnail {
-        width: 78px;
-        height: 60px;
-        flex-basis: 78px;
-      }
-
-      .mobile-bottom-nav {
-        display: grid;
-        grid-template-columns: repeat(4, 1fr);
-        position: fixed;
-        bottom: 0;
-        left: 0;
-        right: 0;
-        height: calc(var(--mobile-nav-height) + env(safe-area-inset-bottom));
-        padding-bottom: env(safe-area-inset-bottom);
-        background: #fff;
-        border-top: 1px solid var(--border-color);
-        z-index: 1030;
-        box-shadow: 0 -2px 10px rgba(15, 23, 42, 0.05);
-      }
-
-      .mobile-nav-btn {
-        border: none;
-        background: transparent;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        gap: 2px;
-        font-size: 0.68rem;
-        font-weight: 600;
-        color: #64748b;
-        position: relative;
-        padding: 6px 4px;
-      }
-
-      .mobile-nav-btn i {
-        font-size: 1.18rem;
-        line-height: 1;
-      }
-
-      .mobile-nav-btn.active {
-        color: var(--accent-blue);
-      }
-
-      .mobile-nav-btn.add-btn {
-        color: #059669;
-      }
-
-      .mobile-badge {
-        position: absolute;
-        top: 5px;
-        right: calc(50% - 22px);
-        background: var(--accent-blue);
-        color: #fff;
-        font-size: 0.62rem;
-        padding: 1px 5px;
-        border-radius: 999px;
-        line-height: 1.2;
-      }
-
-      .toast-container {
-        bottom: calc(var(--mobile-nav-height) + 8px) !important;
-      }
-    }
+    :root { --bg:#0f0f0f; --card:#1c1c1c; --text:#f1f1f1; --muted:#aaa; --accent:#2563eb; --pill:#272727; --border:#303030; }
+    * { box-sizing:border-box; margin:0; padding:0; font-family:system-ui,-apple-system,sans-serif; }
+    body { background:var(--bg); color:var(--text); padding-bottom:50px; overflow-x:hidden; }
+    header { position:sticky; top:0; background:rgba(15,15,15,0.97); backdrop-filter:blur(8px); z-index:10; padding:10px 12px 8px; border-bottom:1px solid #262626; }
+    .top-bar { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; gap:8px; }
+    .title-area { min-width:0; flex:1; }
+    h1 { font-size:17px; font-weight:700; line-height:1.2; }
+    .meta-row { display:flex; align-items:center; gap:6px; margin-top:3px; flex-wrap:nowrap; }
+    .meta { font-size:11px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .upd-btn { background:#232323; border:1px solid #3c3c3c; color:#e2e2e2; padding:2px 8px; border-radius:12px; font-size:11px; font-weight:600; cursor:pointer; white-space:nowrap; flex-shrink:0; }
+    .upd-btn:disabled { opacity:0.65; cursor:wait; }
+    .hdr-btn { background:#262626; border:1px solid #3a3a3a; color:var(--text); padding:6px 10px; border-radius:16px; font-size:12px; font-weight:600; cursor:pointer; text-decoration:none; white-space:nowrap; }
+    .hdr-btn.ok { border-color:#2e6f40; color:#7ee29a; }
+    .hdr-btn:disabled { opacity:0.5; cursor:default; }
+    .del-btn { background:#3a181c; border:1px solid #7a2832; color:#ff7b89; padding:6px 10px; border-radius:16px; font-size:12px; font-weight:600; cursor:pointer; }
+    .search-row { margin-bottom:8px; }
+    input[type="search"], input[type="text"], select.cat-select { width:100%; background:var(--pill); border:1px solid var(--border); color:var(--text); padding:8px 12px; border-radius:18px; font-size:13px; outline:none; min-width:0; }
+    select.cat-select { appearance:auto; cursor:pointer; }
+    .filter-row { display:flex; gap:6px; overflow-x:auto; padding-bottom:6px; scrollbar-width:none; }
+    .filter-row::-webkit-scrollbar, .tabs::-webkit-scrollbar { display:none; }
+    .toggle-btn { background:var(--pill); border:1px solid var(--border); color:var(--text); padding:5px 10px; border-radius:16px; font-size:11.5px; white-space:nowrap; cursor:pointer; flex-shrink:0; }
+    .toggle-btn.active { background:#1b2a4a; border-color:#3b82f6; color:#93c5fd; font-weight:600; }
+    .toggle-btn.mark-all { background:#1b2c22; border-color:#2e6f40; color:#7ee29a; font-weight:600; }
+    .tabs { display:flex; gap:7px; overflow-x:auto; padding-top:2px; padding-bottom:2px; scrollbar-width:none; }
+    .tab { background:var(--pill); color:var(--text); border:none; padding:6px 12px; border-radius:16px; font-size:12.5px; font-weight:500; white-space:nowrap; cursor:pointer; flex-shrink:0; }
+    .tab.active { background:var(--text); color:var(--bg); font-weight:600; }
+    .tab .cnt { opacity:0.72; font-size:11px; margin-left:2px; }
+    .grid { display:grid; grid-template-columns:1fr; gap:10px; padding:10px 12px; max-width:760px; margin:0 auto; }
+    .card { display:flex; gap:10px; background:var(--card); border-radius:12px; padding:10px; align-items:flex-start; overflow:hidden; transition:opacity 0.2s; border-left:3px solid #3b82f6; }
+    .card.watched, .card.ignored { opacity:0.52; border-left-color:#333; }
+    .thumb-wrap { position:relative; width:96px; min-width:96px; aspect-ratio:16/11; border-radius:8px; overflow:hidden; background:#111; display:block; }
+    .thumb-wrap img { width:100%; height:100%; object-fit:cover; }
+    .info { flex:1; min-width:0; display:flex; flex-direction:column; gap:5px; }
+    .title { font-size:13.5px; font-weight:600; line-height:1.32; color:var(--text); text-decoration:none; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; word-break:break-word; }
+    .sub { font-size:11.5px; color:var(--muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; display:block; }
+    .ch-link { cursor:pointer; color:#cbd5e1; }
+    .card-acts { display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-top:2px; }
+    .w-btn, .ign-btn, .det-btn { background:#272727; border:1px solid #3a3a3a; color:#bbb; font-size:11px; padding:3px 8px; border-radius:10px; cursor:pointer; line-height:1.2; }
+    .w-btn.done { background:#1e3226; border-color:#2e6f40; color:#7ee29a; }
+    .ign-btn.done { background:#3a1d22; border-color:#7a2832; color:#ff7b89; }
+    .pdf-tag { background:#3a181c; color:#ff8fa3; font-size:10px; font-weight:700; padding:2px 6px; border-radius:6px; }
+    .st-tag { background:#1e3226; color:#7ee29a; font-size:10px; font-weight:600; padding:2px 6px; border-radius:6px; }
+    .st-tag.ign { background:#3a1d22; color:#ff7b89; }
+    .cat-chip { background:#2c2c2c; border:1px solid #3f3f3f; color:#ddd; font-size:11px; padding:3px 9px; border-radius:10px; cursor:pointer; white-space:nowrap; max-width:140px; overflow:hidden; text-overflow:ellipsis; line-height:1.2; }
+    .cat-chip.assigned { background:#1e3226; border-color:#2e6f40; color:#7ee29a; }
+    .empty { text-align:center; padding:30px 16px; color:var(--muted); font-size:13px; }
+    .modal-bg { position:fixed; inset:0; background:rgba(0,0,0,0.78); z-index:50; display:none; align-items:flex-end; justify-content:center; }
+    .modal-bg.open { display:flex; }
+    .sheet { background:#181818; width:100%; max-width:600px; max-height:88vh; border-radius:18px 18px 0 0; padding:16px; display:flex; flex-direction:column; gap:11px; border-top:1px solid #333; overflow-y:auto; }
+    .sheet-hdr { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+    .sheet-title { font-size:15px; font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .hdr-actions { display:flex; align-items:center; gap:6px; flex-shrink:0; }
+    .close-btn { background:#2b2b2b; border:none; color:#fff; width:28px; height:28px; border-radius:50%; font-size:15px; cursor:pointer; }
+    .cat-grid { display:flex; flex-wrap:wrap; gap:8px; max-height:170px; overflow-y:auto; }
+    .cat-option { background:#272727; border:1px solid #3c3c3c; color:#fff; padding:7px 13px; border-radius:18px; font-size:13px; cursor:pointer; }
+    .cat-option.selected { background:#fff; color:#000; font-weight:600; }
+    .row-flex { display:flex; gap:8px; align-items:center; }
+    .save-btn { background:var(--accent); color:#fff; border:none; padding:9px 14px; border-radius:20px; font-weight:600; font-size:12.5px; cursor:pointer; white-space:nowrap; }
+    .dup-warn { background:#33270d; border:1px solid #785a18; color:#ffd166; font-size:12px; padding:7px 11px; border-radius:10px; display:none; line-height:1.35; }
+    .ch-list { overflow-y:auto; display:flex; flex-direction:column; gap:8px; }
+    .ch-item { display:flex; justify-content:space-between; align-items:center; background:#222; padding:10px 12px; border-radius:10px; gap:10px; }
+    .ch-name-btn { flex:1; text-align:left; background:none; border:none; color:var(--text); cursor:pointer; min-width:0; }
+    .ch-title-txt { font-size:13px; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .ch-sub-txt { font-size:11px; color:var(--muted); margin-top:2px; }
+    .add-panel { background:#121212; border:1px solid #2d2d2d; border-radius:12px; padding:10px; display:none; flex-direction:column; gap:8px; }
+    .add-panel.open { display:flex; }
+    .preview-box { background:#121212; border:1px solid #2a2a2a; border-radius:12px; padding:10px; display:flex; flex-direction:column; gap:8px; }
+    .pv-item { display:flex; flex-direction:column; gap:2px; text-decoration:none; color:var(--text); padding:6px 0; border-bottom:1px solid #222; }
+    .pv-item:last-child { border-bottom:none; }
+    .pv-title { font-size:12.5px; line-height:1.32; }
+    .detail-body { background:#121212; border:1px solid #2a2a2a; border-radius:12px; padding:12px; font-size:13px; line-height:1.55; color:#e2e8f0; white-space:pre-line; word-break:break-word; }
   </style>
 </head>
-
 <body>
-  <!-- Top Navbar -->
-  <nav class="navbar navbar-dark app-navbar px-2 px-md-3">
-    <div class="container-fluid d-flex justify-content-between align-items-center px-1">
-      <div class="d-flex align-items-center gap-2 min-w-0">
-        <span class="navbar-brand mb-0 d-flex align-items-center text-truncate">
-          <i class="bi bi-radar text-info me-2 fs-5"></i>
-          <span class="d-none d-md-inline">Regulatory, Jobs &amp; Clinical Intelligence Hub</span>
-          <span class="d-inline d-md-none">Clinical &amp; Reg Hub</span>
-        </span>
+  <header>
+    <div class="top-bar">
+      <div class="title-area">
+        <h1>Site Feed</h1>
+        <div class="meta-row">
+          <span class="meta" id="metaText">Loading...</span>
+          <button class="upd-btn" id="manualUpdBtn" onclick="triggerUpdate()">↻ Update</button>
+        </div>
       </div>
-
-      <div class="d-flex align-items-center gap-2 flex-shrink-0">
-        <span id="lastUpdatedBadge" class="sync-pill d-none d-xl-inline-block"></span>
-
-        <button
-          type="button"
-          class="btn btn-add-source btn-sm d-flex align-items-center gap-1"
-          onclick="openAddSourceModal()">
-          <i class="bi bi-plus-lg"></i>
-          <span class="d-none d-sm-inline">Add New Source</span>
-          <span class="d-inline d-sm-none">Add</span>
-        </button>
-
-        <a
-          id="actionsLink"
-          href="#"
-          target="_blank"
-          rel="noopener"
-          class="btn btn-outline-light btn-sm d-none d-md-inline-flex align-items-center"
-          title="Run Scraper manually on GitHub Actions">
-          <i class="bi bi-play-circle"></i>
-        </a>
-
-        <button
-          id="syncBtn"
-          class="btn btn-primary btn-sm d-flex align-items-center gap-1"
-          onclick="loadData(true)"
-          title="Reload latest feed">
-          <i class="bi bi-arrow-repeat"></i>
-          <span class="d-none d-sm-inline">Refresh</span>
-        </button>
+      <div class="hdr-actions">
+        <button class="hdr-btn" id="syncBtn" onclick="syncAll(false)">Sync</button>
+        <button class="hdr-btn" id="openManagerBtn">Sites</button>
       </div>
     </div>
-  </nav>
-
-  <!-- Main Workspace -->
-  <div class="workspace">
-    <!-- Desktop Sidebar -->
-    <aside class="feedly-sidebar d-none d-lg-block" id="desktopSidebar"></aside>
-
-    <!-- Middle Feed Stream -->
-    <main class="feed-column">
-      <div class="feed-toolbar">
-        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
-          <div class="d-flex align-items-center gap-2 min-w-0">
-            <h6 class="fw-bold mb-0 text-dark text-truncate" id="currentViewTitle">All Portals</h6>
-            <span class="badge bg-dark rounded-pill" style="font-size:.72rem" id="countBadge">0</span>
-          </div>
-
-          <button
-            class="btn btn-outline-success btn-sm bg-white py-1 px-2"
-            style="font-size:.76rem"
-            onclick="markAllAsRead()"
-            title="Mark all listed items as read">
-            <i class="bi bi-check2-all me-1"></i>Read All
-          </button>
-        </div>
-
-        <div class="d-flex flex-column flex-sm-row align-items-stretch align-items-sm-center justify-content-between gap-2">
-          <div class="filter-chips">
-            <button type="button" class="chip-btn active" id="chipAll" onclick="setQuickFilter('ALL')">All</button>
-            <button type="button" class="chip-btn" id="chipUnread" onclick="setQuickFilter('UNREAD')">Unread only</button>
-            <button type="button" class="chip-btn" id="chipPdf" onclick="setQuickFilter('PDF')">PDFs</button>
-          </div>
-
-          <div class="search-box">
-            <i class="bi bi-search search-icon"></i>
-            <input
-              type="text"
-              id="searchInput"
-              class="form-control form-control-sm"
-              placeholder="Search title, portal, keyword..."
-              oninput="handleSearchInput()">
-            <button
-              type="button"
-              id="clearSearchBtn"
-              class="clear-search-btn"
-              onclick="clearSearch()"
-              aria-label="Clear search">
-              <i class="bi bi-x-circle-fill"></i>
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <div class="feed-list-wrap" id="feedContainer">
-        <div class="text-center py-5 text-muted">
-          <div class="spinner-border text-primary mb-2" role="status"></div>
-          <div class="small">Loading portals &amp; updates...</div>
-        </div>
-      </div>
-    </main>
-
-    <!-- Desktop Preview Pane -->
-    <section class="preview-column d-none d-lg-block" id="desktopPreviewPane"></section>
-  </div>
-
-  <!-- Mobile Bottom Navigation -->
-  <nav class="mobile-bottom-nav" aria-label="Mobile navigation">
-    <button type="button" class="mobile-nav-btn active" id="mNavAll" onclick="selectFilter('ALL','All Portals')">
-      <i class="bi bi-collection-fill"></i>
-      <span>Feed</span>
-      <span class="mobile-badge d-none" id="mNavUnreadBadge">0</span>
-    </button>
-
-    <button type="button" class="mobile-nav-btn" id="mNavPortals" onclick="openMobilePortals()">
-      <i class="bi bi-folder2-open"></i>
-      <span>Portals</span>
-    </button>
-
-    <button type="button" class="mobile-nav-btn" id="mNavStarred" onclick="selectFilter('STARRED','Starred / Saved')">
-      <i class="bi bi-star-fill"></i>
-      <span>Saved</span>
-    </button>
-
-    <button type="button" class="mobile-nav-btn add-btn" onclick="openAddSourceModal()">
-      <i class="bi bi-plus-circle-fill"></i>
-      <span>Add Source</span>
-    </button>
-  </nav>
-
-  <!-- Mobile Portals Drawer -->
-  <div
-    class="offcanvas offcanvas-start d-lg-none"
-    tabindex="-1"
-    id="mobileSidebarDrawer"
-    style="width:290px">
-    <div
-      class="offcanvas-header border-bottom py-2"
-      style="background:#0f172a;color:#fff">
-      <div>
-        <h6 class="offcanvas-title fw-bold mb-0">
-          <i class="bi bi-collection me-2 text-info"></i>Feeds &amp; Portals
-        </h6>
-        <small class="text-secondary" id="mobileSyncText" style="font-size:.7rem"></small>
-      </div>
-      <button
-        type="button"
-        class="btn-close btn-close-white"
-        data-bs-dismiss="offcanvas"
-        aria-label="Close"></button>
+    <div class="search-row">
+      <input type="search" id="searchInput" placeholder="Search post, keyword, or website..." />
     </div>
-    <div class="offcanvas-body p-2" id="mobileSidebarBody"></div>
-  </div>
-
-  <!-- Mobile Article Preview Drawer -->
-  <div
-    class="offcanvas offcanvas-bottom mobile-drawer d-lg-none"
-    tabindex="-1"
-    id="mobilePreviewDrawer">
-    <div class="drawer-handle"></div>
-    <div class="offcanvas-header py-2 border-bottom">
-      <h6 class="offcanvas-title fw-bold text-truncate pe-2" id="mobileDrawerTitle">
-        Update Preview
-      </h6>
-      <button
-        type="button"
-        class="btn-close"
-        data-bs-dismiss="offcanvas"
-        aria-label="Close"></button>
+    <div class="filter-row">
+      <button class="toggle-btn active" id="postsToggle">Posts</button>
+      <button class="toggle-btn active" id="pdfsToggle">PDFs</button>
+      <button class="toggle-btn active" id="watchedToggle">Hide Read</button>
+      <button class="toggle-btn active" id="ignoredToggle">Hide Ignored</button>
+      <button class="toggle-btn mark-all" onclick="markCurrentViewRead()">✓ Mark All</button>
     </div>
-    <div class="offcanvas-body p-3" id="mobilePreviewBody"></div>
-  </div>
+    <div class="tabs" id="categoryTabs"></div>
+  </header>
+  <main class="grid" id="postList"></main>
 
-  <!-- Add / Manage Sources Modal -->
-  <div class="modal fade" id="addSourceModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered modal-lg modal-fullscreen-sm-down">
-      <div class="modal-content border-0 shadow">
-        <div class="modal-header bg-dark text-white py-2 px-3">
-          <h6 class="modal-title fw-bold mb-0">
-            <i class="bi bi-plus-circle text-success me-2"></i>Add &amp; Manage Sources
-          </h6>
-          <button
-            type="button"
-            class="btn-close btn-close-white"
-            data-bs-dismiss="modal"
-            aria-label="Close"></button>
-        </div>
-
-        <div class="modal-body p-3">
-          <ul class="nav nav-pills nav-fill mb-3 bg-light p-1 rounded" role="tablist">
-            <li class="nav-item" role="presentation">
-              <button
-                class="nav-link active py-1 small fw-semibold"
-                id="tabAddBtn"
-                data-bs-toggle="pill"
-                data-bs-target="#paneAddSource"
-                type="button">
-                <i class="bi bi-plus-lg me-1"></i>Add New Source
-              </button>
-            </li>
-            <li class="nav-item" role="presentation">
-              <button
-                class="nav-link py-1 small fw-semibold"
-                id="tabManageBtn"
-                data-bs-toggle="pill"
-                data-bs-target="#paneManageSources"
-                type="button"
-                onclick="renderActiveSourcesList()">
-                <i class="bi bi-list-ul me-1"></i>Active Sources (<span id="activeSourcesCount">0</span>)
-              </button>
-            </li>
-          </ul>
-
-          <div class="tab-content">
-            <!-- Tab 1: Add Form -->
-            <div class="tab-pane fade show active" id="paneAddSource">
-              <form id="newSourceForm" onsubmit="handleAddSourceSubmit(event)">
-                <div class="row g-2">
-                  <div class="col-md-6">
-                    <label class="form-label small fw-semibold mb-1">Portal / Source Name *</label>
-                    <input
-                      type="text"
-                      class="form-control form-control-sm"
-                      id="srcName"
-                      placeholder="e.g., CDSCO Notices"
-                      required>
-                  </div>
-
-                  <div class="col-md-6">
-                    <label class="form-label small fw-semibold mb-1">Category *</label>
-                    <select class="form-select form-select-sm" id="srcCategory">
-                      <option value="Regulatory">Regulatory</option>
-                      <option value="Jobs">Jobs</option>
-                      <option value="Industry">Industry</option>
-                      <option value="Academic">Academic</option>
-                      <option value="Custom">Custom</option>
-                    </select>
-                  </div>
-
-                  <div class="col-12">
-                    <label class="form-label small fw-semibold mb-1">Website / RSS Feed URL *</label>
-                    <input
-                      type="url"
-                      class="form-control form-control-sm"
-                      id="srcUrl"
-                      placeholder="https://cdsco.gov.in/opencms/opencms/en/Notifications/Public-Notices/"
-                      required>
-                  </div>
-
-                  <div class="col-md-5">
-                    <label class="form-label small fw-semibold mb-1">Parser Type</label>
-                    <select class="form-select form-select-sm" id="srcParser">
-                      <option value="HTML">HTML (Webpage / Govt Portal)</option>
-                      <option value="RSS">RSS / XML / Google Alert / PubMed</option>
-                    </select>
-                  </div>
-
-                  <div class="col-md-7">
-                    <label class="form-label small fw-semibold mb-1">Keyword Filter (Optional Regex)</label>
-                    <input
-                      type="text"
-                      class="form-control form-control-sm"
-                      id="srcKeywords"
-                      placeholder="e.g., CAR-T|clinical trial|oncology">
-                  </div>
-                </div>
-
-                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mt-3 pt-2 border-top">
-                  <div id="ghModeHint" class="small text-muted"></div>
-                  <div class="d-flex gap-2">
-                    <button
-                      type="button"
-                      class="btn btn-outline-secondary btn-sm"
-                      onclick="copySourceAndOpenGitHub()">
-                      <i class="bi bi-clipboard me-1"></i>Copy &amp; Edit on GitHub
-                    </button>
-                    <button
-                      type="submit"
-                      id="saveSourceBtn"
-                      class="btn btn-add-source btn-sm">
-                      <i class="bi bi-check2-circle me-1"></i>Add Source
-                    </button>
-                  </div>
-                </div>
-              </form>
-
-              <!-- Optional 1-Time GitHub Token Setup -->
-              <div class="mt-3 p-2 px-3 bg-light border rounded">
-                <div
-                  class="d-flex justify-content-between align-items-center"
-                  style="cursor:pointer"
-                  data-bs-toggle="collapse"
-                  data-bs-target="#tokenCollapse">
-                  <span class="small fw-semibold text-dark">
-                    <i class="bi bi-key me-1 text-primary"></i>
-                    1-Click Direct Save Setup (Optional)
-                    <span id="tokenStatusBadge" class="badge ms-1"></span>
-                  </span>
-                  <i class="bi bi-chevron-down small text-muted"></i>
-                </div>
-
-                <div class="collapse mt-2" id="tokenCollapse">
-                  <p class="small text-muted mb-2" style="font-size:.76rem">
-                    GitHub → Settings → Developer settings → Fine-grained tokens → Sirf is repo ke liye
-                    <strong>Contents: Read &amp; Write</strong> permission wala token banakar yahan save karein.
-                    Yeh sirf aapke isi browser me save rahega.
-                  </p>
-                  <div class="input-group input-group-sm">
-                    <input
-                      type="password"
-                      id="ghTokenInput"
-                      class="form-control"
-                      placeholder="github_pat_...">
-                    <button
-                      class="btn btn-dark"
-                      type="button"
-                      onclick="saveGitHubToken()">
-                      Save Token
-                    </button>
-                    <button
-                      class="btn btn-outline-danger"
-                      type="button"
-                      onclick="clearGitHubToken()"
-                      title="Remove saved token">
-                      <i class="bi bi-trash"></i>
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <!-- Tab 2: Manage Active Sources -->
-            <div class="tab-pane fade" id="paneManageSources">
-              <div id="activeSourcesList" class="list-group list-group-flush border rounded"></div>
-              <div class="d-flex justify-content-between align-items-center mt-2">
-                <small class="text-muted">Source change karte hi GitHub Actions apne aap naya data fetch karega.</small>
-                <a
-                  id="directEditSourcesLink"
-                  href="#"
-                  target="_blank"
-                  rel="noopener"
-                  class="btn btn-outline-secondary btn-sm">
-                  <i class="bi bi-pencil-square me-1"></i>Edit JSON on GitHub
-                </a>
-              </div>
-            </div>
-          </div>
+  <!-- Post Abstract / Details Sheet -->
+  <div class="modal-bg" id="detailModal" style="z-index:65;">
+    <div class="sheet">
+      <div class="sheet-hdr">
+        <span class="sheet-title" id="detailSourceName">Details</span>
+        <div class="hdr-actions">
+          <a class="hdr-btn ok" id="detailOpenLink" href="#" target="_blank" rel="noopener">Open Portal ↗</a>
+          <button class="close-btn" onclick="closeDetail()">✕</button>
         </div>
       </div>
+      <div style="font-size:14.5px;font-weight:700;line-height:1.38;" id="detailTitle"></div>
+      <div class="sub" id="detailDate"></div>
+      <div class="detail-body" id="detailSummary"></div>
     </div>
   </div>
 
-  <!-- Toast Notification -->
-  <div class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index:1100">
-    <div
-      id="appToast"
-      class="toast align-items-center text-bg-dark border-0"
-      role="status"
-      aria-live="polite"
-      aria-atomic="true">
-      <div class="d-flex">
-        <div class="toast-body small" id="appToastMessage"></div>
-        <button
-          type="button"
-          class="btn-close btn-close-white me-2 m-auto"
-          data-bs-dismiss="toast"
-          aria-label="Close"></button>
+  <!-- Site Category & Management Sheet -->
+  <div class="modal-bg" id="pickerModal" style="z-index:60;">
+    <div class="sheet">
+      <div class="sheet-hdr">
+        <span class="sheet-title" id="pickerSiteName">Website</span>
+        <div class="hdr-actions">
+          <a class="hdr-btn" id="siteExternalLink" href="#" target="_blank" rel="noopener">Visit ↗</a>
+          <button class="del-btn" id="deleteSiteBtn">Delete</button>
+          <button class="close-btn" onclick="closePicker()">✕</button>
+        </div>
       </div>
+      <button class="hdr-btn ok" id="markSiteReadBtn" style="width:100%;text-align:center;padding:8px;" onclick="markSiteRead()">✓ Mark All Read</button>
+      <div class="preview-box" id="previewPostsList"></div>
+      <div class="row-flex">
+        <input type="text" id="newCatInput" placeholder="Nayi category likhein (e.g. Regulatory, Jobs)..." />
+        <button class="save-btn" onclick="saveNewCat()">Add</button>
+      </div>
+      <div class="cat-grid" id="pickerOptions"></div>
     </div>
   </div>
 
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <!-- All Sites Manager Modal -->
+  <div class="modal-bg" id="managerModal">
+    <div class="sheet" style="height:86vh;">
+      <div class="sheet-hdr">
+        <span class="sheet-title" id="managerTitle">Sites</span>
+        <div class="hdr-actions">
+          <button class="save-btn" onclick="toggleAddBox()">+ Add</button>
+          <button class="close-btn" onclick="closeManager()">✕</button>
+        </div>
+      </div>
+      <div class="add-panel" id="addSiteBox">
+        <input type="text" id="addUrlInput" placeholder="Website ya RSS URL paste karein (https://...)..." />
+        <div class="dup-warn" id="dupWarnBox"></div>
+        <div class="row-flex">
+          <input type="text" id="addNameInput" placeholder="Site Name (auto)" style="flex:1.15;" />
+          <select id="addCatSelect" class="cat-select" style="flex:1;"></select>
+        </div>
+        <div class="row-flex">
+          <select id="addParserSelect" class="cat-select" style="flex:1;">
+            <option value="HTML">HTML (Webpage)</option>
+            <option value="RSS">RSS / XML / PubMed</option>
+          </select>
+          <input type="text" id="addKeywordInput" placeholder="Keyword filter (optional)" style="flex:1.2;" />
+        </div>
+        <div class="row-flex" id="addNewCatRow" style="display:none;">
+          <input type="text" id="addNewCatInput" placeholder="Nayi category ka naam likhein..." />
+        </div>
+        <button class="save-btn" id="addSaveBtn" style="width:100%;" onclick="addNewSite()">Save Site</button>
+      </div>
+      <div class="row-flex">
+        <input type="search" id="siteSearchInput" placeholder="Search website..." />
+        <button class="toggle-btn" id="sortSiteBtn">Sort: A-Z</button>
+        <button class="toggle-btn" id="onlyUncatBtn">Uncat</button>
+      </div>
+      <div class="ch-list" id="allSitesList"></div>
+    </div>
+  </div>
 
   <script>
-    const READ_STORAGE_KEY = 'regHub_readIds_v1';
-    const STAR_STORAGE_KEY = 'regHub_starredIds_v1';
-    const GH_TOKEN_KEY = 'regHub_ghToken_v1';
+    const CAT_KEY = "st_custom_categories_v1", ADD_KEY = "st_added_sources_v1", DEL_KEY = "st_deleted_sources_v1", READ_KEY = "st_read_v1", IGN_KEY = "st_ignored_v1", TOK_KEY = "st_gh_token_v1", PREF_KEY = "st_prefs_v1";
+    const REPO_API = "https://api.github.com/repos/Ansaridata/Website-Track";
+    let customCats = JSON.parse(localStorage.getItem(CAT_KEY) || "{}");
+    let addedSites = JSON.parse(localStorage.getItem(ADD_KEY) || "[]");
+    let deletedSites = JSON.parse(localStorage.getItem(DEL_KEY) || "{}");
+    let readMap = JSON.parse(localStorage.getItem(READ_KEY) || "{}");
+    let ignoredMap = JSON.parse(localStorage.getItem(IGN_KEY) || "{}");
+    let prefs = JSON.parse(localStorage.getItem(PREF_KEY) || "null") || { showPosts: true, showPdfs: true, hideRead: true, hideIgnored: true };
+    let allItems = [], jsonSources = [], lastPostMap = {}, itemCatMap = {}, syncTimer = null;
+    let selectedTab = "All", showPosts = prefs.showPosts !== false, showPdfs = prefs.showPdfs !== false, hideRead = prefs.hideRead !== false, hideIgnored = prefs.hideIgnored !== false, editingSite = null, matchedExisting = null, filterUncatOnly = false, sortMode = "az";
 
-    let allItems = [];
-    let sourceCatalog = [];
-    let rawSourcesConfig = [];
-    let lastUpdatedText = '';
-    let currentFilter = 'ALL';
-    let quickFilter = 'ALL'; // ALL | UNREAD | PDF
-    let collapsedCats = {};
-    let activeItemId = null;
-    let mobilePreviewOffcanvas = null;
-    let mobileSidebarOffcanvas = null;
-    let addSourceModal = null;
+    function savePrefs() {
+      localStorage.setItem(PREF_KEY, JSON.stringify({ showPosts, showPdfs, hideRead, hideIgnored }));
+    }
 
-    let readIds = loadStoredSet(READ_STORAGE_KEY);
-    let starredIds = loadStoredSet(STAR_STORAGE_KEY);
+    const esc = s => String(s || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+    const isPdfItem = it => /\.pdf(?:[?#].*)?$/i.test(it.link || "");
+    const itemKey = it => it.link || it.id;
+    const isRead = it => Boolean(readMap[it.link] || readMap[it.id]);
+    const isIgnored = it => Boolean(ignoredMap[it.link] || ignoredMap[it.id]);
+    const getCategory = (srcName, fb = "Uncategorized") => customCats[srcName] || fb || itemCatMap[srcName] || "Uncategorized";
+    const isDeleted = srcName => Boolean(deletedSites[(srcName || "").toLowerCase()]);
 
-    const repoInfo = detectRepoInfo();
+    const ICON_RE = /(?:^|\/|_|-)(?:pdf|icon|logo|download|spacer|arrow|bullet|doc|file|new\.gif)(?:[_.-]|$)|\.ico(?:$|\?)|\.svg(?:$|\?)|pdf[_-]?icon/i;
+    function validThumb(url) {
+      const u = String(url || "").trim();
+      return /^https?:\/\//i.test(u) && !ICON_RE.test(u) ? u : "";
+    }
 
-    window.onload = function() {
-      const previewEl = document.getElementById('mobilePreviewDrawer');
-      if (previewEl) mobilePreviewOffcanvas = new bootstrap.Offcanvas(previewEl);
-
-      const sidebarEl = document.getElementById('mobileSidebarDrawer');
-      if (sidebarEl) mobileSidebarOffcanvas = new bootstrap.Offcanvas(sidebarEl);
-
-      const modalEl = document.getElementById('addSourceModal');
-      if (modalEl) addSourceModal = new bootstrap.Modal(modalEl);
-
-      setupRepoLinks();
-      updateTokenUI();
-      loadData(false);
-    };
-
-    document.addEventListener('keydown', function(event) {
-      if (
-        ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName) ||
-        document.querySelector('.modal.show')
-      ) {
-        return;
+    function getToken(askIfMissing) {
+      let t = localStorage.getItem(TOK_KEY);
+      if (!t && askIfMissing) {
+        t = prompt("Apna GitHub Token paste karein (ek baar save hoga):");
+        if (t && t.trim()) localStorage.setItem(TOK_KEY, t.trim());
       }
+      return (localStorage.getItem(TOK_KEY) || "").trim();
+    }
 
-      const list = getFilteredItems();
-      if (list.length === 0) return;
+    function saveLocalAndQueueSync() {
+      localStorage.setItem(CAT_KEY, JSON.stringify(customCats));
+      localStorage.setItem(ADD_KEY, JSON.stringify(addedSites));
+      localStorage.setItem(DEL_KEY, JSON.stringify(deletedSites));
+      localStorage.setItem(READ_KEY, JSON.stringify(readMap));
+      localStorage.setItem(IGN_KEY, JSON.stringify(ignoredMap));
+      if (getToken(false)) {
+        clearTimeout(syncTimer);
+        syncTimer = setTimeout(() => syncAll(true), 2500);
+      }
+    }
 
-      if (event.key === 'j' || event.key === 'ArrowDown') {
-        event.preventDefault();
-        const idx = list.findIndex((x) => x.id === activeItemId);
-        const next = list[Math.min(idx + 1, list.length - 1)] || list[0];
-        if (next) selectItem(next.id);
-      } else if (event.key === 'k' || event.key === 'ArrowUp') {
-        event.preventDefault();
-        const idx = list.findIndex((x) => x.id === activeItemId);
-        const prev = list[Math.max(idx - 1, 0)] || list[0];
-        if (prev) selectItem(prev.id);
-      } else if (event.key === 's' && activeItemId) {
-        event.preventDefault();
-        toggleStar(event, activeItemId);
-      } else if (event.key === 'o' && activeItemId) {
-        const item = allItems.find((x) => x.id === activeItemId);
-        if (item && safeHttpUrl(item.link)) {
-          window.open(safeHttpUrl(item.link), '_blank', 'noopener');
-        }
+    function getMergedSources() {
+      const map = new Map();
+      jsonSources.forEach(s => { if (!isDeleted(s.sourceName)) map.set(s.sourceName.toLowerCase(), s); });
+      addedSites.forEach(s => { if (!isDeleted(s.sourceName)) map.set(s.sourceName.toLowerCase(), s); });
+      return Array.from(map.values());
+    }
+
+    function setSiteCategory(srcName, cat) {
+      const clean = cat.trim();
+      if (!clean || clean === "Uncategorized") {
+        delete customCats[srcName];
+        delete itemCatMap[srcName];
+        jsonSources.forEach(s => { if (s.sourceName === srcName) s.category = "Uncategorized"; });
+        addedSites.forEach(s => { if (s.sourceName === srcName) s.category = "Uncategorized"; });
+      } else {
+        customCats[srcName] = clean;
+      }
+      saveLocalAndQueueSync();
+      refreshUI();
+    }
+
+    function toggleRead(it, forceTrue = false) {
+      if (!it) return;
+      const k = itemKey(it);
+      if (forceTrue || !isRead(it)) {
+        readMap[k] = Math.floor(Date.now() / 1000);
+        delete ignoredMap[k]; delete ignoredMap[it.id];
+      } else {
+        delete readMap[k]; delete readMap[it.id];
+      }
+      saveLocalAndQueueSync();
+      renderTabs();
+      renderPosts();
+    }
+
+    function toggleIgnored(it) {
+      if (!it) return;
+      const k = itemKey(it);
+      if (!isIgnored(it)) {
+        ignoredMap[k] = Math.floor(Date.now() / 1000);
+        delete readMap[k]; delete readMap[it.id];
+      } else {
+        delete ignoredMap[k]; delete ignoredMap[it.id];
+      }
+      saveLocalAndQueueSync();
+      renderTabs();
+      renderPosts();
+    }
+
+    function markManyRead(items) {
+      if (!items.length) return;
+      const now = Math.floor(Date.now() / 1000);
+      items.forEach(it => {
+        const k = itemKey(it);
+        readMap[k] = now;
+        delete ignoredMap[k]; delete ignoredMap[it.id];
+      });
+      saveLocalAndQueueSync();
+      refreshUI();
+    }
+
+    function getUnreadInCurrentView() {
+      const q = document.getElementById("searchInput").value.toLowerCase();
+      return allItems.filter(it => {
+        if (isDeleted(it.source)) return false;
+        if (isRead(it) || isIgnored(it)) return false;
+        const pdf = isPdfItem(it);
+        if (pdf && !showPdfs) return false;
+        if (!pdf && !showPosts) return false;
+        const cat = getCategory(it.source, it.category);
+        if (selectedTab !== "All" && cat !== selectedTab) return false;
+        if (q && !it.title.toLowerCase().includes(q) && !it.source.toLowerCase().includes(q) && !(it.summary || "").toLowerCase().includes(q)) return false;
+        return true;
+      });
+    }
+
+    function markCurrentViewRead() {
+      const targets = getUnreadInCurrentView();
+      if (!targets.length) { alert("Is tab me koi unread post nahi bacha hai."); return; }
+      const label = selectedTab === "All" ? "All" : `"${selectedTab}" category`;
+      if (!confirm(`${label} ke ${targets.length} posts ko Read mark karein?`)) return;
+      markManyRead(targets);
+    }
+
+    function getUnreadForSite(srcName) {
+      const low = (srcName || "").toLowerCase();
+      return allItems.filter(it => !isDeleted(it.source) && !isRead(it) && !isIgnored(it) && (it.source || "").toLowerCase() === low);
+    }
+
+    function updateSiteMarkBtn(srcName) {
+      const btn = document.getElementById("markSiteReadBtn");
+      const cnt = getUnreadForSite(srcName).length;
+      if (cnt > 0) { btn.disabled = false; btn.textContent = `✓ Mark All Read (${cnt})`; }
+      else { btn.disabled = true; btn.textContent = "✓ All Read"; }
+    }
+
+    function markSiteRead() {
+      if (!editingSite) return;
+      const targets = getUnreadForSite(editingSite.sourceName);
+      if (!targets.length) return;
+      if (!confirm(`"${editingSite.sourceName}" ke ${targets.length} posts ko Read mark karein?`)) return;
+      markManyRead(targets);
+      updateSiteMarkBtn(editingSite.sourceName);
+    }
+
+    function refreshUI() {
+      renderTabs();
+      renderPosts();
+      populateAddCatDropdown();
+      if (document.getElementById("managerModal").classList.contains("open")) renderManagerList();
+    }
+
+    function getAllKnownCategories() {
+      const set = new Set(["Regulatory", "Jobs", "Industry", "Academic", "Clinical", "Custom"]);
+      Object.values(customCats).forEach(c => set.add(c));
+      Object.values(itemCatMap).forEach(c => set.add(c));
+      getMergedSources().forEach(s => { if (s.category && s.category !== "Uncategorized") set.add(s.category); });
+      return Array.from(set).sort();
+    }
+
+    function populateAddCatDropdown() {
+      const sel = document.getElementById("addCatSelect");
+      if (!sel) return;
+      const prev = sel.value;
+      const cats = getAllKnownCategories();
+      sel.innerHTML = cats.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join("") +
+        `<option value="Uncategorized">Uncategorized</option>` +
+        `<option value="__NEW__">+ New Category...</option>`;
+      if (prev && Array.from(sel.options).some(o => o.value === prev)) sel.value = prev;
+    }
+
+    function renderTabs() {
+      const q = document.getElementById("searchInput").value.toLowerCase();
+      const cats = new Set();
+      const counts = { All: 0 };
+
+      allItems.forEach(it => {
+        if (isDeleted(it.source)) return;
+        const cat = getCategory(it.source, it.category);
+        cats.add(cat);
+        const pdf = isPdfItem(it);
+        if (pdf && !showPdfs) return;
+        if (!pdf && !showPosts) return;
+        if (isRead(it) || isIgnored(it)) return;
+        if (q && !it.title.toLowerCase().includes(q) && !it.source.toLowerCase().includes(q) && !(it.summary || "").toLowerCase().includes(q)) return;
+        counts.All = (counts.All || 0) + 1;
+        counts[cat] = (counts[cat] || 0) + 1;
+      });
+      Object.values(customCats).forEach(c => cats.add(c));
+
+      const sorted = ["All", ...Array.from(cats).filter(c => c !== "Uncategorized").sort()];
+      if (cats.has("Uncategorized")) sorted.push("Uncategorized");
+
+      document.getElementById("categoryTabs").innerHTML = sorted.map(c =>
+        `<button class="tab ${c === selectedTab ? 'active' : ''}" data-cat="${esc(c)}">${esc(c)} <span class="cnt">(${counts[c] || 0})</span></button>`
+      ).join("");
+    }
+
+    document.getElementById("categoryTabs").addEventListener("click", e => {
+      const btn = e.target.closest(".tab");
+      if (btn) { selectedTab = btn.dataset.cat; renderTabs(); renderPosts(); }
+    });
+
+    function renderPosts() {
+      const q = document.getElementById("searchInput").value.toLowerCase();
+      const filtered = allItems.filter(it => {
+        if (isDeleted(it.source)) return false;
+        const pdf = isPdfItem(it);
+        if (pdf && !showPdfs) return false;
+        if (!pdf && !showPosts) return false;
+        if (hideRead && isRead(it)) return false;
+        if (hideIgnored && isIgnored(it)) return false;
+        const cat = getCategory(it.source, it.category);
+        if (selectedTab !== "All" && cat !== selectedTab) return false;
+        if (q && !it.title.toLowerCase().includes(q) && !it.source.toLowerCase().includes(q) && !(it.summary || "").toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      const list = document.getElementById("postList");
+      if (!filtered.length) { list.innerHTML = `<div class="empty">Koi naya post nahi mila.</div>`; return; }
+
+      list.innerHTML = filtered.slice(0, 150).map((it, idx) => {
+        const cat = getCategory(it.source, it.category), ok = cat !== "Uncategorized";
+        const r = isRead(it), ign = isIgnored(it), pdf = isPdfItem(it);
+        const thumb = validThumb(it.imageUrl);
+        const statusBadge = ign ? `<span class="st-tag ign">Ignored</span>` : r ? `<span class="st-tag">Read</span>` : "";
+        return `<div class="card ${r ? 'watched' : ''} ${ign ? 'ignored' : ''}" data-idx="${idx}">
+          ${thumb ? `<a class="thumb-wrap" data-open="${esc(it.id)}" href="${esc(it.link)}" target="_blank" rel="noopener"><img src="${esc(thumb)}" loading="lazy" alt="" onerror="this.parentElement.remove()" /></a>` : ""}
+          <div class="info">
+            <a class="title" data-open="${esc(it.id)}" href="${esc(it.link)}" target="_blank" rel="noopener">${esc(it.title)}</a>
+            <span class="sub ch-link" data-sname="${esc(it.source)}">${esc(it.source)} • ${esc(it.pubDate || it.timestamp)}</span>
+            <div class="card-acts">
+              ${pdf ? `<span class="pdf-tag">PDF</span>` : ""}
+              ${statusBadge}
+              <button class="w-btn ${r ? 'done' : ''}" data-rid="${esc(it.id)}" title="Mark read">✓</button>
+              <button class="ign-btn ${ign ? 'done' : ''}" data-iid="${esc(it.id)}" title="Ignore post">✕</button>
+              <button class="det-btn" data-did="${esc(it.id)}">Details</button>
+              <button class="cat-chip ${ok ? 'assigned' : ''}" data-sname="${esc(it.source)}">${ok ? esc(cat) : '+ Cat'}</button>
+            </div>
+          </div>
+        </div>`;
+      }).join("");
+    }
+
+    document.getElementById("postList").addEventListener("click", e => {
+      const chip = e.target.closest(".cat-chip");
+      if (chip) { openPicker(chip.dataset.sname); return; }
+      const chLink = e.target.closest(".ch-link");
+      if (chLink) { openPicker(chLink.dataset.sname); return; }
+      const rBtn = e.target.closest("[data-rid]");
+      if (rBtn) { const it = allItems.find(x => x.id === rBtn.dataset.rid); toggleRead(it, false); return; }
+      const iBtn = e.target.closest("[data-iid]");
+      if (iBtn) { const it = allItems.find(x => x.id === iBtn.dataset.iid); toggleIgnored(it); return; }
+      const dBtn = e.target.closest("[data-did]");
+      if (dBtn) { const it = allItems.find(x => x.id === dBtn.dataset.did); openDetail(it); return; }
+      const link = e.target.closest("a[data-open]");
+      if (link) { const it = allItems.find(x => x.id === link.dataset.open); toggleRead(it, true); }
+    });
+
+    function openDetail(it) {
+      if (!it) return;
+      toggleRead(it, true);
+      document.getElementById("detailSourceName").textContent = it.source;
+      document.getElementById("detailOpenLink").href = it.link || "#";
+      document.getElementById("detailTitle").textContent = it.title;
+      document.getElementById("detailDate").textContent = `${getCategory(it.source, it.category)} • ${it.pubDate || it.timestamp}`;
+      document.getElementById("detailSummary").textContent = it.summary || "No additional summary extracted.";
+      document.getElementById("detailModal").classList.add("open");
+    }
+    const closeDetail = () => document.getElementById("detailModal").classList.remove("open");
+
+    function openPicker(srcName) {
+      const srcObj = getMergedSources().find(s => s.sourceName.toLowerCase() === (srcName || "").toLowerCase()) || { sourceName: srcName, url: "" };
+      editingSite = srcObj;
+      document.getElementById("pickerSiteName").textContent = srcObj.sourceName;
+      document.getElementById("newCatInput").value = "";
+      document.getElementById("siteExternalLink").href = srcObj.url || `https://www.google.com/search?q=${encodeURIComponent(srcObj.sourceName)}`;
+
+      updateSiteMarkBtn(srcObj.sourceName);
+
+      const sitePosts = allItems.filter(it => (it.source || "").toLowerCase() === srcObj.sourceName.toLowerCase()).slice(0, 3);
+      document.getElementById("previewPostsList").innerHTML = sitePosts.length
+        ? sitePosts.map(it => `<a class="pv-item" href="${esc(it.link)}" target="_blank" rel="noopener">
+            <div class="pv-title">${esc(it.title)}</div><div class="sub">${esc(it.pubDate || it.timestamp)}</div>
+          </a>`).join("")
+        : `<div class="sub">Abhi koi post fetch nahi hua — upar <b>Visit ↗</b> dekhein.</div>`;
+
+      const cur = getCategory(srcObj.sourceName, srcObj.category);
+      const cats = ["Uncategorized", ...getAllKnownCategories()];
+      document.getElementById("pickerOptions").innerHTML = cats.map(c =>
+        `<button class="cat-option ${c === cur ? 'selected' : ''}" data-val="${esc(c)}">${esc(c)}</button>`
+      ).join("");
+      document.getElementById("pickerModal").classList.add("open");
+    }
+
+    document.getElementById("deleteSiteBtn").addEventListener("click", () => {
+      if (!editingSite || !confirm(`"${editingSite.sourceName}" ko delete karein?`)) return;
+      deletedSites[editingSite.sourceName.toLowerCase()] = 1;
+      addedSites = addedSites.filter(s => s.sourceName.toLowerCase() !== editingSite.sourceName.toLowerCase());
+      saveLocalAndQueueSync();
+      closePicker();
+      refreshUI();
+    });
+
+    document.getElementById("pickerOptions").addEventListener("click", e => {
+      const opt = e.target.closest(".cat-option");
+      if (opt && editingSite) { setSiteCategory(editingSite.sourceName, opt.dataset.val); closePicker(); }
+    });
+
+    function saveNewCat() {
+      const val = document.getElementById("newCatInput").value.trim();
+      if (val && editingSite) { setSiteCategory(editingSite.sourceName, val); closePicker(); }
+    }
+    const closePicker = () => { document.getElementById("pickerModal").classList.remove("open"); editingSite = null; };
+    const closeManager = () => document.getElementById("managerModal").classList.remove("open");
+
+    const addNameEl = document.getElementById("addNameInput");
+    const addCatEl = document.getElementById("addCatSelect");
+    const addParserEl = document.getElementById("addParserSelect");
+    const dupWarnEl = document.getElementById("dupWarnBox");
+    const addSaveBtnEl = document.getElementById("addSaveBtn");
+
+    function updateDuplicateState(found) {
+      matchedExisting = found;
+      if (found) {
+        const curCat = getCategory(found.sourceName, found.category);
+        dupWarnEl.innerHTML = `⚠️ Pehle se list me hai: <b>${esc(found.sourceName)}</b> (${esc(curCat)})`;
+        dupWarnEl.style.display = "block";
+        addSaveBtnEl.textContent = "Update Existing";
+        if (!addNameEl.dataset.manual) addNameEl.value = found.sourceName;
+        if (!addCatEl.dataset.manual && Array.from(addCatEl.options).some(o => o.value === curCat)) addCatEl.value = curCat;
+      } else {
+        dupWarnEl.style.display = "none";
+        addSaveBtnEl.textContent = "Save Site";
+      }
+    }
+
+    function findExistingSite({ url, name }) {
+      const cleanUrl = (url || "").trim().toLowerCase().replace(/\/+$/, "");
+      const cleanName = (name || "").trim().toLowerCase();
+      return getMergedSources().find(s => {
+        if (cleanUrl && (s.url || "").toLowerCase().replace(/\/+$/, "") === cleanUrl) return true;
+        if (cleanName && s.sourceName.trim().toLowerCase() === cleanName) return true;
+        return false;
+      }) || null;
+    }
+
+    function toggleAddBox() {
+      const box = document.getElementById("addSiteBox");
+      box.classList.toggle("open");
+      if (box.classList.contains("open")) {
+        populateAddCatDropdown();
+        addNameEl.dataset.manual = "";
+        addCatEl.dataset.manual = "";
+        updateDuplicateState(null);
+      }
+    }
+
+    addNameEl.addEventListener("input", () => {
+      addNameEl.dataset.manual = addNameEl.value.trim() ? "1" : "";
+      if (!matchedExisting && addNameEl.value.trim()) {
+        const byName = findExistingSite({ name: addNameEl.value });
+        if (byName) updateDuplicateState(byName);
       }
     });
 
-    function detectRepoInfo() {
-      if (location.hostname.endsWith('.github.io')) {
-        const owner = location.hostname.split('.')[0];
-        const pathParts = location.pathname.split('/').filter(Boolean);
-        const repo = pathParts.length > 0 ? pathParts[0] : owner + '.github.io';
-        return { owner, repo };
-      }
-      return { owner: 'Ansaridata', repo: 'Website-Track' };
-    }
-
-    function setupRepoLinks() {
-      const repoBase = `https://github.com/${repoInfo.owner}/${repoInfo.repo}`;
-      document.getElementById('actionsLink').href = `${repoBase}/actions`;
-      document.getElementById('directEditSourcesLink').href = `${repoBase}/edit/main/sources.json`;
-    }
-
-    function loadStoredSet(key) {
-      try {
-        const raw = localStorage.getItem(key);
-        const parsed = raw ? JSON.parse(raw) : [];
-        return new Set(Array.isArray(parsed) ? parsed.map(String) : []);
-      } catch {
-        return new Set();
-      }
-    }
-
-    function saveStoredSet(key, setObj) {
-      try {
-        localStorage.setItem(key, JSON.stringify(Array.from(setObj)));
-      } catch {}
-    }
-
-    function showToast(message) {
-      document.getElementById('appToastMessage').textContent = message;
-      bootstrap.Toast.getOrCreateInstance(document.getElementById('appToast')).show();
-    }
-
-    function showError(err) {
-      const message = err && err.message ? err.message : String(err);
-      document.getElementById('feedContainer').innerHTML = `
-        <div class="alert alert-danger shadow-sm rounded-3">
-          <h6 class="fw-bold mb-1">
-            <i class="bi bi-exclamation-triangle-fill me-2"></i>Feed Load Error
-          </h6>
-          <p class="small mb-0">${escapeHtml(message)}</p>
-        </div>
-      `;
-    }
-
-    async function loadData(showNotify) {
-      const button = document.getElementById('syncBtn');
-      button.disabled = true;
-      button.innerHTML =
-        '<span class="spinner-border spinner-border-sm"></span>' +
-        '<span class="d-none d-sm-inline">Loading...</span>';
-
-      try {
-        const [feedRes, srcRes] = await Promise.all([
-          fetch('./data/updates.json?t=' + Date.now(), { cache: 'no-store' }),
-          fetch('./sources.json?t=' + Date.now(), { cache: 'no-store' }).catch(() => null)
-        ]);
-
-        if (!feedRes.ok) {
-          throw new Error('Could not load data/updates.json (HTTP ' + feedRes.status + ')');
-        }
-
-        const payload = await feedRes.json();
-        const rawItems = Array.isArray(payload.items) ? payload.items : [];
-
-        if (srcRes && srcRes.ok) {
-          const parsedSources = await srcRes.json();
-          rawSourcesConfig = Array.isArray(parsedSources) ? parsedSources : [];
-        }
-
-        allItems = rawItems.map(function(item) {
-          const id = String(item.id);
-          return {
-            id: id,
-            timestamp: item.timestamp || '',
-            category: item.category || 'General',
-            source: item.source || 'Portal',
-            title: cleanDisplayTitle(item.title || ''),
-            link: item.link || '',
-            summary: item.summary || '',
-            pubDate: item.pubDate || '',
-            imageUrl: item.imageUrl || '',
-            status: readIds.has(id) ? 'Read' : 'Unread',
-            starred: starredIds.has(id)
-          };
-        });
-
-        sourceCatalog = Array.isArray(payload.sourceCatalog)
-          ? payload.sourceCatalog
-          : [];
-
-        lastUpdatedText = payload.lastUpdated || '';
-        const updatedBadge = document.getElementById('lastUpdatedBadge');
-        if (lastUpdatedText) {
-          updatedBadge.textContent = 'Synced: ' + lastUpdatedText;
-          document.getElementById('mobileSyncText').textContent = 'Synced: ' + lastUpdatedText;
-        }
-
-        document.getElementById('activeSourcesCount').textContent = rawSourcesConfig.length;
-
-        renderSidebar();
-        renderFeed();
-
-        if (!activeItemId) {
-          renderEmptyPreview();
-        }
-
-        if (showNotify) {
-          showToast('Feed refreshed (' + allItems.length + ' updates loaded).');
-        }
-      } catch (err) {
-        showError(err);
-      } finally {
-        button.disabled = false;
-        button.innerHTML =
-          '<i class="bi bi-arrow-repeat"></i>' +
-          '<span class="d-none d-sm-inline">Refresh</span>';
-      }
-    }
-
-    function cleanDisplayTitle(title) {
-      return String(title || '')
-        .replace(/^\d{1,3}[.)]?\s+(?=Advertisement|Notice|Circular|Notification|Recruitment|Vacancy|Tender|Corrigendum|Result|Order)/i, '')
-        .trim();
-    }
-
-    function isGenericIconUrl(url) {
-      if (!url) return true;
-      return /(?:^|\/|_|-)(?:pdf|icon|logo|download|spacer|arrow|bullet|doc|file|new\.gif)(?:[_.-]|$)|\.ico(?:$|\?)|\.svg(?:$|\?)|pdf[_-]?icon/i.test(url);
-    }
-
-    function renderEmptyPreview() {
-      const total = allItems.length;
-      const unread = allItems.filter((i) => i.status === 'Unread').length;
-      const starred = allItems.filter((i) => i.starred).length;
-      const sourcesCount = rawSourcesConfig.length || sourceCatalog.length;
-
-      document.getElementById('desktopPreviewPane').innerHTML = `
-        <div class="py-4">
-          <div class="text-center mb-4">
-            <div
-              class="d-inline-flex align-items-center justify-content-center rounded-circle mb-3"
-              style="width:58px;height:58px;background:#eff6ff;color:#2563eb">
-              <i class="bi bi-newspaper fs-3"></i>
-            </div>
-            <h5 class="fw-bold mb-1">Select an update to read</h5>
-            <p class="small text-muted mb-0">
-              Click any card in the stream, or press <kbd>J</kbd> / <kbd>K</kbd> to navigate.
-            </p>
-          </div>
-
-          <div class="row g-2 mb-4">
-            <div class="col-6">
-              <div class="stat-tile">
-                <div class="stat-num text-primary">${unread}</div>
-                <div class="stat-label">Unread Updates</div>
-              </div>
-            </div>
-            <div class="col-6">
-              <div class="stat-tile">
-                <div class="stat-num">${total}</div>
-                <div class="stat-label">Total Tracked</div>
-              </div>
-            </div>
-            <div class="col-6">
-              <div class="stat-tile">
-                <div class="stat-num text-warning">${starred}</div>
-                <div class="stat-label">Starred / Saved</div>
-              </div>
-            </div>
-            <div class="col-6">
-              <div class="stat-tile">
-                <div class="stat-num text-success">${sourcesCount}</div>
-                <div class="stat-label">Active Portals</div>
-              </div>
-            </div>
-          </div>
-
-          ${lastUpdatedText ? `
-            <div class="text-center small text-muted">
-              <i class="bi bi-clock me-1"></i>Last synced: ${escapeHtml(lastUpdatedText)}
-            </div>
-          ` : ''}
-        </div>
-      `;
-    }
-
-    function renderSidebar() {
-      const categoryMap = {};
-
-      sourceCatalog.forEach(function(entry) {
-        if (!categoryMap[entry.category]) categoryMap[entry.category] = new Set();
-        categoryMap[entry.category].add(entry.source);
-      });
-
-      allItems.forEach(function(item) {
-        const category = item.category || 'General';
-        if (!categoryMap[category]) categoryMap[category] = new Set();
-        if (item.source) categoryMap[category].add(item.source);
-      });
-
-      const sourceCounts = {};
-      const categoryCounts = {};
-      let starredCount = 0;
-      let totalUnreadCount = 0;
-
-      allItems.forEach(function(item) {
-        if (item.starred) starredCount++;
-        if (item.status === 'Unread') {
-          totalUnreadCount++;
-          sourceCounts[item.source] = (sourceCounts[item.source] || 0) + 1;
-          categoryCounts[item.category] = (categoryCounts[item.category] || 0) + 1;
-        }
-      });
-
-      const mBadge = document.getElementById('mNavUnreadBadge');
-      if (totalUnreadCount > 0) {
-        mBadge.textContent = totalUnreadCount > 99 ? '99+' : totalUnreadCount;
-        mBadge.classList.remove('d-none');
-      } else {
-        mBadge.classList.add('d-none');
-      }
-
-      const totalPortals = Object.values(categoryMap).reduce(
-        (total, set) => total + set.size,
-        0
-      );
-
-      let html = `
-        <div class="nav-item-row ${currentFilter === 'ALL' ? 'active' : ''}"
-             onclick="selectFilter('ALL','All Portals')">
-          <span><i class="bi bi-collection-fill me-2 text-primary"></i>All Portals (${totalPortals})</span>
-          <span class="nav-count">${totalUnreadCount}</span>
-        </div>
-
-        <div class="nav-item-row ${currentFilter === 'STARRED' ? 'active' : ''}"
-             onclick="selectFilter('STARRED','Starred / Saved')">
-          <span><i class="bi bi-star-fill me-2 text-warning"></i>Starred / Saved</span>
-          <span class="nav-count">${starredCount}</span>
-        </div>
-
-        <div class="sidebar-section-label">FEEDS BY CATEGORY</div>
-      `;
-
-      Object.keys(categoryMap).sort().forEach(function(category) {
-        const categoryFilter = 'CAT:' + category;
-        const isActive = currentFilter === categoryFilter;
-        const isCollapsed = Boolean(collapsedCats[category]);
-        const count = categoryCounts[category] || 0;
-        const sources = Array.from(categoryMap[category]).sort();
-
-        html += `
-          <div class="nav-item-row category-row ${isActive ? 'active' : ''}"
-               onclick="selectFilter('${escapeJs(categoryFilter)}','${escapeJs(category)}')">
-            <div class="d-flex align-items-center text-truncate">
-              <i class="bi bi-chevron-down chevron-btn ${isCollapsed ? 'collapsed' : ''}"
-                 onclick="toggleCategoryCollapse(event,'${escapeJs(category)}')"></i>
-              <i class="bi bi-folder2-open me-2 text-secondary"></i>
-              <span class="text-truncate">${escapeHtml(category)}</span>
-            </div>
-            <span class="nav-count">${count}</span>
-          </div>
-        `;
-
-        if (!isCollapsed) {
-          sources.forEach(function(source) {
-            const sourceFilter = 'SRC:' + source;
-            const activeSource = currentFilter === sourceFilter;
-            const sourceCount = sourceCounts[source] || 0;
-
-            html += `
-              <div class="nav-item-row source-row ${activeSource ? 'active' : ''}"
-                   onclick="selectFilter('${escapeJs(sourceFilter)}','${escapeJs(source)}')">
-                <span class="text-truncate">
-                  <i class="bi bi-rss me-2 text-muted" style="font-size:.75rem"></i>
-                  ${escapeHtml(source)}
-                </span>
-                <span class="nav-count">${sourceCount}</span>
-              </div>
-            `;
-          });
-        }
-      });
-
-      html += `
-        <div class="mt-4 px-2">
-          <button
-            type="button"
-            class="btn btn-outline-success btn-sm w-100 fw-semibold"
-            onclick="openAddSourceModal()">
-            <i class="bi bi-plus-lg me-1"></i>Add New Source
-          </button>
-        </div>
-      `;
-
-      document.getElementById('desktopSidebar').innerHTML = html;
-      document.getElementById('mobileSidebarBody').innerHTML = html;
-      updateMobileNavHighlight();
-    }
-
-    function updateMobileNavHighlight() {
-      document.getElementById('mNavAll').classList.toggle('active', currentFilter === 'ALL');
-      document.getElementById('mNavStarred').classList.toggle('active', currentFilter === 'STARRED');
-      document.getElementById('mNavPortals').classList.toggle(
-        'active',
-        currentFilter.startsWith('CAT:') || currentFilter.startsWith('SRC:')
-      );
-    }
-
-    function openMobilePortals() {
-      if (mobileSidebarOffcanvas) mobileSidebarOffcanvas.show();
-    }
-
-    function toggleCategoryCollapse(event, category) {
-      event.stopPropagation();
-      collapsedCats[category] = !collapsedCats[category];
-      renderSidebar();
-    }
-
-    function selectFilter(filterKey, displayTitle) {
-      currentFilter = filterKey;
-      document.getElementById('currentViewTitle').textContent = displayTitle;
-      renderSidebar();
-      renderFeed();
-
-      if (mobileSidebarOffcanvas) {
-        mobileSidebarOffcanvas.hide();
-      }
-    }
-
-    function setQuickFilter(mode) {
-      quickFilter = mode;
-      document.getElementById('chipAll').classList.toggle('active', mode === 'ALL');
-      document.getElementById('chipUnread').classList.toggle('active', mode === 'UNREAD');
-      document.getElementById('chipPdf').classList.toggle('active', mode === 'PDF');
-      renderFeed();
-    }
-
-    function handleSearchInput() {
-      const val = document.getElementById('searchInput').value;
-      document.getElementById('clearSearchBtn').style.display = val ? 'block' : 'none';
-      renderFeed();
-    }
-
-    function clearSearch() {
-      document.getElementById('searchInput').value = '';
-      document.getElementById('clearSearchBtn').style.display = 'none';
-      renderFeed();
-    }
-
-    function getBadgeClass(category) {
-      if (!category) return 'badge-Custom';
-      const value = category.toLowerCase();
-      if (value.includes('regulatory')) return 'badge-Regulatory';
-      if (value.includes('job')) return 'badge-Jobs';
-      if (value.includes('industry') || value.includes('news')) return 'badge-Industry';
-      if (value.includes('academic') || value.includes('journal')) return 'badge-Academic';
-      return 'badge-Custom';
-    }
-
-    function matchesCurrentView(item) {
-      const query = document.getElementById('searchInput').value.toLowerCase().trim();
-
-      if (currentFilter === 'STARRED' && !item.starred) return false;
-      if (currentFilter.startsWith('CAT:') && item.category !== currentFilter.slice(4)) return false;
-      if (currentFilter.startsWith('SRC:') && item.source !== currentFilter.slice(4)) return false;
-
-      if (
-        query &&
-        !String(item.title || '').toLowerCase().includes(query) &&
-        !String(item.summary || '').toLowerCase().includes(query) &&
-        !String(item.source || '').toLowerCase().includes(query)
-      ) {
-        return false;
-      }
-
-      return true;
-    }
-
-    function getFilteredItems() {
-      return allItems.filter(function(item) {
-        if (quickFilter === 'UNREAD' && item.status !== 'Unread') return false;
-        if (quickFilter === 'PDF' && !/\.pdf(?:[?#].*)?$/i.test(item.link || '')) return false;
-        return matchesCurrentView(item);
-      });
-    }
-
-    function markAllAsRead() {
-      const unreadItems = getFilteredItems().filter((item) => item.status === 'Unread');
-
-      if (unreadItems.length === 0) {
-        showToast('Is view me koi unread item nahi hai.');
-        return;
-      }
-
-      unreadItems.forEach(function(item) {
-        item.status = 'Read';
-        readIds.add(String(item.id));
-      });
-
-      saveStoredSet(READ_STORAGE_KEY, readIds);
-      renderSidebar();
-      renderFeed();
-      if (!activeItemId) renderEmptyPreview();
-      showToast(unreadItems.length + ' item(s) read mark ho gaye.');
-    }
-
-    function renderFeed() {
-      const container = document.getElementById('feedContainer');
-      const filtered = getFilteredItems();
-
-      document.getElementById('countBadge').textContent = filtered.length;
-
-      if (filtered.length === 0) {
-        container.innerHTML = `
-          <div class="bg-white border rounded-3 text-center py-5 px-3">
-            <i class="bi bi-inbox text-muted fs-2 d-block mb-2"></i>
-            <p class="mb-2 fw-semibold text-dark small">No updates match this filter.</p>
-            <div class="d-flex justify-content-center gap-2">
-              <button class="btn btn-outline-secondary btn-sm" onclick="setQuickFilter('ALL');clearSearch();">
-                Clear Filters
-              </button>
-              <button class="btn btn-primary btn-sm" onclick="loadData(true)">
-                <i class="bi bi-arrow-repeat me-1"></i>Refresh
-              </button>
-            </div>
-          </div>
-        `;
-        return;
-      }
-
-      container.innerHTML = filtered.map(function(item) {
-        const isUnread = item.status === 'Unread';
-        const isPdf = /\.pdf(?:[?#].*)?$/i.test(item.link || '');
-        const rawImage = safeHttpUrl(item.imageUrl);
-        const imageUrl = isGenericIconUrl(rawImage) ? '' : rawImage;
-
-        return `
-          <div class="update-card ${isUnread ? 'unread' : 'read'} ${activeItemId === item.id ? 'active-card' : ''}"
-               onclick="selectItem('${escapeJs(item.id)}')">
-            <div class="feed-card-layout">
-              ${imageUrl ? `
-                <img
-                  class="feed-thumbnail"
-                  src="${escapeHtml(imageUrl)}"
-                  alt=""
-                  loading="lazy"
-                  referrerpolicy="no-referrer"
-                  onerror="this.remove()">
-              ` : ''}
-
-              <div class="feed-card-content">
-                <div class="card-meta-row">
-                  <div class="d-flex align-items-center flex-wrap gap-1 min-w-0">
-                    ${isUnread ? '<span class="unread-dot" title="Unread"></span>' : ''}
-                    <span class="badge-pill-sm ${getBadgeClass(item.category)}">
-                      ${escapeHtml(item.source)}
-                    </span>
-                    ${isPdf
-                      ? '<span class="badge-pill-sm bg-danger-subtle text-danger"><i class="bi bi-file-earmark-pdf-fill"></i>PDF</span>'
-                      : ''}
-                  </div>
-
-                  <div class="d-flex align-items-center gap-1 flex-shrink-0">
-                    <small class="text-muted" style="font-size:.72rem">
-                      ${escapeHtml(item.pubDate || item.timestamp.split(' ')[0])}
-                    </small>
-                    <i
-                      class="bi ${item.starred ? 'bi-star-fill starred' : 'bi-star'} star-btn"
-                      onclick="toggleStar(event,'${escapeJs(item.id)}')"
-                      title="Star / Save"></i>
-                  </div>
-                </div>
-
-                <div class="card-title-clamp ${isUnread ? 'unread-title' : 'read-title'}">
-                  ${escapeHtml(item.title)}
-                </div>
-              </div>
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function buildPreviewHtml(item, targetContainerId) {
-      const isPdf = /\.pdf(?:[?#].*)?$/i.test(item.link || '');
-      const rawImage = safeHttpUrl(item.imageUrl);
-      const imageUrl = isGenericIconUrl(rawImage) ? '' : rawImage;
-      const linkUrl = safeHttpUrl(item.link);
-
-      const embedUrl = isPdf
-        ? 'https://docs.google.com/gview?url=' + encodeURIComponent(linkUrl) + '&embedded=true'
-        : linkUrl;
-
-      return `
-        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
-          <span class="badge-pill-sm ${getBadgeClass(item.category)}">
-            ${escapeHtml(item.category)} &bull; ${escapeHtml(item.source)}
-          </span>
-          <small class="text-muted" style="font-size:.75rem">
-            <i class="bi bi-clock me-1"></i>${escapeHtml(item.timestamp)}
-          </small>
-        </div>
-
-        ${imageUrl ? `
-          <img
-            class="preview-image"
-            src="${escapeHtml(imageUrl)}"
-            alt=""
-            loading="lazy"
-            referrerpolicy="no-referrer"
-            onerror="this.remove()">
-        ` : ''}
-
-        <h5 class="fw-bold text-dark mb-3" style="line-height:1.42">
-          ${escapeHtml(item.title)}
-        </h5>
-
-        <div class="d-flex flex-wrap gap-2 mb-3">
-          <a
-            href="${escapeHtml(linkUrl)}"
-            target="_blank"
-            rel="noopener"
-            class="btn btn-primary btn-sm">
-            <i class="bi bi-box-arrow-up-right me-1"></i>Open ${isPdf ? 'PDF' : 'Portal'}
-          </a>
-
-          <button
-            class="btn btn-outline-secondary btn-sm"
-            onclick="loadEmbed('${escapeJs(embedUrl)}','${escapeJs(targetContainerId)}')">
-            <i class="bi bi-eye me-1"></i>Inline Preview
-          </button>
-
-          <button
-            class="btn btn-outline-secondary btn-sm"
-            onclick="toggleReadState('${escapeJs(item.id)}')">
-            <i class="bi ${item.status === 'Read' ? 'bi-envelope' : 'bi-envelope-open'} me-1"></i>
-            ${item.status === 'Read' ? 'Mark Unread' : 'Mark Read'}
-          </button>
-
-          <button
-            class="btn btn-outline-secondary btn-sm"
-            onclick="shareItem('${escapeJs(item.id)}')">
-            <i class="bi bi-share me-1"></i>Share
-          </button>
-        </div>
-
-        <div class="p-3 bg-light rounded-3 border mb-3">
-          <div class="fw-semibold text-secondary mb-1" style="font-size:.72rem;letter-spacing:.5px">
-            EXTRACTED DETAILS / ABSTRACT
-          </div>
-          <div class="text-dark small" style="white-space:pre-line;line-height:1.65">
-            ${escapeHtml(item.summary)}
-          </div>
-        </div>
-
-        <div id="${escapeHtml(targetContainerId)}"></div>
-      `;
-    }
-
-    function selectItem(id) {
-      activeItemId = id;
-      const item = allItems.find((entry) => String(entry.id) === String(id));
-      if (!item) return;
-
-      if (item.status === 'Unread') {
-        item.status = 'Read';
-        readIds.add(String(id));
-        saveStoredSet(READ_STORAGE_KEY, readIds);
-      }
-
-      renderSidebar();
-      renderFeed();
-
-      document.getElementById('desktopPreviewPane').innerHTML =
-        buildPreviewHtml(item, 'desktopEmbedBox');
-
-      if (window.innerWidth < 992 && mobilePreviewOffcanvas) {
-        document.getElementById('mobileDrawerTitle').textContent = item.source || 'Update Preview';
-        document.getElementById('mobilePreviewBody').innerHTML =
-          buildPreviewHtml(item, 'mobileEmbedBox');
-        mobilePreviewOffcanvas.show();
-      }
-    }
-
-    function toggleReadState(id) {
-      const item = allItems.find((entry) => String(entry.id) === String(id));
-      if (!item) return;
-
-      if (item.status === 'Read') {
-        item.status = 'Unread';
-        readIds.delete(String(id));
-        showToast('Marked as Unread.');
-      } else {
-        item.status = 'Read';
-        readIds.add(String(id));
-        showToast('Marked as Read.');
-      }
-
-      saveStoredSet(READ_STORAGE_KEY, readIds);
-      renderSidebar();
-      renderFeed();
-
-      document.getElementById('desktopPreviewPane').innerHTML =
-        buildPreviewHtml(item, 'desktopEmbedBox');
-      if (window.innerWidth < 992) {
-        document.getElementById('mobilePreviewBody').innerHTML =
-          buildPreviewHtml(item, 'mobileEmbedBox');
-      }
-    }
-
-    async function shareItem(id) {
-      const item = allItems.find((entry) => String(entry.id) === String(id));
-      if (!item) return;
-
-      const shareData = {
-        title: item.title,
-        text: `${item.source}: ${item.title}`,
-        url: item.link
-      };
-
-      if (navigator.share) {
+    addCatEl.addEventListener("change", () => {
+      addCatEl.dataset.manual = "1";
+      document.getElementById("addNewCatRow").style.display = addCatEl.value === "__NEW__" ? "flex" : "none";
+    });
+
+    document.getElementById("addUrlInput").addEventListener("input", e => {
+      const raw = e.target.value.trim();
+      if (!raw) { updateDuplicateState(null); return; }
+      const existing = findExistingSite({ url: raw });
+      updateDuplicateState(existing);
+
+      if (/(\/rss|\/feed|\.xml|alerts\/feeds|pubmed\.ncbi)/i.test(raw)) addParserEl.value = "RSS";
+      else addParserEl.value = "HTML";
+
+      if (!existing && !addNameEl.dataset.manual) {
         try {
-          await navigator.share(shareData);
-          return;
-        } catch {}
+          const u = new URL(raw.startsWith("http") ? raw : "https://" + raw);
+          const host = u.hostname.replace(/^www\./, "").split(".")[0];
+          const pathPart = u.pathname.split("/").filter(Boolean).pop() || "";
+          const nice = (host.toUpperCase() + (pathPart ? " " + pathPart.replace(/[-_]+/g, " ") : "")).trim();
+          if (nice) addNameEl.value = nice.slice(0, 40);
+        } catch (_) {}
       }
+    });
 
-      try {
-        await navigator.clipboard.writeText(`${item.title}\n${item.link}`);
-        showToast('Link copied to clipboard.');
-      } catch {
-        showToast('Could not copy link.');
-      }
-    }
+    function addNewSite() {
+      let raw = document.getElementById("addUrlInput").value.trim();
+      if (!raw) return;
+      if (!/^https?:\/\//i.test(raw)) raw = "https://" + raw;
+      let baseUrl = raw;
+      try { baseUrl = new URL(raw).origin; } catch (_) {}
 
-    function loadEmbed(url, containerId) {
-      const safeUrl = safeHttpUrl(url);
-      const container = document.getElementById(containerId);
-      if (!container || !safeUrl) return;
+      const name = addNameEl.value.trim() || baseUrl.replace(/^https?:\/\/(www\.)?/, "");
+      let cat = addCatEl.value === "__NEW__" ? document.getElementById("addNewCatInput").value.trim() : addCatEl.value;
+      if (!cat) cat = "Uncategorized";
+      const parserType = addParserEl.value || "HTML";
+      const keywordFilter = document.getElementById("addKeywordInput").value.trim();
 
-      container.innerHTML = `
-        <div class="small text-muted mb-1">
-          Inline preview. Agar site load na ho, upar wale Open button par click karein.
-        </div>
-        <iframe
-          class="doc-preview"
-          src="${escapeHtml(safeUrl)}"
-          title="Document preview"
-          loading="lazy"
-          referrerpolicy="no-referrer"></iframe>
-      `;
-    }
-
-    function toggleStar(event, id) {
-      event.stopPropagation();
-      const item = allItems.find((entry) => String(entry.id) === String(id));
-      if (!item) return;
-
-      item.starred = !item.starred;
-      if (item.starred) {
-        starredIds.add(String(id));
+      const targetExisting = matchedExisting || findExistingSite({ url: raw, name });
+      if (targetExisting) {
+        targetExisting.url = raw;
+        targetExisting.baseUrl = baseUrl;
+        targetExisting.parserType = parserType;
+        targetExisting.keywordFilter = keywordFilter;
+        setSiteCategory(targetExisting.sourceName, cat);
       } else {
-        starredIds.delete(String(id));
+        delete deletedSites[name.toLowerCase()];
+        addedSites = addedSites.filter(s => s.sourceName.toLowerCase() !== name.toLowerCase());
+        addedSites.unshift({ active: true, category: cat, sourceName: name, parserType, url: raw, baseUrl, keywordFilter });
+        if (cat !== "Uncategorized") customCats[name] = cat;
+        saveLocalAndQueueSync();
+        refreshUI();
       }
 
-      saveStoredSet(STAR_STORAGE_KEY, starredIds);
-      renderSidebar();
-      renderFeed();
+      document.getElementById("addUrlInput").value = "";
+      document.getElementById("addKeywordInput").value = "";
+      addNameEl.value = ""; addNameEl.dataset.manual = "";
+      addCatEl.dataset.manual = "";
+      document.getElementById("addNewCatInput").value = "";
+      document.getElementById("addNewCatRow").style.display = "none";
+      updateDuplicateState(null);
+      document.getElementById("addSiteBox").classList.remove("open");
     }
 
-    /* ================= ADD / MANAGE SOURCES ================= */
+    document.getElementById("openManagerBtn").addEventListener("click", () => { renderManagerList(); document.getElementById("managerModal").classList.add("open"); });
+    document.getElementById("siteSearchInput").addEventListener("input", renderManagerList);
+    document.getElementById("onlyUncatBtn").addEventListener("click", e => { filterUncatOnly = !filterUncatOnly; e.target.classList.toggle("active", filterUncatOnly); renderManagerList(); });
+    document.getElementById("sortSiteBtn").addEventListener("click", e => {
+      sortMode = sortMode === "az" ? "latest" : sortMode === "latest" ? "oldest" : "az";
+      e.target.textContent = sortMode === "az" ? "Sort: A-Z" : sortMode === "latest" ? "Sort: Latest" : "Sort: Oldest";
+      renderManagerList();
+    });
 
-    function openAddSourceModal() {
-      if (mobileSidebarOffcanvas) mobileSidebarOffcanvas.hide();
-      updateTokenUI();
-      renderActiveSourcesList();
-      if (addSourceModal) addSourceModal.show();
+    function renderManagerList() {
+      const merged = getMergedSources();
+      document.getElementById("managerTitle").textContent = `Sites (${merged.length})`;
+      const q = document.getElementById("siteSearchInput").value.toLowerCase();
+      let filtered = merged.filter(s => {
+        const cat = getCategory(s.sourceName, s.category);
+        if (filterUncatOnly && cat !== "Uncategorized") return false;
+        if (q && !s.sourceName.toLowerCase().includes(q) && !(s.url || "").toLowerCase().includes(q)) return false;
+        return true;
+      });
+      if (sortMode === "latest") filtered.sort((a, b) => (lastPostMap[b.sourceName] || "").localeCompare(lastPostMap[a.sourceName] || ""));
+      else if (sortMode === "oldest") filtered.sort((a, b) => (lastPostMap[a.sourceName] || "9999").localeCompare(lastPostMap[b.sourceName] || "9999"));
+
+      document.getElementById("allSitesList").innerHTML = filtered.map(s => {
+        const cat = getCategory(s.sourceName, s.category), ok = cat !== "Uncategorized";
+        const unw = getUnreadForSite(s.sourceName).length;
+        const baseSub = lastPostMap[s.sourceName] ? `Last: ${lastPostMap[s.sourceName]}` : "No posts yet";
+        const subInfo = unw > 0 ? `${baseSub} • ${unw} unread` : baseSub;
+        return `<div class="ch-item">
+          <button class="ch-name-btn" data-sname="${esc(s.sourceName)}">
+            <div class="ch-title-txt">${esc(s.sourceName)}</div><div class="ch-sub-txt">${esc(subInfo)}</div>
+          </button>
+          <button class="cat-chip ${ok ? 'assigned' : ''}" data-sname="${esc(s.sourceName)}">${ok ? esc(cat) : '+ Cat'}</button>
+        </div>`;
+      }).join("") || `<div class="empty">Koi website nahi mili.</div>`;
     }
 
-    function getSavedToken() {
+    document.getElementById("allSitesList").addEventListener("click", e => {
+      const btn = e.target.closest("[data-sname]");
+      if (btn) openPicker(btn.dataset.sname);
+    });
+
+    function buildSourcesJSON() {
+      const arr = getMergedSources().map(s => ({
+        active: s.active !== false,
+        category: getCategory(s.sourceName, s.category),
+        sourceName: s.sourceName,
+        parserType: s.parserType || "HTML",
+        url: s.url,
+        baseUrl: s.baseUrl || s.url,
+        keywordFilter: s.keywordFilter || ""
+      }));
+      return JSON.stringify(arr, null, 2) + "\n";
+    }
+
+    async function putRepoFile(path, textContent, headers, msg) {
+      const url = `${REPO_API}/contents/${path}`;
+      const metaRes = await fetch(url, { headers });
+      const meta = metaRes.ok ? await metaRes.json() : {};
+      const body = { message: msg, content: btoa(unescape(encodeURIComponent(textContent))) };
+      if (meta.sha) body.sha = meta.sha;
+      const res = await fetch(url, { method: "PUT", headers, body: JSON.stringify(body) });
+      if (!res.ok) throw new Error("Save failed");
+    }
+
+    async function syncAll(silent) {
+      const tok = getToken(!silent);
+      if (!tok) return;
+      const btn = document.getElementById("syncBtn");
+      btn.textContent = "Syncing..."; btn.classList.remove("ok");
       try {
-        return localStorage.getItem(GH_TOKEN_KEY) || '';
-      } catch {
-        return '';
+        const headers = { Authorization: `Bearer ${tok}`, Accept: "application/vnd.github+json" };
+        const trimmedRead = Object.fromEntries(Object.entries(readMap).sort((a,b) => b[1]-a[1]).slice(0, 4000));
+        const trimmedIgnore = Object.fromEntries(Object.entries(ignoredMap).sort((a,b) => b[1]-a[1]).slice(0, 4000));
+        const statePayload = JSON.stringify({ cats: customCats, added: addedSites, deleted: deletedSites, read: trimmedRead, ignored: trimmedIgnore });
+        await putRepoFile("state.json", statePayload, headers, "Sync site feed state");
+        await putRepoFile("sources.json", buildSourcesJSON(), headers, "Sync sources");
+        btn.textContent = "Synced ✓"; btn.classList.add("ok");
+      } catch (e) {
+        if (!silent) { localStorage.removeItem(TOK_KEY); alert("Token galat hai ya permission missing hai (Contents + Actions: Read & Write chahiye)."); }
+        btn.textContent = "Sync";
       }
     }
 
-    function saveGitHubToken() {
-      const val = document.getElementById('ghTokenInput').value.trim();
-      if (!val) {
-        showToast('Please paste a valid GitHub token.');
-        return;
-      }
-      localStorage.setItem(GH_TOKEN_KEY, val);
-      document.getElementById('ghTokenInput').value = '';
-      updateTokenUI();
-      showToast('GitHub token saved! Ab aap seedha yahan se source add/delete kar sakte hain.');
-    }
-
-    function clearGitHubToken() {
-      localStorage.removeItem(GH_TOKEN_KEY);
-      updateTokenUI();
-      showToast('GitHub token removed from this browser.');
-    }
-
-    function updateTokenUI() {
-      const hasToken = Boolean(getSavedToken());
-      const badge = document.getElementById('tokenStatusBadge');
-      const hint = document.getElementById('ghModeHint');
-      const saveBtn = document.getElementById('saveSourceBtn');
-
-      if (hasToken) {
-        badge.className = 'badge text-bg-success ms-1';
-        badge.textContent = 'Connected';
-        hint.innerHTML = '<i class="bi bi-lightning-charge-fill text-success me-1"></i>Direct GitHub save active.';
-        saveBtn.innerHTML = '<i class="bi bi-cloud-upload me-1"></i>Save to GitHub';
-      } else {
-        badge.className = 'badge text-bg-secondary ms-1';
-        badge.textContent = 'Not Connected';
-        hint.innerHTML = 'Bina token ke "Copy &amp; Edit on GitHub" se 10 sec me add kar sakte hain.';
-        saveBtn.innerHTML = '<i class="bi bi-clipboard-check me-1"></i>Copy &amp; Open GitHub';
-      }
-    }
-
-    function buildNewSourceObject() {
-      const name = document.getElementById('srcName').value.trim();
-      const category = document.getElementById('srcCategory').value;
-      const url = document.getElementById('srcUrl').value.trim();
-      const parserType = document.getElementById('srcParser').value;
-      const keywordFilter = document.getElementById('srcKeywords').value.trim();
-
-      let baseUrl = url;
+    async function triggerUpdate() {
+      const tok = getToken(true);
+      if (!tok) return;
+      const btn = document.getElementById("manualUpdBtn");
+      btn.disabled = true; btn.textContent = "Starting...";
       try {
-        baseUrl = new URL(url).origin;
-      } catch {}
-
-      return {
-        active: true,
-        category: category,
-        sourceName: name,
-        parserType: parserType,
-        url: url,
-        baseUrl: baseUrl,
-        keywordFilter: keywordFilter
-      };
-    }
-
-    async function handleAddSourceSubmit(event) {
-      event.preventDefault();
-      const newEntry = buildNewSourceObject();
-      const token = getSavedToken();
-
-      if (!token) {
-        await copySourceAndOpenGitHub(newEntry);
-        return;
-      }
-
-      const btn = document.getElementById('saveSourceBtn');
-      btn.disabled = true;
-      btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Saving...';
-
-      try {
-        const updatedList = await updateSourcesOnGitHub(token, function(list) {
-          list.push(newEntry);
-          return list;
-        }, `feat: add source ${newEntry.sourceName}`);
-
-        rawSourcesConfig = updatedList;
-        document.getElementById('activeSourcesCount').textContent = rawSourcesConfig.length;
-        document.getElementById('newSourceForm').reset();
-        renderActiveSourcesList();
-        showToast('Source add ho gaya! GitHub Actions scraper automatic chal gaya hai (~30 sec me Refresh karein).');
-      } catch (err) {
-        showToast('Error: ' + err.message);
-      } finally {
-        btn.disabled = false;
-        updateTokenUI();
+        const headers = { Authorization: `Bearer ${tok}`, Accept: "application/vnd.github+json" };
+        const res = await fetch(`${REPO_API}/actions/workflows/update-feeds.yml/dispatches`, {
+          method: "POST", headers, body: JSON.stringify({ ref: "main" })
+        });
+        if (!res.ok && res.status !== 204) throw new Error("Dispatch failed");
+        let sec = 0;
+        const timer = setInterval(async () => {
+          sec += 5;
+          btn.textContent = `Updating ${sec}s...`;
+          if (sec < 10) return;
+          try {
+            const runs = await fetch(`${REPO_API}/actions/workflows/update-feeds.yml/runs?per_page=1&t=${Date.now()}`, { headers }).then(r => r.json());
+            const latest = (runs.workflow_runs || [])[0];
+            if ((latest && latest.status === "completed") || sec >= 75) {
+              clearInterval(timer);
+              await loadFeedData();
+              btn.disabled = false; btn.textContent = "↻ Update";
+            }
+          } catch (_) {}
+        }, 5000);
+      } catch (e) {
+        btn.disabled = false; btn.textContent = "↻ Update";
+        localStorage.removeItem(TOK_KEY);
+        alert("Update start nahi ho paya. Token me 'Actions: Read and write' permission check karein.");
       }
     }
 
-    async function copySourceAndOpenGitHub(preBuiltEntry) {
-      const form = document.getElementById('newSourceForm');
-      if (!preBuiltEntry && !form.reportValidity()) return;
+    const postBtn = document.getElementById("postsToggle");
+    const pdfBtn = document.getElementById("pdfsToggle");
+    const rTogBtn = document.getElementById("watchedToggle");
+    const iTogBtn = document.getElementById("ignoredToggle");
 
-      const entry = preBuiltEntry || buildNewSourceObject();
-      const merged = [...rawSourcesConfig, entry];
-      const jsonString = JSON.stringify(merged, null, 2);
-
-      try {
-        await navigator.clipboard.writeText(jsonString);
-        showToast('Updated sources.json copy ho gaya! GitHub par paste karke Commit karein.');
-      } catch {
-        showToast('GitHub edit page khul raha hai.');
-      }
-
-      const editUrl = `https://github.com/${repoInfo.owner}/${repoInfo.repo}/edit/main/sources.json`;
-      window.open(editUrl, '_blank', 'noopener');
+    function syncFilterBtns() {
+      postBtn.classList.toggle("active", showPosts);
+      pdfBtn.classList.toggle("active", showPdfs);
+      rTogBtn.classList.toggle("active", hideRead);
+      iTogBtn.classList.toggle("active", hideIgnored);
     }
+    syncFilterBtns();
 
-    async function deleteSourceByIndex(index) {
-      const token = getSavedToken();
-      if (!token) {
-        window.open(`https://github.com/${repoInfo.owner}/${repoInfo.repo}/edit/main/sources.json`, '_blank', 'noopener');
-        return;
+    postBtn.addEventListener("click", () => {
+      if (showPosts && !showPdfs) { showPosts = false; showPdfs = true; }
+      else { showPosts = !showPosts; }
+      savePrefs(); syncFilterBtns(); renderTabs(); renderPosts();
+    });
+    pdfBtn.addEventListener("click", () => {
+      if (showPdfs && !showPosts) { showPdfs = false; showPosts = true; }
+      else { showPdfs = !showPdfs; }
+      savePrefs(); syncFilterBtns(); renderTabs(); renderPosts();
+    });
+
+    document.getElementById("searchInput").addEventListener("input", () => { renderTabs(); renderPosts(); });
+    rTogBtn.addEventListener("click", () => { hideRead = !hideRead; savePrefs(); syncFilterBtns(); renderPosts(); });
+    iTogBtn.addEventListener("click", () => { hideIgnored = !hideIgnored; savePrefs(); syncFilterBtns(); renderPosts(); });
+
+    async function loadFeedData() {
+      const [data, srcData, remoteState] = await Promise.all([
+        fetch("data/updates.json?t=" + Date.now()).then(r => r.json()),
+        fetch("sources.json?t=" + Date.now()).then(r => r.ok ? r.json() : []).catch(() => []),
+        fetch("state.json?t=" + Date.now()).then(r => r.ok ? r.json() : null).catch(() => null)
+      ]);
+      if (remoteState) {
+        customCats = { ...remoteState.cats, ...customCats };
+        deletedSites = { ...remoteState.deleted, ...deletedSites };
+        readMap = { ...remoteState.read, ...readMap };
+        ignoredMap = { ...remoteState.ignored, ...ignoredMap };
+        const seen = new Set(addedSites.map(s => s.sourceName.toLowerCase()));
+        (remoteState.added || []).forEach(s => { if (!seen.has(s.sourceName.toLowerCase())) addedSites.push(s); });
       }
+      allItems = data.items || [];
+      jsonSources = Array.isArray(srcData) ? srcData : [];
+      lastPostMap = {}; itemCatMap = {};
 
-      const target = rawSourcesConfig[index];
-      if (!target || !confirm(`Remove "${target.sourceName}"?`)) return;
-
-      try {
-        const updatedList = await updateSourcesOnGitHub(token, function(list) {
-          list.splice(index, 1);
-          return list;
-        }, `chore: remove source ${target.sourceName}`);
-
-        rawSourcesConfig = updatedList;
-        document.getElementById('activeSourcesCount').textContent = rawSourcesConfig.length;
-        renderActiveSourcesList();
-        showToast('Source remove ho gaya.');
-      } catch (err) {
-        showToast('Delete failed: ' + err.message);
-      }
-    }
-
-    async function updateSourcesOnGitHub(token, mutatorFn, commitMessage) {
-      const apiUrl = `https://api.github.com/repos/${repoInfo.owner}/${repoInfo.repo}/contents/sources.json`;
-
-      const getRes = await fetch(apiUrl, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-          Accept: 'application/vnd.github+json'
+      allItems.forEach(it => {
+        if (it.source && it.category && it.category !== "Uncategorized") itemCatMap[it.source] = it.category;
+        if (it.source && it.timestamp && (!lastPostMap[it.source] || it.timestamp > lastPostMap[it.source])) {
+          lastPostMap[it.source] = it.timestamp;
         }
       });
 
-      if (!getRes.ok) {
-        throw new Error('GitHub access failed (HTTP ' + getRes.status + '). Check token permissions.');
-      }
-
-      const fileData = await getRes.json();
-      const decoded = decodeBase64Utf8(fileData.content);
-      const parsed = JSON.parse(decoded);
-      const list = Array.isArray(parsed) ? parsed : [];
-      const updatedList = mutatorFn(list);
-
-      const newContent = encodeBase64Utf8(JSON.stringify(updatedList, null, 2) + '\n');
-
-      const putRes = await fetch(apiUrl, {
-        method: 'PUT',
-        headers: {
-          Authorization: `Bearer ${token}`,
-          Accept: 'application/vnd.github+json',
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-          message: commitMessage,
-          content: newContent,
-          sha: fileData.sha
-        })
-      });
-
-      if (!putRes.ok) {
-        throw new Error('Could not commit sources.json (HTTP ' + putRes.status + ')');
-      }
-
-      return updatedList;
+      document.getElementById("metaText").textContent = `${getMergedSources().length} sites • ${data.lastUpdated || "Ready"}`;
+      refreshUI();
     }
 
-    function renderActiveSourcesList() {
-      const container = document.getElementById('activeSourcesList');
-      const hasToken = Boolean(getSavedToken());
-
-      if (!rawSourcesConfig.length) {
-        container.innerHTML = '<div class="p-3 text-center text-muted small">No sources found in sources.json.</div>';
-        return;
-      }
-
-      container.innerHTML = rawSourcesConfig.map(function(src, index) {
-        return `
-          <div class="list-group-item d-flex justify-content-between align-items-center gap-2 py-2">
-            <div class="min-w-0">
-              <div class="d-flex align-items-center gap-2 mb-1">
-                <span class="fw-semibold small text-truncate">${escapeHtml(src.sourceName)}</span>
-                <span class="badge-pill-sm ${getBadgeClass(src.category)}">${escapeHtml(src.category)}</span>
-                <span class="badge text-bg-light border text-secondary" style="font-size:.66rem">${escapeHtml(src.parserType || 'HTML')}</span>
-              </div>
-              <div class="text-muted text-truncate" style="font-size:.74rem">
-                ${escapeHtml(src.url)}
-              </div>
-            </div>
-
-            ${hasToken ? `
-              <button
-                type="button"
-                class="btn btn-outline-danger btn-sm flex-shrink-0"
-                onclick="deleteSourceByIndex(${index})"
-                title="Remove source">
-                <i class="bi bi-trash"></i>
-              </button>
-            ` : ''}
-          </div>
-        `;
-      }).join('');
-    }
-
-    function decodeBase64Utf8(base64) {
-      const binary = atob(base64.replace(/\n/g, ''));
-      const bytes = Uint8Array.from(binary, (c) => c.charCodeAt(0));
-      return new TextDecoder().decode(bytes);
-    }
-
-    function encodeBase64Utf8(text) {
-      const bytes = new TextEncoder().encode(text);
-      let binary = '';
-      bytes.forEach((b) => { binary += String.fromCharCode(b); });
-      return btoa(binary);
-    }
-
-    function safeHttpUrl(value) {
-      const url = String(value || '').trim();
-      if (!/^https?:\/\//i.test(url)) return '';
-      return url;
-    }
-
-    function escapeHtml(value) {
-      if (value === null || value === undefined) return '';
-      return String(value).replace(/[&<>"']/g, function(character) {
-        return {
-          '&': '&amp;',
-          '<': '&lt;',
-          '>': '&gt;',
-          '"': '&quot;',
-          "'": '&#39;'
-        }[character];
-      });
-    }
-
-    function escapeJs(value) {
-      if (value === null || value === undefined) return '';
-      return String(value)
-        .replace(/\\/g, '\\\\')
-        .replace(/'/g, '\\x27')
-        .replace(/"/g, '\\x22')
-        .replace(/\r/g, '\\r')
-        .replace(/\n/g, '\\n')
-        .replace(/\u2028/g, '\\u2028')
-        .replace(/\u2029/g, '\\u2029');
-    }
+    loadFeedData().catch(() => { document.getElementById("postList").innerHTML = `<div class="empty">Data load nahi ho paya.</div>`; });
   </script>
 </body>
 </html>
