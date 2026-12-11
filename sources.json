@@ -2,6 +2,15 @@
   {
     "active": true,
     "category": "Research",
+    "sourceName": "CDSCO Gazette Notifications",
+    "parserType": "HTML",
+    "url": "https://cdsco.gov.in/opencms/opencms/en/Notifications/Gazette-Notifications/",
+    "baseUrl": "https://cdsco.gov.in",
+    "keywordFilter": ""
+  },
+  {
+    "active": true,
+    "category": "Research",
     "sourceName": "CDSCO Latest Circulars",
     "parserType": "HTML",
     "url": "https://cdsco.gov.in/opencms/opencms/en/Latest-Circulars/",
@@ -64,10 +73,118 @@
   },
   {
     "active": true,
-    "category": "News",
-    "sourceName": "THE BETTER INDIA",
+    "category": "Regulatory",
+    "sourceName": "Applied Clinical Trials",
+    "parserType": "RSS",
+    "url": "https://news.google.com/rss/search?q=site:appliedclinicaltrialsonline.com&hl=en-IN&gl=IN&ceid=IN:en",
+    "baseUrl": "https://www.appliedclinicaltrialsonline.com",
+    "keywordFilter": ""
+  },
+  {
+    "active": true,
+    "category": "Regulatory",
+    "sourceName": "Clinical Trials Arena",
+    "parserType": "RSS",
+    "url": "https://news.google.com/rss/search?q=site:clinicaltrialsarena.com&hl=en-IN&gl=IN&ceid=IN:en",
+    "baseUrl": "https://www.clinicaltrialsarena.com",
+    "keywordFilter": ""
+  },
+  {
+    "active": true,
+    "category": "Regulatory",
+    "sourceName": "US FDA Oncology Approvals",
     "parserType": "HTML",
-    "url": "https://thebetterindia.com/r",
+    "url": "https://www.fda.gov/drugs/cancer-approvals/oncology-cancerhematologic-malignancies-approval-notifications",
+    "baseUrl": "https://www.fda.gov",
+    "keywordFilter": ""
+  },
+  {
+    "active": true,
+    "category": "CART",
+    "sourceName": "ImmunoACT",
+    "parserType": "HTML",
+    "url": "https://immunoact.com/",
+    "baseUrl": "https://immunoact.com",
+    "keywordFilter": ""
+  },
+  {
+    "active": true,
+    "category": "CART",
+    "sourceName": "PubMed CAR-T Trials",
+    "parserType": "RSS",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/?term=CAR-T+clinical+trial+oncology",
+    "baseUrl": "https://pubmed.ncbi.nlm.nih.gov",
+    "keywordFilter": ""
+  },
+  {
+    "active": true,
+    "category": "CART",
+    "sourceName": "CAR-T & Cell Therapy News",
+    "parserType": "RSS",
+    "url": "https://news.google.com/rss/search?q=(%22CAR-T%22+OR+%22cell+therapy%22)+(clinical+trial+OR+oncology+OR+CDSCO+OR+FDA)&hl=en-IN&gl=IN&ceid=IN:en",
+    "baseUrl": "https://news.google.com",
+    "keywordFilter": ""
+  },
+  {
+    "active": true,
+    "category": "Academic",
+    "sourceName": "Targeted Oncology",
+    "parserType": "RSS",
+    "url": "https://news.google.com/rss/search?q=site:targetedonc.com&hl=en-IN&gl=IN&ceid=IN:en",
+    "baseUrl": "https://www.targetedonc.com",
+    "keywordFilter": ""
+  },
+  {
+    "active": true,
+    "category": "PMP & AI",
+    "sourceName": "PMP & Project Management",
+    "parserType": "RSS",
+    "url": "https://news.google.com/rss/search?q=(site:pmi.org+OR+%22PMP+certification%22+OR+%22clinical+project+management%22)&hl=en-IN&gl=IN&ceid=IN:en",
+    "baseUrl": "https://www.pmi.org",
+    "keywordFilter": ""
+  },
+  {
+    "active": true,
+    "category": "PMP & AI",
+    "sourceName": "AI in Clinical Research",
+    "parserType": "RSS",
+    "url": "https://news.google.com/rss/search?q=(%22clinical+trials%22+OR+%22clinical+research%22)+(%22artificial+intelligence%22+OR+%22AI%22+OR+%22automation%22)&hl=en-IN&gl=IN&ceid=IN:en",
+    "baseUrl": "https://news.google.com",
+    "keywordFilter": ""
+  },
+  {
+    "active": true,
+    "category": "Jobs",
+    "sourceName": "ICMR Employment",
+    "parserType": "HTML",
+    "url": "https://www.icmr.gov.in/employment-opportunities",
+    "baseUrl": "https://www.icmr.gov.in",
+    "keywordFilter": ""
+  },
+  {
+    "active": true,
+    "category": "Jobs",
+    "sourceName": "CR Bijnor",
+    "parserType": "RSS",
+    "url": "https://www.google.co.in/alerts/feeds/08221909205001188983/7448975138720088984",
+    "baseUrl": "https://www.google.co.in",
+    "keywordFilter": ""
+  },
+  {
+    "active": true,
+    "category": "Jobs",
+    "sourceName": "Senior Clinical PM Jobs India",
+    "parserType": "RSS",
+    "url": "https://news.google.com/rss/search?q=(%22Clinical+Project+Manager%22+OR+%22Clinical+Operations+Manager%22+OR+%22Associate+Director+Clinical%22)+(Mumbai+OR+India)&hl=en-IN&gl=IN&ceid=IN:en",
+    "baseUrl": "https://news.google.com",
+    "keywordFilter": ""
+  },
+  {
+    "active": true,
+    "category": "News",
+    "sourceName": "The Better India",
+    "parserType": "RSS",
+    "url": "https://thebetterindia.com/rss",
     "baseUrl": "https://thebetterindia.com",
     "keywordFilter": ""
   },
@@ -94,8 +211,8 @@
     "category": "News",
     "sourceName": "Hindustan Times - Editorials",
     "parserType": "RSS",
-    "url": "https://m.hindustantimes.com/rss/editorials/rssfeed.xml",
-    "baseUrl": "https://m.hindustantimes.com",
+    "url": "https://www.hindustantimes.com/feeds/rss/opinion/rssfeed.xml",
+    "baseUrl": "https://www.hindustantimes.com",
     "keywordFilter": ""
   },
   {
@@ -163,38 +280,11 @@
   },
   {
     "active": true,
-    "category": "CART",
-    "sourceName": "ImmunoACT",
-    "parserType": "HTML",
-    "url": "https://immunoact.com/",
-    "baseUrl": "https://immunoact.com",
-    "keywordFilter": ""
-  },
-  {
-    "active": true,
-    "category": "Jobs",
-    "sourceName": "ICMR Employment",
-    "parserType": "HTML",
-    "url": "https://www.icmr.gov.in/employment-opportunities",
-    "baseUrl": "https://www.icmr.gov.in",
-    "keywordFilter": ""
-  },
-  {
-    "active": true,
     "category": "News",
     "sourceName": "Wikipedia On this day",
     "parserType": "RSS",
     "url": "https://en.m.wikipedia.org/w/api.php?action=featuredfeed&feed=onthisday&feedformat=atom",
     "baseUrl": "https://en.m.wikipedia.org",
-    "keywordFilter": ""
-  },
-  {
-    "active": true,
-    "category": "Jobs",
-    "sourceName": "CR Bijnor",
-    "parserType": "RSS",
-    "url": "https://www.google.co.in/alerts/feeds/08221909205001188983/7448975138720088984",
-    "baseUrl": "https://www.google.co.in",
     "keywordFilter": ""
   }
 ]
