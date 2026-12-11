@@ -3,83 +3,342 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#0f0f0f" />
+  <meta name="theme-color" content="#ffffff" />
   <meta name="mobile-web-app-capable" content="yes" />
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='110' fill='%232563eb'/%3E%3Ccircle cx='256' cy='256' r='115' fill='none' stroke='%23ffffff' stroke-width='36'/%3E%3Ccircle cx='256' cy='256' r='36' fill='%23ffffff'/%3E%3C/svg%3E" />
   <title>Site Feed Tracker</title>
   <style>
-    :root { --bg:#0f0f0f; --card:#1c1c1c; --text:#f1f1f1; --muted:#aaa; --accent:#2563eb; --pill:#272727; --border:#303030; }
-    * { box-sizing:border-box; margin:0; padding:0; font-family:system-ui,-apple-system,sans-serif; }
-    body { background:var(--bg); color:var(--text); padding-bottom:50px; overflow-x:hidden; }
-    header { position:sticky; top:0; background:rgba(15,15,15,0.97); backdrop-filter:blur(8px); z-index:10; padding:10px 12px 8px; border-bottom:1px solid #262626; }
-    .top-bar { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; gap:8px; }
-    .title-area { min-width:0; flex:1; }
-    h1 { font-size:17px; font-weight:700; line-height:1.2; }
-    .meta-row { display:flex; align-items:center; gap:6px; margin-top:3px; flex-wrap:nowrap; }
-    .meta { font-size:11px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-    .upd-btn { background:#232323; border:1px solid #3c3c3c; color:#e2e2e2; padding:2px 8px; border-radius:12px; font-size:11px; font-weight:600; cursor:pointer; white-space:nowrap; flex-shrink:0; }
-    .upd-btn:disabled { opacity:0.65; cursor:wait; }
-    .hdr-btn { background:#262626; border:1px solid #3a3a3a; color:var(--text); padding:6px 10px; border-radius:16px; font-size:12px; font-weight:600; cursor:pointer; text-decoration:none; white-space:nowrap; }
-    .hdr-btn.ok { border-color:#2e6f40; color:#7ee29a; }
-    .hdr-btn:disabled { opacity:0.5; cursor:default; }
-    .del-btn { background:#3a181c; border:1px solid #7a2832; color:#ff7b89; padding:6px 10px; border-radius:16px; font-size:12px; font-weight:600; cursor:pointer; }
-    .search-row { margin-bottom:8px; }
-    input[type="search"], input[type="text"], select.cat-select { width:100%; background:var(--pill); border:1px solid var(--border); color:var(--text); padding:8px 12px; border-radius:18px; font-size:13px; outline:none; min-width:0; }
-    select.cat-select { appearance:auto; cursor:pointer; }
-    .filter-row { display:flex; gap:6px; overflow-x:auto; padding-bottom:6px; scrollbar-width:none; }
-    .filter-row::-webkit-scrollbar, .tabs::-webkit-scrollbar { display:none; }
-    .toggle-btn { background:var(--pill); border:1px solid var(--border); color:var(--text); padding:5px 10px; border-radius:16px; font-size:11.5px; white-space:nowrap; cursor:pointer; flex-shrink:0; }
-    .toggle-btn.active { background:#1b2a4a; border-color:#3b82f6; color:#93c5fd; font-weight:600; }
-    .toggle-btn.mark-all { background:#1b2c22; border-color:#2e6f40; color:#7ee29a; font-weight:600; }
-    .tabs { display:flex; gap:7px; overflow-x:auto; padding-top:2px; padding-bottom:2px; scrollbar-width:none; }
-    .tab { background:var(--pill); color:var(--text); border:none; padding:6px 12px; border-radius:16px; font-size:12.5px; font-weight:500; white-space:nowrap; cursor:pointer; flex-shrink:0; }
-    .tab.active { background:var(--text); color:var(--bg); font-weight:600; }
-    .tab .cnt { opacity:0.72; font-size:11px; margin-left:2px; }
-    .grid { display:grid; grid-template-columns:1fr; gap:10px; padding:10px 12px; max-width:760px; margin:0 auto; }
-    .card { display:flex; gap:10px; background:var(--card); border-radius:12px; padding:10px; align-items:flex-start; overflow:hidden; transition:opacity 0.2s; border-left:3px solid #3b82f6; }
-    .card.watched, .card.ignored { opacity:0.52; border-left-color:#333; }
-    .thumb-wrap { position:relative; width:96px; min-width:96px; aspect-ratio:16/11; border-radius:8px; overflow:hidden; background:#111; display:block; }
-    .thumb-wrap img { width:100%; height:100%; object-fit:cover; }
-    .info { flex:1; min-width:0; display:flex; flex-direction:column; gap:5px; }
-    .title { font-size:13.5px; font-weight:600; line-height:1.32; color:var(--text); text-decoration:none; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; word-break:break-word; }
-    .sub { font-size:11.5px; color:var(--muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; display:block; }
-    .ch-link { cursor:pointer; color:#cbd5e1; }
-    .card-acts { display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-top:2px; }
-    .w-btn, .ign-btn, .det-btn { background:#272727; border:1px solid #3a3a3a; color:#bbb; font-size:11px; padding:3px 8px; border-radius:10px; cursor:pointer; line-height:1.2; }
-    .w-btn.done { background:#1e3226; border-color:#2e6f40; color:#7ee29a; }
-    .ign-btn.done { background:#3a1d22; border-color:#7a2832; color:#ff7b89; }
-    .pdf-tag { background:#3a181c; color:#ff8fa3; font-size:10px; font-weight:700; padding:2px 6px; border-radius:6px; }
-    .st-tag { background:#1e3226; color:#7ee29a; font-size:10px; font-weight:600; padding:2px 6px; border-radius:6px; }
-    .st-tag.ign { background:#3a1d22; color:#ff7b89; }
-    .cat-chip { background:#2c2c2c; border:1px solid #3f3f3f; color:#ddd; font-size:11px; padding:3px 9px; border-radius:10px; cursor:pointer; white-space:nowrap; max-width:140px; overflow:hidden; text-overflow:ellipsis; line-height:1.2; }
-    .cat-chip.assigned { background:#1e3226; border-color:#2e6f40; color:#7ee29a; }
-    .empty { text-align:center; padding:30px 16px; color:var(--muted); font-size:13px; }
-    .modal-bg { position:fixed; inset:0; background:rgba(0,0,0,0.78); z-index:50; display:none; align-items:flex-end; justify-content:center; }
-    .modal-bg.open { display:flex; }
-    .sheet { background:#181818; width:100%; max-width:600px; max-height:88vh; border-radius:18px 18px 0 0; padding:16px; display:flex; flex-direction:column; gap:11px; border-top:1px solid #333; overflow-y:auto; }
-    .sheet-hdr { display:flex; justify-content:space-between; align-items:center; gap:8px; }
-    .sheet-title { font-size:15px; font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-    .hdr-actions { display:flex; align-items:center; gap:6px; flex-shrink:0; }
-    .close-btn { background:#2b2b2b; border:none; color:#fff; width:28px; height:28px; border-radius:50%; font-size:15px; cursor:pointer; }
-    .cat-grid { display:flex; flex-wrap:wrap; gap:8px; max-height:170px; overflow-y:auto; }
-    .cat-option { background:#272727; border:1px solid #3c3c3c; color:#fff; padding:7px 13px; border-radius:18px; font-size:13px; cursor:pointer; }
-    .cat-option.selected { background:#fff; color:#000; font-weight:600; }
-    .row-flex { display:flex; gap:8px; align-items:center; }
-    .save-btn { background:var(--accent); color:#fff; border:none; padding:9px 14px; border-radius:20px; font-weight:600; font-size:12.5px; cursor:pointer; white-space:nowrap; }
-    .dup-warn { background:#33270d; border:1px solid #785a18; color:#ffd166; font-size:12px; padding:7px 11px; border-radius:10px; display:none; line-height:1.35; }
-    .ch-list { overflow-y:auto; display:flex; flex-direction:column; gap:8px; }
-    .ch-item { display:flex; justify-content:space-between; align-items:center; background:#222; padding:10px 12px; border-radius:10px; gap:10px; }
-    .ch-name-btn { flex:1; text-align:left; background:none; border:none; color:var(--text); cursor:pointer; min-width:0; }
-    .ch-title-txt { font-size:13px; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-    .ch-sub-txt { font-size:11px; color:var(--muted); margin-top:2px; }
-    .add-panel { background:#121212; border:1px solid #2d2d2d; border-radius:12px; padding:10px; display:none; flex-direction:column; gap:8px; }
-    .add-panel.open { display:flex; }
-    .preview-box { background:#121212; border:1px solid #2a2a2a; border-radius:12px; padding:10px; display:flex; flex-direction:column; gap:8px; }
-    .pv-item { display:flex; flex-direction:column; gap:2px; text-decoration:none; color:var(--text); padding:6px 0; border-bottom:1px solid #222; }
-    .pv-item:last-child { border-bottom:none; }
-    .pv-title { font-size:12.5px; line-height:1.32; }
-    .detail-body { background:#121212; border:1px solid #2a2a2a; border-radius:12px; padding:12px; font-size:13px; line-height:1.55; color:#e2e8f0; white-space:pre-line; word-break:break-word; }
+    :root {
+      --bg: #f3f5f8;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --text: #0f172a;
+      --muted: #64748b;
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
+      --accent-border: #bfdbfe;
+      --pill: #f1f5f9;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Segoe UI", system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); overflow-x: hidden; }
+
+    /* Sticky White Header */
+    header {
+      position: sticky;
+      top: 0;
+      background: var(--surface);
+      z-index: 20;
+      padding: 10px 14px 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 8px; }
+    .title-area { min-width: 0; flex: 1; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+    h1 { font-size: 17px; font-weight: 700; color: var(--text); line-height: 1.2; }
+    .meta-row { display: flex; align-items: center; gap: 6px; }
+    .meta { font-size: 11.5px; color: var(--muted); white-space: nowrap; }
+
+    .upd-btn {
+      background: var(--pill);
+      border: 1px solid var(--border);
+      color: #334155;
+      padding: 3px 9px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .upd-btn:hover { background: #e2e8f0; }
+    .upd-btn:disabled { opacity: 0.6; cursor: wait; }
+
+    .hdr-btn {
+      background: var(--surface);
+      border: 1px solid #cbd5e1;
+      color: var(--text);
+      padding: 5px 11px;
+      border-radius: 16px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .hdr-btn:hover { background: var(--surface-alt); }
+    .hdr-btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .hdr-btn.primary:hover { background: #1d4ed8; }
+    .hdr-btn.ok { background: #ecfdf5; border-color: #6ee7b7; color: #047857; }
+    .hdr-btn:disabled { opacity: 0.5; cursor: default; }
+    .del-btn { background: #fef2f2; border: 1px solid #fecaca; color: #dc2626; padding: 5px 10px; border-radius: 16px; font-size: 12px; font-weight: 600; cursor: pointer; }
+
+    .toolbar-row { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; flex-wrap: wrap; }
+    .search-wrap { flex: 1; min-width: 190px; }
+    input[type="search"], input[type="text"], select.cat-select {
+      width: 100%;
+      background: var(--surface-alt);
+      border: 1px solid #cbd5e1;
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: 18px;
+      font-size: 13px;
+      outline: none;
+      min-width: 0;
+    }
+    input[type="search"]:focus, input[type="text"]:focus, select.cat-select:focus {
+      border-color: var(--accent);
+      background: #fff;
+    }
+    select.cat-select { appearance: auto; cursor: pointer; }
+
+    .filter-row { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+    .filter-row::-webkit-scrollbar, .tabs::-webkit-scrollbar { display: none; }
+    .toggle-btn {
+      background: var(--surface);
+      border: 1px solid #cbd5e1;
+      color: #475569;
+      padding: 5px 10px;
+      border-radius: 16px;
+      font-size: 11.5px;
+      font-weight: 500;
+      white-space: nowrap;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .toggle-btn.active { background: var(--accent-soft); border-color: #93c5fd; color: var(--accent); font-weight: 600; }
+    .toggle-btn.mark-all { background: #ecfdf5; border-color: #a7f3d0; color: #047857; font-weight: 600; }
+
+    .tabs { display: flex; gap: 6px; overflow-x: auto; padding-top: 2px; scrollbar-width: none; }
+    .tab {
+      background: var(--pill);
+      color: #334155;
+      border: 1px solid transparent;
+      padding: 5px 12px;
+      border-radius: 16px;
+      font-size: 12.5px;
+      font-weight: 500;
+      white-space: nowrap;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .tab:hover { background: #e2e8f0; }
+    .tab.active { background: var(--accent); color: #fff; font-weight: 600; }
+    .tab .cnt { opacity: 0.8; font-size: 11px; margin-left: 2px; }
+
+    /* Outlook-Style 2-Pane Workspace */
+    .workspace {
+      display: flex;
+      flex-direction: column;
+      padding: 10px 12px 50px;
+    }
+    .list-pane {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .preview-pane {
+      display: none;
+    }
+
+    @media (min-width: 820px) {
+      body { overflow: hidden; }
+      .workspace {
+        flex-direction: row;
+        padding: 0;
+        height: calc(100vh - 118px);
+        overflow: hidden;
+      }
+      .list-pane {
+        width: 390px;
+        min-width: 340px;
+        max-width: 42%;
+        height: 100%;
+        overflow-y: auto;
+        background: var(--surface-alt);
+        border-right: 1px solid var(--border);
+        padding: 10px;
+        gap: 7px;
+      }
+      .preview-pane {
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+        min-width: 0;
+        height: 100%;
+        overflow-y: auto;
+        background: var(--surface);
+        padding: 20px 26px;
+      }
+    }
+
+    /* Post Cards in Left List */
+    .card {
+      display: flex;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 3.5px solid var(--accent);
+      border-radius: 10px;
+      padding: 10px 11px;
+      align-items: flex-start;
+      cursor: pointer;
+      transition: background 0.12s, border-color 0.12s, box-shadow 0.12s;
+    }
+    .card:hover {
+      background: #f8fafc;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+    }
+    .card.watched, .card.ignored {
+      border-left-color: #cbd5e1;
+      background: #fcfcfd;
+    }
+    .card.watched .title, .card.ignored .title {
+      font-weight: 500;
+      color: #475569;
+    }
+    .card.selected {
+      background: var(--accent-soft);
+      border-color: #93c5fd;
+      border-left: 3.5px solid var(--accent);
+    }
+    .card.selected .title {
+      color: var(--text);
+    }
+
+    .thumb-wrap { position: relative; width: 82px; min-width: 82px; aspect-ratio: 16/11; border-radius: 6px; overflow: hidden; background: #e2e8f0; display: block; }
+    .thumb-wrap img { width: 100%; height: 100%; object-fit: cover; }
+    .info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+    .title {
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.35;
+      color: var(--text);
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      word-break: break-word;
+    }
+    .sub { font-size: 11.5px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block; }
+    .ch-link { cursor: pointer; color: #334155; font-weight: 500; }
+    .ch-link:hover { color: var(--accent); text-decoration: underline; }
+
+    .card-acts { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; margin-top: 2px; }
+    .w-btn, .ign-btn {
+      background: var(--surface-alt);
+      border: 1px solid #cbd5e1;
+      color: #64748b;
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 8px;
+      cursor: pointer;
+      line-height: 1.25;
+    }
+    .w-btn:hover, .ign-btn:hover { background: #e2e8f0; }
+    .w-btn.done { background: #ecfdf5; border-color: #6ee7b7; color: #047857; font-weight: 600; }
+    .ign-btn.done { background: #fef2f2; border-color: #fca5a5; color: #dc2626; font-weight: 600; }
+
+    .pdf-tag { background: #fee2e2; color: #b91c1c; font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 6px; }
+    .st-tag { background: #ecfdf5; color: #047857; font-size: 10px; font-weight: 600; padding: 2px 6px; border-radius: 6px; }
+    .st-tag.ign { background: #fef2f2; color: #dc2626; }
+
+    .cat-chip {
+      background: var(--pill);
+      border: 1px solid #cbd5e1;
+      color: #334155;
+      font-size: 10.5px;
+      padding: 2px 8px;
+      border-radius: 8px;
+      cursor: pointer;
+      white-space: nowrap;
+      max-width: 130px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      line-height: 1.25;
+    }
+    .cat-chip.assigned { background: #eff6ff; border-color: #bfdbfe; color: #1d4ed8; font-weight: 500; }
+
+    /* Right Preview Pane Styling */
+    .pv-header { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; padding-bottom: 12px; border-bottom: 1px solid var(--border); margin-bottom: 14px; }
+    .pv-source-badge { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; color: var(--accent); cursor: pointer; }
+    .pv-source-badge:hover { text-decoration: underline; }
+    .pv-main-title { font-size: 18px; font-weight: 700; line-height: 1.4; color: var(--text); margin-bottom: 8px; word-break: break-word; }
+    .pv-meta { font-size: 12px; color: var(--muted); margin-bottom: 14px; }
+    .pv-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+    .pv-hero-img { width: 100%; max-height: 260px; object-fit: cover; border-radius: 10px; margin-bottom: 14px; border: 1px solid var(--border); }
+    .detail-body {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      font-size: 13.5px;
+      line-height: 1.65;
+      color: #1e293b;
+      white-space: pre-line;
+      word-break: break-word;
+      margin-bottom: 14px;
+    }
+    .embed-frame {
+      width: 100%;
+      height: 520px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      background: #f8fafc;
+      margin-top: 8px;
+    }
+
+    .empty { text-align: center; padding: 36px 16px; color: var(--muted); font-size: 13px; }
+
+    /* Modals & Mobile Bottom Sheets (Light Theme) */
+    .modal-bg { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.5); z-index: 50; display: none; align-items: flex-end; justify-content: center; }
+    .modal-bg.open { display: flex; }
+    @media (min-width: 640px) {
+      .modal-bg { align-items: center; padding: 16px; }
+      .sheet { border-radius: 16px !important; max-height: 85vh !important; }
+    }
+    .sheet {
+      background: var(--surface);
+      width: 100%;
+      max-width: 620px;
+      max-height: 90vh;
+      border-radius: 18px 18px 0 0;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      border: 1px solid var(--border);
+      box-shadow: 0 20px 35px rgba(15, 23, 42, 0.16);
+      overflow-y: auto;
+    }
+    .sheet-hdr { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .sheet-title { font-size: 15px; font-weight: 700; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .hdr-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .close-btn { background: var(--pill); border: 1px solid var(--border); color: #334155; width: 28px; height: 28px; border-radius: 50%; font-size: 14px; cursor: pointer; }
+    .close-btn:hover { background: #e2e8f0; }
+
+    .cat-grid { display: flex; flex-wrap: wrap; gap: 8px; max-height: 170px; overflow-y: auto; }
+    .cat-option { background: var(--pill); border: 1px solid #cbd5e1; color: var(--text); padding: 6px 13px; border-radius: 18px; font-size: 13px; cursor: pointer; }
+    .cat-option.selected { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+
+    .row-flex { display: flex; gap: 8px; align-items: center; }
+    .save-btn { background: var(--accent); color: #fff; border: none; padding: 8px 14px; border-radius: 20px; font-weight: 600; font-size: 12.5px; cursor: pointer; white-space: nowrap; }
+    .save-btn:hover { background: #1d4ed8; }
+
+    .dup-warn { background: #fffbeb; border: 1px solid #fcd34d; color: #92400e; font-size: 12px; padding: 7px 11px; border-radius: 10px; display: none; line-height: 1.35; }
+    .ch-list { overflow-y: auto; display: flex; flex-direction: column; gap: 7px; }
+    .ch-item { display: flex; justify-content: space-between; align-items: center; background: var(--surface-alt); border: 1px solid var(--border); padding: 9px 12px; border-radius: 10px; gap: 10px; }
+    .ch-name-btn { flex: 1; text-align: left; background: none; border: none; color: var(--text); cursor: pointer; min-width: 0; }
+    .ch-title-txt { font-size: 13px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .ch-sub-txt { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .add-panel { background: var(--surface-alt); border: 1px solid var(--border); border-radius: 12px; padding: 10px; display: none; flex-direction: column; gap: 8px; }
+    .add-panel.open { display: flex; }
+    .preview-box { background: var(--surface-alt); border: 1px solid var(--border); border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 6px; }
+    .pv-item { display: flex; flex-direction: column; gap: 2px; text-decoration: none; color: var(--text); padding: 5px 0; border-bottom: 1px solid var(--border); }
+    .pv-item:last-child { border-bottom: none; }
+    .pv-title { font-size: 12.5px; line-height: 1.32; }
   </style>
 </head>
 <body>
@@ -97,33 +356,39 @@
         <button class="hdr-btn" id="openManagerBtn">Sites</button>
       </div>
     </div>
-    <div class="search-row">
-      <input type="search" id="searchInput" placeholder="Search post, keyword, or website..." />
+
+    <div class="toolbar-row">
+      <div class="search-wrap">
+        <input type="search" id="searchInput" placeholder="Search post, keyword, or website..." />
+      </div>
+      <div class="filter-row">
+        <button class="toggle-btn active" id="postsToggle">Posts</button>
+        <button class="toggle-btn active" id="pdfsToggle">PDFs</button>
+        <button class="toggle-btn active" id="watchedToggle">Hide Read</button>
+        <button class="toggle-btn active" id="ignoredToggle">Hide Ignored</button>
+        <button class="toggle-btn mark-all" onclick="markCurrentViewRead()">✓ Mark All</button>
+      </div>
     </div>
-    <div class="filter-row">
-      <button class="toggle-btn active" id="postsToggle">Posts</button>
-      <button class="toggle-btn active" id="pdfsToggle">PDFs</button>
-      <button class="toggle-btn active" id="watchedToggle">Hide Read</button>
-      <button class="toggle-btn active" id="ignoredToggle">Hide Ignored</button>
-      <button class="toggle-btn mark-all" onclick="markCurrentViewRead()">✓ Mark All</button>
-    </div>
+
     <div class="tabs" id="categoryTabs"></div>
   </header>
-  <main class="grid" id="postList"></main>
 
-  <!-- Post Abstract / Details Sheet -->
+  <!-- 2-Pane Split Workspace -->
+  <div class="workspace">
+    <aside class="list-pane" id="postList"></aside>
+    <main class="preview-pane" id="desktopPreviewPane">
+      <div class="empty" style="margin:auto;">Left panel se kisi bhi post par click karke yahan padhein.</div>
+    </main>
+  </div>
+
+  <!-- Mobile Post Reading Sheet (< 820px) -->
   <div class="modal-bg" id="detailModal" style="z-index:65;">
     <div class="sheet">
       <div class="sheet-hdr">
-        <span class="sheet-title" id="detailSourceName">Details</span>
-        <div class="hdr-actions">
-          <a class="hdr-btn ok" id="detailOpenLink" href="#" target="_blank" rel="noopener">Open Portal ↗</a>
-          <button class="close-btn" onclick="closeDetail()">✕</button>
-        </div>
+        <span class="sheet-title" id="detailSourceName">Post Preview</span>
+        <button class="close-btn" onclick="closeDetail()">✕</button>
       </div>
-      <div style="font-size:14.5px;font-weight:700;line-height:1.38;" id="detailTitle"></div>
-      <div class="sub" id="detailDate"></div>
-      <div class="detail-body" id="detailSummary"></div>
+      <div id="mobilePreviewBody"></div>
     </div>
   </div>
 
@@ -138,7 +403,7 @@
           <button class="close-btn" onclick="closePicker()">✕</button>
         </div>
       </div>
-      <button class="hdr-btn ok" id="markSiteReadBtn" style="width:100%;text-align:center;padding:8px;" onclick="markSiteRead()">✓ Mark All Read</button>
+      <button class="hdr-btn ok" id="markSiteReadBtn" style="width:100%;justify-content:center;padding:8px;" onclick="markSiteRead()">✓ Mark All Read</button>
       <div class="preview-box" id="previewPostsList"></div>
       <div class="row-flex">
         <input type="text" id="newCatInput" placeholder="Nayi category likhein (e.g. Regulatory, Jobs)..." />
@@ -196,7 +461,8 @@
     let ignoredMap = JSON.parse(localStorage.getItem(IGN_KEY) || "{}");
     let prefs = JSON.parse(localStorage.getItem(PREF_KEY) || "null") || { showPosts: true, showPdfs: true, hideRead: true, hideIgnored: true };
     let allItems = [], jsonSources = [], lastPostMap = {}, itemCatMap = {}, syncTimer = null;
-    let selectedTab = "All", showPosts = prefs.showPosts !== false, showPdfs = prefs.showPdfs !== false, hideRead = prefs.hideRead !== false, hideIgnored = prefs.hideIgnored !== false, editingSite = null, matchedExisting = null, filterUncatOnly = false, sortMode = "az";
+    let selectedTab = "All", showPosts = prefs.showPosts !== false, showPdfs = prefs.showPdfs !== false, hideRead = prefs.hideRead !== false, hideIgnored = prefs.hideIgnored !== false;
+    let activeItemId = null, editingSite = null, matchedExisting = null, filterUncatOnly = false, sortMode = "az";
 
     function savePrefs() {
       localStorage.setItem(PREF_KEY, JSON.stringify({ showPosts, showPdfs, hideRead, hideIgnored }));
@@ -270,6 +536,7 @@
       saveLocalAndQueueSync();
       renderTabs();
       renderPosts();
+      if (activeItemId === it.id) renderPreviewPanel(it);
     }
 
     function toggleIgnored(it) {
@@ -284,6 +551,7 @@
       saveLocalAndQueueSync();
       renderTabs();
       renderPosts();
+      if (activeItemId === it.id) renderPreviewPanel(it);
     }
 
     function markManyRead(items) {
@@ -296,6 +564,23 @@
       });
       saveLocalAndQueueSync();
       refreshUI();
+    }
+
+    function getFilteredItems(includeActive = false) {
+      const q = document.getElementById("searchInput").value.toLowerCase();
+      return allItems.filter(it => {
+        if (isDeleted(it.source)) return false;
+        const pdf = isPdfItem(it);
+        if (pdf && !showPdfs) return false;
+        if (!pdf && !showPosts) return false;
+        const keepSelected = includeActive && it.id === activeItemId;
+        if (!keepSelected && hideRead && isRead(it)) return false;
+        if (!keepSelected && hideIgnored && isIgnored(it)) return false;
+        const cat = getCategory(it.source, it.category);
+        if (selectedTab !== "All" && cat !== selectedTab) return false;
+        if (q && !it.title.toLowerCase().includes(q) && !it.source.toLowerCase().includes(q) && !(it.summary || "").toLowerCase().includes(q)) return false;
+        return true;
+      });
     }
 
     function getUnreadInCurrentView() {
@@ -346,6 +631,10 @@
       renderTabs();
       renderPosts();
       populateAddCatDropdown();
+      if (activeItemId) {
+        const cur = allItems.find(x => x.id === activeItemId);
+        if (cur) renderPreviewPanel(cur);
+      }
       if (document.getElementById("managerModal").classList.contains("open")) renderManagerList();
     }
 
@@ -401,39 +690,32 @@
     });
 
     function renderPosts() {
-      const q = document.getElementById("searchInput").value.toLowerCase();
-      const filtered = allItems.filter(it => {
-        if (isDeleted(it.source)) return false;
-        const pdf = isPdfItem(it);
-        if (pdf && !showPdfs) return false;
-        if (!pdf && !showPosts) return false;
-        if (hideRead && isRead(it)) return false;
-        if (hideIgnored && isIgnored(it)) return false;
-        const cat = getCategory(it.source, it.category);
-        if (selectedTab !== "All" && cat !== selectedTab) return false;
-        if (q && !it.title.toLowerCase().includes(q) && !it.source.toLowerCase().includes(q) && !(it.summary || "").toLowerCase().includes(q)) return false;
-        return true;
-      });
-
+      const filtered = getFilteredItems(true);
       const list = document.getElementById("postList");
-      if (!filtered.length) { list.innerHTML = `<div class="empty">Koi naya post nahi mila.</div>`; return; }
+      if (!filtered.length) {
+        list.innerHTML = `<div class="empty">Koi naya post nahi mila.</div>`;
+        if (!activeItemId) {
+          document.getElementById("desktopPreviewPane").innerHTML = `<div class="empty" style="margin:auto;">Is filter me koi post nahi hai.</div>`;
+        }
+        return;
+      }
 
-      list.innerHTML = filtered.slice(0, 150).map((it, idx) => {
+      list.innerHTML = filtered.slice(0, 150).map(it => {
         const cat = getCategory(it.source, it.category), ok = cat !== "Uncategorized";
         const r = isRead(it), ign = isIgnored(it), pdf = isPdfItem(it);
+        const sel = it.id === activeItemId;
         const thumb = validThumb(it.imageUrl);
         const statusBadge = ign ? `<span class="st-tag ign">Ignored</span>` : r ? `<span class="st-tag">Read</span>` : "";
-        return `<div class="card ${r ? 'watched' : ''} ${ign ? 'ignored' : ''}" data-idx="${idx}">
-          ${thumb ? `<a class="thumb-wrap" data-open="${esc(it.id)}" href="${esc(it.link)}" target="_blank" rel="noopener"><img src="${esc(thumb)}" loading="lazy" alt="" onerror="this.parentElement.remove()" /></a>` : ""}
+        return `<div class="card ${r ? 'watched' : ''} ${ign ? 'ignored' : ''} ${sel ? 'selected' : ''}" data-id="${esc(it.id)}">
+          ${thumb ? `<div class="thumb-wrap"><img src="${esc(thumb)}" loading="lazy" alt="" onerror="this.parentElement.remove()" /></div>` : ""}
           <div class="info">
-            <a class="title" data-open="${esc(it.id)}" href="${esc(it.link)}" target="_blank" rel="noopener">${esc(it.title)}</a>
-            <span class="sub ch-link" data-sname="${esc(it.source)}">${esc(it.source)} • ${esc(it.pubDate || it.timestamp)}</span>
+            <div class="title">${esc(it.title)}</div>
+            <span class="sub"><span class="ch-link" data-sname="${esc(it.source)}">${esc(it.source)}</span> • ${esc(it.pubDate || it.timestamp)}</span>
             <div class="card-acts">
               ${pdf ? `<span class="pdf-tag">PDF</span>` : ""}
               ${statusBadge}
               <button class="w-btn ${r ? 'done' : ''}" data-rid="${esc(it.id)}" title="Mark read">✓</button>
               <button class="ign-btn ${ign ? 'done' : ''}" data-iid="${esc(it.id)}" title="Ignore post">✕</button>
-              <button class="det-btn" data-did="${esc(it.id)}">Details</button>
               <button class="cat-chip ${ok ? 'assigned' : ''}" data-sname="${esc(it.source)}">${ok ? esc(cat) : '+ Cat'}</button>
             </div>
           </div>
@@ -441,31 +723,143 @@
       }).join("");
     }
 
+    function buildPreviewHTML(it, embedBoxId) {
+      const cat = getCategory(it.source, it.category), ok = cat !== "Uncategorized";
+      const r = isRead(it), ign = isIgnored(it), pdf = isPdfItem(it);
+      const thumb = validThumb(it.imageUrl);
+      const safeLink = /^https?:\/\//i.test(it.link || "") ? it.link : "";
+      const embedUrl = pdf && safeLink
+        ? `https://docs.google.com/gview?url=${encodeURIComponent(safeLink)}&embedded=true`
+        : safeLink;
+
+      return `
+        <div class="pv-header">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span class="pv-source-badge" data-sname="${esc(it.source)}">${esc(it.source)}</span>
+            <button class="cat-chip ${ok ? 'assigned' : ''}" data-sname="${esc(it.source)}">${ok ? esc(cat) : '+ Cat'}</button>
+            ${pdf ? `<span class="pdf-tag">PDF</span>` : ""}
+          </div>
+          <span class="meta">${esc(it.pubDate || it.timestamp)}</span>
+        </div>
+
+        <div class="pv-main-title">${esc(it.title)}</div>
+        <div class="pv-meta">Fetched: ${esc(it.timestamp || it.pubDate || "Recent")}</div>
+
+        <div class="pv-actions">
+          ${safeLink ? `<a class="hdr-btn primary" href="${esc(safeLink)}" target="_blank" rel="noopener">Open ${pdf ? 'PDF' : 'Portal'} ↗</a>` : ""}
+          ${embedUrl ? `<button class="hdr-btn" onclick="toggleInlineEmbed('${esc(embedBoxId)}', '${esc(embedUrl)}')">Inline Preview</button>` : ""}
+          <button class="hdr-btn ${r ? 'ok' : ''}" onclick="toggleReadById('${esc(it.id)}')">${r ? '✓ Read' : 'Mark Read'}</button>
+          <button class="hdr-btn ${ign ? 'del-btn' : ''}" onclick="toggleIgnoreById('${esc(it.id)}')">${ign ? '✕ Ignored' : 'Ignore'}</button>
+          ${safeLink ? `<button class="hdr-btn" onclick="copyPostLink('${esc(it.id)}')">Copy Link</button>` : ""}
+        </div>
+
+        ${thumb ? `<img class="pv-hero-img" src="${esc(thumb)}" alt="" onerror="this.remove()" />` : ""}
+
+        <div class="detail-body">${esc(it.summary || "No additional summary extracted. Upar 'Open Portal / PDF' par click karke poora document dekhein.")}</div>
+
+        <div id="${esc(embedBoxId)}"></div>
+      `;
+    }
+
+    function renderPreviewPanel(it) {
+      if (!it) return;
+      document.getElementById("desktopPreviewPane").innerHTML = buildPreviewHTML(it, "desktopEmbedContainer");
+      if (window.innerWidth < 820) {
+        document.getElementById("detailSourceName").textContent = it.source;
+        document.getElementById("mobilePreviewBody").innerHTML = buildPreviewHTML(it, "mobileEmbedContainer");
+      }
+    }
+
+    function selectPost(id, autoMarkRead = true) {
+      const it = allItems.find(x => x.id === id);
+      if (!it) return;
+      activeItemId = it.id;
+
+      if (autoMarkRead && !isRead(it) && !isIgnored(it)) {
+        const k = itemKey(it);
+        readMap[k] = Math.floor(Date.now() / 1000);
+        saveLocalAndQueueSync();
+      }
+
+      renderTabs();
+      renderPosts();
+      renderPreviewPanel(it);
+
+      if (window.innerWidth < 820) {
+        document.getElementById("detailModal").classList.add("open");
+      }
+    }
+
+    function toggleInlineEmbed(containerId, url) {
+      const box = document.getElementById(containerId);
+      if (!box) return;
+      if (box.innerHTML.trim()) {
+        box.innerHTML = "";
+        return;
+      }
+      box.innerHTML = `<div class="meta" style="margin-top:6px;">Inline view (agar portal block kare toh upar <b>Open Portal ↗</b> use karein):</div>
+        <iframe class="embed-frame" src="${esc(url)}" loading="lazy" referrerpolicy="no-referrer"></iframe>`;
+    }
+
+    function toggleReadById(id) {
+      const it = allItems.find(x => x.id === id);
+      if (it) toggleRead(it, false);
+    }
+
+    function toggleIgnoreById(id) {
+      const it = allItems.find(x => x.id === id);
+      if (it) toggleIgnored(it);
+    }
+
+    async function copyPostLink(id) {
+      const it = allItems.find(x => x.id === id);
+      if (!it) return;
+      try {
+        await navigator.clipboard.writeText(`${it.title}\n${it.link}`);
+        alert("Link copy ho gaya!");
+      } catch (_) {}
+    }
+
     document.getElementById("postList").addEventListener("click", e => {
       const chip = e.target.closest(".cat-chip");
-      if (chip) { openPicker(chip.dataset.sname); return; }
+      if (chip) { e.stopPropagation(); openPicker(chip.dataset.sname); return; }
       const chLink = e.target.closest(".ch-link");
-      if (chLink) { openPicker(chLink.dataset.sname); return; }
+      if (chLink) { e.stopPropagation(); openPicker(chLink.dataset.sname); return; }
       const rBtn = e.target.closest("[data-rid]");
-      if (rBtn) { const it = allItems.find(x => x.id === rBtn.dataset.rid); toggleRead(it, false); return; }
+      if (rBtn) { e.stopPropagation(); const it = allItems.find(x => x.id === rBtn.dataset.rid); toggleRead(it, false); return; }
       const iBtn = e.target.closest("[data-iid]");
-      if (iBtn) { const it = allItems.find(x => x.id === iBtn.dataset.iid); toggleIgnored(it); return; }
-      const dBtn = e.target.closest("[data-did]");
-      if (dBtn) { const it = allItems.find(x => x.id === dBtn.dataset.did); openDetail(it); return; }
-      const link = e.target.closest("a[data-open]");
-      if (link) { const it = allItems.find(x => x.id === link.dataset.open); toggleRead(it, true); }
+      if (iBtn) { e.stopPropagation(); const it = allItems.find(x => x.id === iBtn.dataset.iid); toggleIgnored(it); return; }
+      const card = e.target.closest(".card[data-id]");
+      if (card) selectPost(card.dataset.id, true);
     });
 
-    function openDetail(it) {
-      if (!it) return;
-      toggleRead(it, true);
-      document.getElementById("detailSourceName").textContent = it.source;
-      document.getElementById("detailOpenLink").href = it.link || "#";
-      document.getElementById("detailTitle").textContent = it.title;
-      document.getElementById("detailDate").textContent = `${getCategory(it.source, it.category)} • ${it.pubDate || it.timestamp}`;
-      document.getElementById("detailSummary").textContent = it.summary || "No additional summary extracted.";
-      document.getElementById("detailModal").classList.add("open");
-    }
+    document.getElementById("desktopPreviewPane").addEventListener("click", e => {
+      const sBadge = e.target.closest("[data-sname]");
+      if (sBadge) openPicker(sBadge.dataset.sname);
+    });
+    document.getElementById("mobilePreviewBody").addEventListener("click", e => {
+      const sBadge = e.target.closest("[data-sname]");
+      if (sBadge) openPicker(sBadge.dataset.sname);
+    });
+
+    document.addEventListener("keydown", e => {
+      if (["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement?.tagName)) return;
+      if (document.querySelector(".modal-bg.open")) return;
+      const list = getFilteredItems(true);
+      if (!list.length) return;
+      if (e.key === "j" || e.key === "ArrowDown") {
+        e.preventDefault();
+        const idx = list.findIndex(x => x.id === activeItemId);
+        const next = list[Math.min(idx + 1, list.length - 1)] || list[0];
+        if (next) selectPost(next.id, true);
+      } else if (e.key === "k" || e.key === "ArrowUp") {
+        e.preventDefault();
+        const idx = list.findIndex(x => x.id === activeItemId);
+        const prev = list[Math.max(idx - 1, 0)] || list[0];
+        if (prev) selectPost(prev.id, true);
+      }
+    });
+
     const closeDetail = () => document.getElementById("detailModal").classList.remove("open");
 
     function openPicker(srcName) {
@@ -798,6 +1192,12 @@
 
       document.getElementById("metaText").textContent = `${getMergedSources().length} sites • ${data.lastUpdated || "Ready"}`;
       refreshUI();
+
+      // Desktop par pehla available post automatically right panel me kholein
+      if (window.innerWidth >= 820 && !activeItemId) {
+        const firstList = getFilteredItems(true);
+        if (firstList.length > 0) selectPost(firstList[0].id, false);
+      }
     }
 
     loadFeedData().catch(() => { document.getElementById("postList").innerHTML = `<div class="empty">Data load nahi ho paya.</div>`; });
