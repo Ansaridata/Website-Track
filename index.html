@@ -71,13 +71,15 @@
     .hdr-btn.primary:hover { background: #1d4ed8; }
     .hdr-btn.ok { background: #ecfdf5; border-color: #6ee7b7; color: #047857; }
     .hdr-btn.star-on { background: #fffbeb; border-color: #fcd34d; color: #b45309; }
+    .hdr-btn.ai-btn { background: #fef9c3; border-color: #facc15; color: #854d0e; }
+    .hdr-btn.ai-btn:hover { background: #fef08a; }
     .hdr-btn:disabled { opacity: 0.5; cursor: default; }
     .del-btn { background: #fef2f2; border: 1px solid #fecaca; color: #dc2626; padding: 5px 10px; border-radius: 16px; font-size: 12px; font-weight: 600; cursor: pointer; }
 
     .toolbar-row { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; flex-wrap: wrap; }
     .search-wrap { flex: 1.2; min-width: 160px; }
     .site-drop-wrap { flex: 1; min-width: 150px; max-width: 230px; }
-    input[type="search"], input[type="text"], select.cat-select {
+    input[type="search"], input[type="text"], input[type="password"], select.cat-select {
       width: 100%;
       background: var(--surface-alt);
       border: 1px solid #cbd5e1;
@@ -88,7 +90,7 @@
       outline: none;
       min-width: 0;
     }
-    input[type="search"]:focus, input[type="text"]:focus, select.cat-select:focus {
+    input[type="search"]:focus, input[type="text"]:focus, input[type="password"]:focus, select.cat-select:focus {
       border-color: var(--accent);
       background: #fff;
     }
@@ -375,6 +377,53 @@
     }
     .cat-chip.assigned { background: #eff6ff; border-color: #bfdbfe; color: #1d4ed8; font-weight: 500; }
 
+    /* Yellow Highlighted Roman Urdu Summary Box */
+    .ru-summary-box {
+      background: #fef9c3;
+      border: 1px solid #fde047;
+      border-left: 4px solid #eab308;
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 1px 3px rgba(202, 138, 4, 0.08);
+    }
+    .ru-summary-hdr {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .ru-summary-badge {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: #854d0e;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .ru-regen-btn {
+      background: #fef08a;
+      border: 1px solid #facc15;
+      color: #713f12;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    .ru-regen-btn:hover { background: #fde047; }
+    .ru-summary-text {
+      font-size: 13.5px;
+      line-height: 1.6;
+      color: #422006;
+      font-weight: 500;
+      white-space: pre-line;
+      word-break: break-word;
+    }
+
     .pv-header { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; padding-bottom: 10px; border-bottom: 1px solid var(--border); margin-bottom: 12px; }
     .pv-source-badge { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; color: var(--accent); cursor: pointer; }
     .pv-source-badge:hover { text-decoration: underline; }
@@ -499,7 +548,7 @@
         <button class="toggle-btn active" id="postsToggle">Posts</button>
         <button class="toggle-btn active" id="pdfsToggle">PDFs</button>
         <button class="toggle-btn" id="todayToggle">Today</button>
-        <button class="toggle-btn active" id="autoPreviewToggle" title="Click karte hi inline preview kholein">Auto Preview</button>
+        <button class="toggle-btn active" id="autoPreviewToggle" title="PDFs aur embed-friendly pages ke liye inline preview">Auto PDF View</button>
         <button class="toggle-btn active" id="watchedToggle">Hide Read</button>
         <button class="toggle-btn active" id="ignoredToggle">Hide Ignored</button>
         <button class="toggle-btn mark-all" onclick="markCurrentViewRead()">✓ Mark All</button>
@@ -515,7 +564,7 @@
     <aside class="list-pane" id="postList"></aside>
     <div class="split-divider" id="splitDivider" title="Drag karke panel ka size chhota-bada karein"></div>
     <main class="preview-pane" id="desktopPreviewPane">
-      <div class="empty" style="margin:auto;">Left panel se kisi bhi post par click karke yahan padhein.</div>
+      <div class="empty" style="margin:auto;">Left panel se kisi bhi post par click karke yahan Roman Urdu summary aur details dekhein.</div>
     </main>
   </div>
 
@@ -530,7 +579,7 @@
     </div>
   </div>
 
-  <!-- Edit Website (Name, URL, Category, Parser, Keyword) Sheet -->
+  <!-- Edit Website Sheet -->
   <div class="modal-bg" id="pickerModal" style="z-index:60;">
     <div class="sheet">
       <div class="sheet-hdr">
@@ -607,6 +656,7 @@
       <div class="sheet-hdr">
         <span class="sheet-title" id="managerTitle">Sites</span>
         <div class="hdr-actions">
+          <button class="hdr-btn ai-btn" onclick="setupGeminiApiKey()" title="Optional free Gemini key for AI Roman Urdu summaries">✦ AI Key</button>
           <button class="hdr-btn" onclick="openRenameCatModal()">✎ Rename Cat</button>
           <button class="save-btn" onclick="toggleAddBox()">+ Add</button>
           <button class="close-btn" onclick="closeManager()">✕</button>
@@ -642,7 +692,7 @@
   </div>
 
   <script>
-    const CAT_KEY = "st_custom_categories_v1", ADD_KEY = "st_added_sources_v1", DEL_KEY = "st_deleted_sources_v1", READ_KEY = "st_read_v1", IGN_KEY = "st_ignored_v1", SAVED_KEY = "st_saved_v1", REN_SITE_KEY = "st_site_renames_v1", REN_CAT_KEY = "st_cat_renames_v1", TOK_KEY = "st_gh_token_v1", PREF_KEY = "st_prefs_v1", SPLIT_KEY = "st_split_width_v1";
+    const CAT_KEY = "st_custom_categories_v1", ADD_KEY = "st_added_sources_v1", DEL_KEY = "st_deleted_sources_v1", READ_KEY = "st_read_v1", IGN_KEY = "st_ignored_v1", SAVED_KEY = "st_saved_v1", REN_SITE_KEY = "st_site_renames_v1", REN_CAT_KEY = "st_cat_renames_v1", TOK_KEY = "st_gh_token_v1", GEM_KEY = "st_gemini_api_key_v1", SUM_CACHE_KEY = "st_ru_summaries_v1", PREF_KEY = "st_prefs_v1", SPLIT_KEY = "st_split_width_v1";
     const REPO_API = "https://api.github.com/repos/Ansaridata/Website-Track";
 
     let customCats = JSON.parse(localStorage.getItem(CAT_KEY) || "{}");
@@ -653,9 +703,10 @@
     let savedMap = JSON.parse(localStorage.getItem(SAVED_KEY) || "{}");
     let siteRenames = JSON.parse(localStorage.getItem(REN_SITE_KEY) || "{}");
     let catRenames = JSON.parse(localStorage.getItem(REN_CAT_KEY) || "{}");
+    let ruSummaryCache = JSON.parse(localStorage.getItem(SUM_CACHE_KEY) || "{}");
     let prefs = JSON.parse(localStorage.getItem(PREF_KEY) || "null") || { showPosts: true, showPdfs: true, autoPreview: true, hideRead: true, hideIgnored: true };
 
-    let allItems = [], jsonSources = [], lastPostMap = {}, itemCatMap = {}, syncTimer = null;
+    let allItems = [], jsonSources = [], lastPostMap = {}, itemCatMap = {}, syncTimer = null, summarizingIds = new Set();
     let selectedTab = "All", selectedSite = "ALL", showPosts = prefs.showPosts !== false, showPdfs = prefs.showPdfs !== false, autoPreview = prefs.autoPreview !== false, onlyToday = false, hideRead = prefs.hideRead !== false, hideIgnored = prefs.hideIgnored !== false;
     let activeItemId = null, editingSite = null, matchedExisting = null, filterUncatOnly = false, filterZeroOnly = false, sortMode = "az";
 
@@ -737,7 +788,7 @@
 
     const isDeleted = srcName => Boolean(deletedSites[(srcName || "").toLowerCase()]);
 
-    const ICON_RE = /(?:^|\/|_|-)(?:pdf|icon|logo|download|spacer|arrow|bullet|doc|file|new\.gif)(?:[_.-]|$)|\.ico(?:$|\?)|\.svg(?:$|\?)|pdf[_-]?icon/i;
+    const ICON_RE = /(?:^|\/|_|-)(?:pdf|icon|logo|download|spacer|arrow|bullet|doc|file|new\.gif|gstatic|googleusercontent)(?:[_.-]|$)|\.ico(?:$|\?)|\.svg(?:$|\?)|pdf[_-]?icon/i;
     function validThumb(url) {
       const u = String(url || "").trim();
       return /^https?:\/\//i.test(u) && !ICON_RE.test(u) ? u : "";
@@ -779,6 +830,115 @@
           <span class="tf-type">${typeLabel}</span>
         </div>
       </div>`;
+    }
+
+    /* ================= ROMAN URDU 3-5 LINE SUMMARY ENGINE ================= */
+    function setupGeminiApiKey() {
+      const cur = (localStorage.getItem(GEM_KEY) || "").trim();
+      const inp = prompt(
+        "Optional: Apna free Google Gemini API Key (aistudio.google.com) paste karein taaki har article ka AI Roman Urdu summary bane (khali chhod kar OK dabane par key hat jayegi):",
+        cur
+      );
+      if (inp === null) return;
+      if (inp.trim()) {
+        localStorage.setItem(GEM_KEY, inp.trim());
+        alert("Gemini API key save ho gaya! Ab kisi bhi post par AI Roman Urdu summary automatic banega.");
+        if (activeItemId) {
+          const it = getAllCombinedItems().find(x => x.id === activeItemId);
+          if (it) generateAiRomanUrduSummary(it, true);
+        }
+      } else {
+        localStorage.removeItem(GEM_KEY);
+        alert("Gemini API key hata diya gaya. Built-in Roman Urdu summary active rahega.");
+      }
+    }
+
+    function buildSmartFallbackRomanUrdu(it) {
+      const title = cleanTitle(it.title || "");
+      const src = it.source || "Portal";
+      const cat = getCategory(it.source, it.category);
+      const pdf = isPdfItem(it);
+      const rawSum = String(it.summary || "")
+        .replace(/^(Table Row Details:|Direct PDF notice detected on.*|Extracted from.*|Published on.*)\s*/i, "")
+        .replace(/\s+/g, " ")
+        .trim();
+
+      const lines = [];
+      lines.push(`• Yeh ${pdf ? "official PDF notice" : "update"} "${src}" (${cat}) par publish hui hai.`);
+      lines.push(`• Mukhya vishay: ${title}.`);
+
+      if (rawSum && rawSum.toLowerCase() !== title.toLowerCase() && rawSum.length > 25) {
+        const cleanBody = rawSum.length > 260 ? rawSum.slice(0, 257).replace(/\s+\S*$/, "") + "..." : rawSum;
+        lines.push(`• Khaas jaankari: ${cleanBody}`);
+      } else {
+        lines.push(`• Is post me ${cat} se judi latest announcement ya article details di gayi hain.`);
+      }
+
+      lines.push(`• Poora document aur original link dekhne ke liye upar "Open ${pdf ? "PDF" : "Portal"} ↗" par click karein.`);
+      return lines.join("\n");
+    }
+
+    async function generateAiRomanUrduSummary(it, forceRefresh = false) {
+      if (!it) return;
+      const key = itemKey(it);
+      const apiKey = (localStorage.getItem(GEM_KEY) || "").trim();
+      if (!apiKey) {
+        if (forceRefresh) setupGeminiApiKey();
+        return;
+      }
+      if (!forceRefresh && ruSummaryCache[key]) return;
+      if (summarizingIds.has(key)) return;
+
+      summarizingIds.add(key);
+      if (activeItemId === it.id) renderPreviewPanel(it);
+
+      try {
+        const promptText =
+          `Summarize the following article/notice in natural, clear Roman Urdu (Hinglish/Urdu written in English alphabet) in 3 to 5 short bullet lines. Keep technical terms (like CAR-T, CDSCO, Phase I/II, GCP, PMP, PDF) in English. Do not add any intro or heading.\n\n` +
+          `Source: ${it.source}\n` +
+          `Category: ${getCategory(it.source, it.category)}\n` +
+          `Title: ${cleanTitle(it.title)}\n` +
+          `Details: ${(it.summary || "").slice(0, 1200)}`;
+
+        const res = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: promptText }] }],
+              generationConfig: { temperature: 0.3, maxOutputTokens: 260 }
+            })
+          }
+        );
+
+        if (!res.ok) throw new Error("Gemini API error");
+        const data = await res.json();
+        const aiText = (data?.candidates?.[0]?.content?.parts?.[0]?.text || "").trim();
+        if (aiText) {
+          ruSummaryCache[key] = aiText;
+          const trimmedCache = Object.fromEntries(Object.entries(ruSummaryCache).slice(-350));
+          ruSummaryCache = trimmedCache;
+          localStorage.setItem(SUM_CACHE_KEY, JSON.stringify(ruSummaryCache));
+          saveLocalAndQueueSync();
+        }
+      } catch (err) {
+        console.warn("Roman Urdu AI summary failed:", err);
+      } finally {
+        summarizingIds.delete(key);
+        if (activeItemId === it.id) renderPreviewPanel(it);
+      }
+    }
+
+    function regenActiveSummary(id) {
+      const it = getAllCombinedItems().find(x => x.id === id);
+      if (!it) return;
+      const apiKey = (localStorage.getItem(GEM_KEY) || "").trim();
+      if (!apiKey) {
+        setupGeminiApiKey();
+        return;
+      }
+      generateAiRomanUrduSummary(it, true);
     }
 
     function getTodayIstPrefix() {
@@ -1005,7 +1165,7 @@
     }
 
     function getAllKnownCategories() {
-      const set = new Set(["Research", "News", "CART", "Jobs", "Regulatory", "Industry", "Academic", "PMP & AI"]);
+      const set = new Set(["Research", "News", "CART", "Jobs", "Regulatory", "Industry", "Academic", "PMP & AI", "Finance"]);
       Object.values(customCats).forEach(c => set.add(resolveCatName(c)));
       Object.values(itemCatMap).forEach(c => set.add(resolveCatName(c)));
       getMergedSources().forEach(s => {
@@ -1189,6 +1349,12 @@
       }).join("");
     }
 
+    function isLikelyEmbeddable(url, isPdf) {
+      if (!url) return false;
+      if (isPdf) return true;
+      return /(?:wikipedia\.org|pubmed\.ncbi\.nlm\.nih\.gov|immunoact\.com|icmr\.gov\.in|cdsco\.gov\.in|dhr\.gov\.in|iscr\.org|fda\.gov)/i.test(url);
+    }
+
     function buildPreviewHTML(it, embedBoxId) {
       const cat = getCategory(it.source, it.category), ok = cat !== "Uncategorized";
       const r = isRead(it), ign = isIgnored(it), sv = isSaved(it), pdf = isPdfItem(it);
@@ -1198,7 +1364,16 @@
         ? `https://docs.google.com/gview?url=${encodeURIComponent(safeLink)}&embedded=true`
         : safeLink;
 
-      const autoShowEmbed = Boolean(autoPreview && embedUrl);
+      const autoShowEmbed = Boolean(autoPreview && isLikelyEmbeddable(safeLink, pdf));
+      const key = itemKey(it);
+      const hasAiKey = Boolean((localStorage.getItem(GEM_KEY) || "").trim());
+      const isLoadingAi = summarizingIds.has(key);
+      const ruSummaryText = ruSummaryCache[key] || buildSmartFallbackRomanUrdu(it);
+      const ruLabel = isLoadingAi
+        ? "✦ Roman Urdu Summary (AI generating...)"
+        : ruSummaryCache[key]
+        ? "✦ Roman Urdu Summary (AI)"
+        : "✦ Roman Urdu Summary";
 
       return `
         <div class="pv-header">
@@ -1215,11 +1390,20 @@
 
         <div class="pv-actions">
           ${safeLink ? `<a class="hdr-btn primary" href="${esc(safeLink)}" target="_blank" rel="noopener">Open ${pdf ? 'PDF' : 'Portal'} ↗</a>` : ""}
-          ${embedUrl ? `<button class="hdr-btn ${autoShowEmbed ? 'ok' : ''}" onclick="toggleInlineEmbed('${esc(embedBoxId)}', '${esc(embedUrl)}')">${autoShowEmbed ? 'Hide Preview' : 'Inline Preview'}</button>` : ""}
+          ${embedUrl ? `<button class="hdr-btn ${autoShowEmbed ? 'ok' : ''}" onclick="toggleInlineEmbed('${esc(embedBoxId)}', '${esc(embedUrl)}')">${autoShowEmbed ? 'Hide Frame' : 'Inline Frame'}</button>` : ""}
           <button class="hdr-btn ${sv ? 'star-on' : ''}" onclick="toggleSaveById('${esc(it.id)}')">${sv ? '★ Saved' : '☆ Read Later'}</button>
           <button class="hdr-btn ${r ? 'ok' : ''}" onclick="toggleReadById('${esc(it.id)}')">${r ? '✓ Read' : 'Mark Read'}</button>
           <button class="hdr-btn ${ign ? 'del-btn' : ''}" onclick="toggleIgnoreById('${esc(it.id)}')">${ign ? '✕ Ignored' : 'Ignore'}</button>
           ${safeLink ? `<button class="hdr-btn" onclick="copyPostLink('${esc(it.id)}')">Copy Link</button>` : ""}
+        </div>
+
+        <!-- Yellow Highlighted Roman Urdu Summary -->
+        <div class="ru-summary-box">
+          <div class="ru-summary-hdr">
+            <span class="ru-summary-badge">${ruLabel}</span>
+            <button class="ru-regen-btn" onclick="regenActiveSummary('${esc(it.id)}')">${hasAiKey ? "↻ Refresh AI" : "+ Enable AI"}</button>
+          </div>
+          <div class="ru-summary-text">${esc(ruSummaryText)}</div>
         </div>
 
         ${thumb ? `<img class="pv-hero-img" src="${esc(thumb)}" alt="" onerror="this.remove()" />` : ""}
@@ -1230,8 +1414,8 @@
           ${autoShowEmbed ? `
             <div class="embed-wrap">
               <div class="embed-note">
-                <span>Live Inline Preview</span>
-                <span>Agar site block kare toh upar <b>Open ${pdf ? 'PDF' : 'Portal'} ↗</b> dabayein</span>
+                <span>Live Document / Portal Preview</span>
+                <span>Agar blank dikhe toh upar <b>Open ${pdf ? 'PDF' : 'Portal'} ↗</b> dabayein</span>
               </div>
               <iframe class="embed-frame" src="${esc(embedUrl)}" loading="lazy" referrerpolicy="no-referrer"></iframe>
             </div>
@@ -1263,6 +1447,7 @@
       renderTabs();
       renderPosts();
       renderPreviewPanel(it);
+      generateAiRomanUrduSummary(it, false);
 
       if (window.innerWidth < 820) {
         document.getElementById("detailModal").classList.add("open");
@@ -1289,7 +1474,7 @@
       if (box.innerHTML.trim()) { box.innerHTML = ""; return; }
       box.innerHTML = `<div class="embed-wrap">
         <div class="embed-note">
-          <span>Live Inline Preview</span>
+          <span>Live Inline Frame</span>
           <span>Agar site block kare toh upar <b>Open Portal ↗</b> dabayein</span>
         </div>
         <iframe class="embed-frame" src="${esc(url)}" loading="lazy" referrerpolicy="no-referrer"></iframe>
@@ -1509,4 +1694,392 @@
       sel.innerHTML = cats.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join("");
       if (preselectCat && cats.includes(preselectCat)) sel.value = preselectCat;
       document.getElementById("renameCatNewInput").value = sel.value || "";
-      document.getElementById("
+      document.getElementById("renameCatModal").classList.add("open");
+    }
+    const closeRenameCat = () => document.getElementById("renameCatModal").classList.remove("open");
+
+    document.getElementById("renameCatOldSelect").addEventListener("change", e => {
+      document.getElementById("renameCatNewInput").value = e.target.value;
+    });
+
+    function applyCategoryRename() {
+      const oldCat = document.getElementById("renameCatOldSelect").value;
+      const newCat = document.getElementById("renameCatNewInput").value.trim();
+      if (!oldCat || !newCat || oldCat === newCat) { closeRenameCat(); return; }
+
+      catRenames[oldCat] = newCat;
+      Object.keys(catRenames).forEach(k => {
+        if (catRenames[k] === oldCat) catRenames[k] = newCat;
+      });
+
+      Object.keys(customCats).forEach(k => {
+        if (customCats[k] === oldCat) customCats[k] = newCat;
+      });
+      Object.keys(itemCatMap).forEach(k => {
+        if (itemCatMap[k] === oldCat) itemCatMap[k] = newCat;
+      });
+      jsonSources.forEach(s => { if (s.category === oldCat) s.category = newCat; });
+      addedSites.forEach(s => { if (s.category === oldCat) s.category = newCat; });
+      allItems.forEach(it => { if (it.category === oldCat) it.category = newCat; });
+      Object.values(savedMap).forEach(sv => { if (sv.category === oldCat) sv.category = newCat; });
+
+      if (selectedTab === oldCat) selectedTab = newCat;
+
+      saveLocalAndQueueSync();
+      closeRenameCat();
+      refreshUI();
+    }
+
+    /* ================= ADD NEW WEBSITE ================= */
+    const addNameEl = document.getElementById("addNameInput");
+    const addCatEl = document.getElementById("addCatSelect");
+    const addParserEl = document.getElementById("addParserSelect");
+    const dupWarnEl = document.getElementById("dupWarnBox");
+    const addSaveBtnEl = document.getElementById("addSaveBtn");
+
+    function updateDuplicateState(found) {
+      matchedExisting = found;
+      if (found) {
+        const curCat = getCategory(found.sourceName, found.category);
+        dupWarnEl.innerHTML = `⚠️ Pehle se list me hai: <b>${esc(found.sourceName)}</b> (${esc(curCat)})`;
+        dupWarnEl.style.display = "block";
+        addSaveBtnEl.textContent = "Update Existing";
+        if (!addNameEl.dataset.manual) addNameEl.value = found.sourceName;
+        if (!addCatEl.dataset.manual && Array.from(addCatEl.options).some(o => o.value === curCat)) addCatEl.value = curCat;
+      } else {
+        dupWarnEl.style.display = "none";
+        addSaveBtnEl.textContent = "Save Site";
+      }
+    }
+
+    function findExistingSite({ url, name }) {
+      const cleanUrl = (url || "").trim().toLowerCase().replace(/\/+$/, "");
+      const cleanName = (name || "").trim().toLowerCase();
+      return getMergedSources().find(s => {
+        if (cleanUrl && (s.url || "").toLowerCase().replace(/\/+$/, "") === cleanUrl) return true;
+        if (cleanName && s.sourceName.trim().toLowerCase() === cleanName) return true;
+        return false;
+      }) || null;
+    }
+
+    function toggleAddBox() {
+      const box = document.getElementById("addSiteBox");
+      box.classList.toggle("open");
+      if (box.classList.contains("open")) {
+        populateAddCatDropdown();
+        addNameEl.dataset.manual = "";
+        addCatEl.dataset.manual = "";
+        updateDuplicateState(null);
+      }
+    }
+
+    addNameEl.addEventListener("input", () => {
+      addNameEl.dataset.manual = addNameEl.value.trim() ? "1" : "";
+      if (!matchedExisting && addNameEl.value.trim()) {
+        const byName = findExistingSite({ name: addNameEl.value });
+        if (byName) updateDuplicateState(byName);
+      }
+    });
+
+    addCatEl.addEventListener("change", () => {
+      addCatEl.dataset.manual = "1";
+      document.getElementById("addNewCatRow").style.display = addCatEl.value === "__NEW__" ? "flex" : "none";
+    });
+
+    document.getElementById("addUrlInput").addEventListener("input", e => {
+      const raw = e.target.value.trim();
+      if (!raw) { updateDuplicateState(null); return; }
+      const existing = findExistingSite({ url: raw });
+      updateDuplicateState(existing);
+
+      if (/(\/rss|\/feed|\.xml|alerts\/feeds|pubmed\.ncbi)/i.test(raw)) addParserEl.value = "RSS";
+      else addParserEl.value = "HTML";
+
+      if (!existing && !addNameEl.dataset.manual) {
+        try {
+          const u = new URL(raw.startsWith("http") ? raw : "https://" + raw);
+          const host = u.hostname.replace(/^www\./, "").split(".")[0];
+          const pathPart = u.pathname.split("/").filter(Boolean).pop() || "";
+          const nice = (host.toUpperCase() + (pathPart ? " " + pathPart.replace(/[-_]+/g, " ") : "")).trim();
+          if (nice) addNameEl.value = nice.slice(0, 40);
+        } catch (_) {}
+      }
+    });
+
+    function addNewSite() {
+      let raw = document.getElementById("addUrlInput").value.trim();
+      if (!raw) return;
+      if (!/^https?:\/\//i.test(raw)) raw = "https://" + raw;
+      let baseUrl = raw;
+      try { baseUrl = new URL(raw).origin; } catch (_) {}
+
+      const name = addNameEl.value.trim() || baseUrl.replace(/^https?:\/\/(www\.)?/, "");
+      let cat = addCatEl.value === "__NEW__" ? document.getElementById("addNewCatInput").value.trim() : addCatEl.value;
+      if (!cat) cat = "Uncategorized";
+      const parserType = addParserEl.value || "HTML";
+      const keywordFilter = document.getElementById("addKeywordInput").value.trim();
+
+      const targetExisting = matchedExisting || findExistingSite({ url: raw, name });
+      const finalName = targetExisting ? targetExisting.sourceName : name;
+      const low = finalName.toLowerCase();
+
+      delete deletedSites[low];
+      if (cat === "Uncategorized") {
+        delete customCats[finalName];
+        delete customCats[low];
+      } else {
+        customCats[finalName] = cat;
+      }
+
+      addedSites = addedSites.filter(s => s.sourceName.toLowerCase() !== low);
+      addedSites.unshift({ active: true, category: cat, sourceName: finalName, parserType, url: raw, baseUrl, keywordFilter });
+
+      saveLocalAndQueueSync();
+      refreshUI();
+
+      document.getElementById("addUrlInput").value = "";
+      document.getElementById("addKeywordInput").value = "";
+      addNameEl.value = ""; addNameEl.dataset.manual = "";
+      addCatEl.dataset.manual = "";
+      document.getElementById("addNewCatInput").value = "";
+      document.getElementById("addNewCatRow").style.display = "none";
+      updateDuplicateState(null);
+      document.getElementById("addSiteBox").classList.remove("open");
+    }
+
+    /* ================= SITES MANAGER ================= */
+    document.getElementById("openManagerBtn").addEventListener("click", () => { renderManagerList(); document.getElementById("managerModal").classList.add("open"); });
+    document.getElementById("siteSearchInput").addEventListener("input", renderManagerList);
+    document.getElementById("onlyUncatBtn").addEventListener("click", e => {
+      filterUncatOnly = !filterUncatOnly;
+      e.target.classList.toggle("active", filterUncatOnly);
+      renderManagerList();
+    });
+    document.getElementById("onlyZeroBtn").addEventListener("click", e => {
+      filterZeroOnly = !filterZeroOnly;
+      e.target.classList.toggle("active", filterZeroOnly);
+      renderManagerList();
+    });
+    document.getElementById("sortSiteBtn").addEventListener("click", e => {
+      sortMode = sortMode === "az" ? "latest" : sortMode === "latest" ? "oldest" : "az";
+      e.target.textContent = sortMode === "az" ? "Sort: A-Z" : sortMode === "latest" ? "Sort: Latest" : "Sort: Oldest";
+      renderManagerList();
+    });
+
+    function renderManagerList() {
+      const merged = getMergedSources();
+      document.getElementById("managerTitle").textContent = `Sites (${merged.length})`;
+      const q = document.getElementById("siteSearchInput").value.toLowerCase();
+      let filtered = merged.filter(s => {
+        const cat = getCategory(s.sourceName, s.category);
+        const low = s.sourceName.toLowerCase();
+        if (filterUncatOnly && cat !== "Uncategorized") return false;
+        if (filterZeroOnly && lastPostMap[low]) return false;
+        if (q && !low.includes(q) && !(s.url || "").toLowerCase().includes(q)) return false;
+        return true;
+      });
+      if (sortMode === "latest") filtered.sort((a, b) => (lastPostMap[b.sourceName.toLowerCase()] || "").localeCompare(lastPostMap[a.sourceName.toLowerCase()] || ""));
+      else if (sortMode === "oldest") filtered.sort((a, b) => (lastPostMap[a.sourceName.toLowerCase()] || "9999").localeCompare(lastPostMap[b.sourceName.toLowerCase()] || "9999"));
+
+      document.getElementById("allSitesList").innerHTML = filtered.map(s => {
+        const cat = getCategory(s.sourceName, s.category), ok = cat !== "Uncategorized";
+        const unw = getUnreadForSite(s.sourceName).length;
+        const lastTs = lastPostMap[s.sourceName.toLowerCase()];
+        const baseSub = lastTs ? `Last: ${lastTs}` : "No posts yet";
+        const subInfo = unw > 0 ? `${baseSub} • ${unw} unread` : baseSub;
+        return `<div class="ch-item">
+          <button class="ch-name-btn" data-view-site="${esc(s.sourceName)}" title="Is website ke posts dekhein">
+            <div class="ch-title-txt">${esc(s.sourceName)}</div><div class="ch-sub-txt">${esc(subInfo)}</div>
+          </button>
+          <button class="cat-chip ${ok ? 'assigned' : ''}" data-edit-site="${esc(s.sourceName)}" title="Name, URL ya Category edit karein">${ok ? esc(cat) : '+ Cat'} ✎</button>
+        </div>`;
+      }).join("") || `<div class="empty">Koi website nahi mili.</div>`;
+    }
+
+    document.getElementById("allSitesList").addEventListener("click", e => {
+      const viewBtn = e.target.closest("[data-view-site]");
+      if (viewBtn) { filterBySiteName(viewBtn.dataset.viewSite); return; }
+      const editBtn = e.target.closest("[data-edit-site]");
+      if (editBtn) openPicker(editBtn.dataset.editSite);
+    });
+
+    /* ================= GITHUB SYNC & SCRAPER TRIGGER ================= */
+    function buildSourcesJSON() {
+      const arr = getMergedSources().map(s => ({
+        active: s.active !== false,
+        category: getCategory(s.sourceName, s.category),
+        sourceName: s.sourceName,
+        parserType: s.parserType || "HTML",
+        url: s.url,
+        baseUrl: s.baseUrl || s.url,
+        keywordFilter: s.keywordFilter || ""
+      }));
+      return JSON.stringify(arr, null, 2) + "\n";
+    }
+
+    async function putRepoFile(path, textContent, headers, msg) {
+      const url = `${REPO_API}/contents/${path}`;
+      const metaRes = await fetch(url, { headers });
+      const meta = metaRes.ok ? await metaRes.json() : {};
+      const body = { message: msg, content: btoa(unescape(encodeURIComponent(textContent))) };
+      if (meta.sha) body.sha = meta.sha;
+      const res = await fetch(url, { method: "PUT", headers, body: JSON.stringify(body) });
+      if (!res.ok) throw new Error("Save failed");
+    }
+
+    async function syncAll(silent) {
+      const tok = getToken(!silent);
+      if (!tok) return;
+      const btn = document.getElementById("syncBtn");
+      btn.textContent = "Syncing..."; btn.classList.remove("ok");
+      try {
+        const headers = { Authorization: `Bearer ${tok}`, Accept: "application/vnd.github+json" };
+        const trimmedRead = Object.fromEntries(Object.entries(readMap).sort((a,b) => b[1]-a[1]).slice(0, 4000));
+        const trimmedIgnore = Object.fromEntries(Object.entries(ignoredMap).sort((a,b) => b[1]-a[1]).slice(0, 4000));
+        const trimmedSummaries = Object.fromEntries(Object.entries(ruSummaryCache).slice(-350));
+        const statePayload = JSON.stringify({
+          cats: customCats,
+          added: addedSites,
+          deleted: deletedSites,
+          read: trimmedRead,
+          ignored: trimmedIgnore,
+          saved: savedMap,
+          siteRenames,
+          catRenames,
+          summaries: trimmedSummaries
+        });
+        await putRepoFile("state.json", statePayload, headers, "Sync site feed state");
+        await putRepoFile("sources.json", buildSourcesJSON(), headers, "Sync sources");
+        btn.textContent = "Synced ✓"; btn.classList.add("ok");
+      } catch (e) {
+        if (!silent) { localStorage.removeItem(TOK_KEY); alert("Token galat hai ya permission missing hai (Contents + Actions: Read & Write chahiye)."); }
+        btn.textContent = "Sync";
+      }
+    }
+
+    async function triggerUpdate() {
+      const tok = getToken(true);
+      if (!tok) return;
+      const btn = document.getElementById("manualUpdBtn");
+      btn.disabled = true; btn.textContent = "Starting...";
+      try {
+        const headers = { Authorization: `Bearer ${tok}`, Accept: "application/vnd.github+json" };
+        const res = await fetch(`${REPO_API}/actions/workflows/update-feeds.yml/dispatches`, {
+          method: "POST", headers, body: JSON.stringify({ ref: "main" })
+        });
+        if (!res.ok && res.status !== 204) throw new Error("Dispatch failed");
+        let sec = 0;
+        const timer = setInterval(async () => {
+          sec += 5;
+          btn.textContent = `Updating ${sec}s...`;
+          if (sec < 10) return;
+          try {
+            const runs = await fetch(`${REPO_API}/actions/workflows/update-feeds.yml/runs?per_page=1&t=${Date.now()}`, { headers }).then(r => r.json());
+            const latest = (runs.workflow_runs || [])[0];
+            if ((latest && latest.status === "completed") || sec >= 80) {
+              clearInterval(timer);
+              await loadFeedData();
+              btn.disabled = false; btn.textContent = "↻ Update";
+            }
+          } catch (_) {}
+        }, 5000);
+      } catch (e) {
+        btn.disabled = false; btn.textContent = "↻ Update";
+        localStorage.removeItem(TOK_KEY);
+        alert("Update start nahi ho paya. Token me 'Actions: Read and write' permission check karein.");
+      }
+    }
+
+    const postBtn = document.getElementById("postsToggle");
+    const pdfBtn = document.getElementById("pdfsToggle");
+    const todayBtn = document.getElementById("todayToggle");
+    const autoPvBtn = document.getElementById("autoPreviewToggle");
+    const rTogBtn = document.getElementById("watchedToggle");
+    const iTogBtn = document.getElementById("ignoredToggle");
+
+    function syncFilterBtns() {
+      postBtn.classList.toggle("active", showPosts);
+      pdfBtn.classList.toggle("active", showPdfs);
+      todayBtn.classList.toggle("active", onlyToday);
+      autoPvBtn.classList.toggle("active", autoPreview);
+      rTogBtn.classList.toggle("active", hideRead);
+      iTogBtn.classList.toggle("active", hideIgnored);
+    }
+    syncFilterBtns();
+
+    postBtn.addEventListener("click", () => {
+      if (showPosts && !showPdfs) { showPosts = false; showPdfs = true; }
+      else { showPosts = !showPosts; }
+      savePrefs(); syncFilterBtns(); renderTabs(); renderPosts();
+    });
+    pdfBtn.addEventListener("click", () => {
+      if (showPdfs && !showPosts) { showPdfs = false; showPosts = true; }
+      else { showPdfs = !showPdfs; }
+      savePrefs(); syncFilterBtns(); renderTabs(); renderPosts();
+    });
+    todayBtn.addEventListener("click", () => {
+      onlyToday = !onlyToday;
+      syncFilterBtns(); renderTabs(); renderPosts();
+    });
+    autoPvBtn.addEventListener("click", () => {
+      autoPreview = !autoPreview;
+      savePrefs(); syncFilterBtns();
+      if (activeItemId) {
+        const cur = getAllCombinedItems().find(x => x.id === activeItemId);
+        if (cur) renderPreviewPanel(cur);
+      }
+    });
+
+    document.getElementById("searchInput").addEventListener("input", () => { renderTabs(); renderPosts(); });
+    rTogBtn.addEventListener("click", () => { hideRead = !hideRead; savePrefs(); syncFilterBtns(); renderPosts(); });
+    iTogBtn.addEventListener("click", () => { hideIgnored = !hideIgnored; savePrefs(); syncFilterBtns(); renderPosts(); });
+
+    async function loadFeedData() {
+      const [data, srcData, remoteState] = await Promise.all([
+        fetch("data/updates.json?t=" + Date.now()).then(r => r.json()),
+        fetch("sources.json?t=" + Date.now()).then(r => r.ok ? r.json() : []).catch(() => []),
+        fetch("state.json?t=" + Date.now()).then(r => r.ok ? r.json() : null).catch(() => null)
+      ]);
+      if (remoteState) {
+        customCats = { ...remoteState.cats, ...customCats };
+        deletedSites = { ...remoteState.deleted, ...deletedSites };
+        readMap = { ...remoteState.read, ...readMap };
+        ignoredMap = { ...remoteState.ignored, ...ignoredMap };
+        savedMap = { ...remoteState.saved, ...savedMap };
+        siteRenames = { ...remoteState.siteRenames, ...siteRenames };
+        catRenames = { ...remoteState.catRenames, ...catRenames };
+        ruSummaryCache = { ...remoteState.summaries, ...ruSummaryCache };
+        const seen = new Set(addedSites.map(s => s.sourceName.toLowerCase()));
+        (remoteState.added || []).forEach(s => { if (!seen.has(s.sourceName.toLowerCase())) addedSites.push(s); });
+      }
+
+      allItems = (data.items || []).map(it => ({
+        ...it,
+        source: resolveSiteName(it.source),
+        category: resolveCatName(it.category)
+      }));
+
+      jsonSources = Array.isArray(srcData) ? srcData : [];
+      lastPostMap = {}; itemCatMap = {};
+
+      allItems.forEach(it => {
+        const sLow = (it.source || "").toLowerCase();
+        if (sLow && it.category && it.category !== "Uncategorized") itemCatMap[sLow] = it.category;
+        if (sLow && it.timestamp && (!lastPostMap[sLow] || it.timestamp > lastPostMap[sLow])) {
+          lastPostMap[sLow] = it.timestamp;
+        }
+      });
+
+      document.getElementById("metaText").textContent = `${getMergedSources().length} sites • ${data.lastUpdated || "Ready"}`;
+      refreshUI();
+
+      if (window.innerWidth >= 820 && !activeItemId) {
+        const firstList = getFilteredItems(true);
+        if (firstList.length > 0) selectPost(firstList[0].id, false);
+      }
+    }
+
+    loadFeedData().catch(() => { document.getElementById("postList").innerHTML = `<div class="empty">Data load nahi ho paya.</div>`; });
+  </script>
+</body>
+</html>
