@@ -436,9 +436,9 @@
       background: var(--surface-alt);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 10px 13px;
-      font-size: 12.5px;
-      line-height: 1.55;
+      padding: 12px 14px;
+      font-size: 13px;
+      line-height: 1.6;
       color: #1e293b;
       white-space: pre-line;
       word-break: break-word;
@@ -837,7 +837,7 @@
     function setupGeminiApiKey() {
       const cur = (localStorage.getItem(GEM_KEY) || "").trim();
       const inp = prompt(
-        "Optional: Apna free Google Gemini API Key (aistudio.google.com) paste karein taaki AI Roman Urdu summary bane (khali chhod kar OK dabane par key hat jayegi):",
+        "Optional: Apna free Google Gemini API Key (aistudio.google.com/apikey) paste karein taaki har article ka AI Roman Urdu summary bane (khali chhod kar OK dabane par key hat jayegi):",
         cur
       );
       if (inp === null) return;
@@ -880,6 +880,20 @@
       return lines.join("\n");
     }
 
+    async function fetchArticleTextViaProxy(articleUrl) {
+      if (!articleUrl || /news\.google\.com/i.test(articleUrl)) return "";
+      try {
+        const res = await fetch(`https://r.jina.ai/${articleUrl}`, {
+          headers: { Accept: "text/plain" }
+        });
+        if (res.ok) {
+          const txt = await res.text();
+          if (txt && txt.length > 200) return txt.slice(0, 4500);
+        }
+      } catch (_) {}
+      return "";
+    }
+
     async function generateAiRomanUrduSummary(it, forceRefresh = false) {
       if (!it) return;
       const key = itemKey(it);
@@ -888,44 +902,76 @@
         if (forceRefresh) setupGeminiApiKey();
         return;
       }
-      if (!forceRefresh && ruSummaryCache[key]) return;
+      if (!forceRefresh && ruSummaryCache[key] && !ruSummaryCache[key].startsWith("⚠️")) return;
       if (summarizingIds.has(key)) return;
 
       summarizingIds.add(key);
       if (activeItemId === it.id) renderPreviewPanel(it);
 
       try {
+        let richText = (it.summary || "").trim();
+        if (richText.length < 250) {
+          const fetchedBody = await fetchArticleTextViaProxy(it.link);
+          if (fetchedBody) {
+            richText = fetchedBody;
+            it.summary = fetchedBody.slice(0, 1200);
+          }
+        }
+
         const promptText =
-          `Summarize the following article/notice in natural, clear Roman Urdu (Hinglish/Urdu written in English alphabet) in 3 to 5 short bullet lines. Keep technical terms (like CAR-T, CDSCO, Phase I/II, GCP, PMP, PDF) in English. Do not add any intro or heading.\n\n` +
+          `Read and summarize this article/notice in clear, natural Roman Urdu (Hinglish/Urdu written in English script) in 4 to 5 informative bullet lines. Explain the actual findings, numbers, drugs, trial phase, or regulatory action clearly—do NOT just repeat the title. Keep technical terms (like CAR-T, mRNA, Glioblastoma, CDSCO, Phase I/II, GCP, PMP) in English. No intro or heading.\n\n` +
           `Source: ${it.source}\n` +
           `Category: ${getCategory(it.source, it.category)}\n` +
           `Title: ${cleanTitle(it.title)}\n` +
-          `Details: ${(it.summary || "").slice(0, 1200)}`;
+          `URL: ${it.link}\n` +
+          `Article Content: ${richText.slice(0, 4000)}`;
 
-        const res = await fetch(
+        const payload = {
+          contents: [{ parts: [{ text: promptText }] }],
+          tools: [{ google_search: {} }],
+          generationConfig: { temperature: 0.3, maxOutputTokens: 420 }
+        };
+
+        let res = await fetch(
           `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
           {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              contents: [{ parts: [{ text: promptText }] }],
-              generationConfig: { temperature: 0.3, maxOutputTokens: 260 }
-            })
+            body: JSON.stringify(payload)
           }
         );
 
-        if (!res.ok) throw new Error("Gemini API error");
-        const data = await res.json();
-        const aiText = (data?.candidates?.[0]?.content?.parts?.[0]?.text || "").trim();
-        if (aiText) {
-          ruSummaryCache[key] = aiText;
-          const trimmedCache = Object.fromEntries(Object.entries(ruSummaryCache).slice(-350));
-          ruSummaryCache = trimmedCache;
-          localStorage.setItem(SUM_CACHE_KEY, JSON.stringify(ruSummaryCache));
-          saveLocalAndQueueSync();
+        if (!res.ok) {
+          delete payload.tools;
+          res = await fetch(
+            `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
+            {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(payload)
+            }
+          );
         }
+
+        const data = await res.json();
+        if (!res.ok) {
+          const errMsg = data?.error?.message || `HTTP ${res.status}`;
+          throw new Error(errMsg);
+        }
+
+        const aiText = (data?.candidates?.[0]?.content?.parts || [])
+          .map(p => p.text || "")
+          .join("")
+          .trim();
+
+        if (!aiText) throw new Error("Empty response from Gemini");
+
+        ruSummaryCache[key] = aiText;
+        ruSummaryCache = Object.fromEntries(Object.entries(ruSummaryCache).slice(-350));
+        localStorage.setItem(SUM_CACHE_KEY, JSON.stringify(ruSummaryCache));
+        saveLocalAndQueueSync();
       } catch (err) {
-        console.warn("Roman Urdu AI summary failed:", err);
+        ruSummaryCache[key] = `⚠️ AI Summary Error: ${err.message}\n(Check Gemini API key via Sites → ✦ AI Key)`;
       } finally {
         summarizingIds.delete(key);
         if (activeItemId === it.id) renderPreviewPanel(it);
@@ -1382,7 +1428,7 @@
       const ruSummaryText = ruSummaryCache[key] || buildSmartFallbackRomanUrdu(it);
       const ruLabel = isLoadingAi
         ? "✦ Roman Urdu Summary (AI generating...)"
-        : ruSummaryCache[key]
+        : ruSummaryCache[key] && !ruSummaryCache[key].startsWith("⚠️")
         ? "✦ Roman Urdu Summary (AI)"
         : "✦ Roman Urdu Summary";
 
