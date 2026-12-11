@@ -1,0 +1,11 @@
+[
+  {
+    "active": true,
+    "category": "Jobs",
+    "sourceName": "ICMR Employment",
+    "parserType": "HTML",
+    "url": "https://www.icmr.gov.in/employment-opportunities",
+    "baseUrl": "https://www.icmr.gov.in",
+    "keywordFilter": ""
+  }
+]
