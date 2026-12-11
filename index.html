@@ -73,6 +73,7 @@
     .hdr-btn.star-on { background: #fffbeb; border-color: #fcd34d; color: #b45309; }
     .hdr-btn.ai-btn { background: #fef9c3; border-color: #facc15; color: #854d0e; }
     .hdr-btn.ai-btn:hover { background: #fef08a; }
+    .hdr-btn.ai-btn.active { background: #fde047; border-color: #eab308; color: #422006; }
     .hdr-btn:disabled { opacity: 0.5; cursor: default; }
     .del-btn { background: #fef2f2; border: 1px solid #fecaca; color: #dc2626; padding: 5px 10px; border-radius: 16px; font-size: 12px; font-weight: 600; cursor: pointer; }
 
@@ -241,7 +242,7 @@
         height: 100%;
         overflow-y: auto;
         background: var(--surface);
-        padding: 18px 24px;
+        padding: 16px 22px;
       }
     }
 
@@ -377,14 +378,14 @@
     }
     .cat-chip.assigned { background: #eff6ff; border-color: #bfdbfe; color: #1d4ed8; font-weight: 500; }
 
-    /* Yellow Highlighted Roman Urdu Summary Box */
+    /* Yellow Highlighted Roman Urdu Summary Box (Toggled via Button) */
     .ru-summary-box {
       background: #fef9c3;
       border: 1px solid #fde047;
       border-left: 4px solid #eab308;
       border-radius: 10px;
-      padding: 12px 14px;
-      margin-bottom: 12px;
+      padding: 11px 14px;
+      margin-bottom: 10px;
       box-shadow: 0 1px 3px rgba(202, 138, 4, 0.08);
     }
     .ru-summary-hdr {
@@ -424,47 +425,47 @@
       word-break: break-word;
     }
 
-    .pv-header { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; padding-bottom: 10px; border-bottom: 1px solid var(--border); margin-bottom: 12px; }
+    .pv-header { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; padding-bottom: 8px; border-bottom: 1px solid var(--border); margin-bottom: 10px; }
     .pv-source-badge { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; color: var(--accent); cursor: pointer; }
     .pv-source-badge:hover { text-decoration: underline; }
-    .pv-main-title { font-size: 17px; font-weight: 700; line-height: 1.38; color: var(--text); margin-bottom: 6px; word-break: break-word; }
-    .pv-meta { font-size: 12px; color: var(--muted); margin-bottom: 12px; }
-    .pv-actions { display: flex; gap: 7px; flex-wrap: wrap; margin-bottom: 12px; }
-    .pv-hero-img { width: 100%; max-height: 240px; object-fit: cover; border-radius: 10px; margin-bottom: 12px; border: 1px solid var(--border); }
+    .pv-main-title { font-size: 16.5px; font-weight: 700; line-height: 1.36; color: var(--text); margin-bottom: 5px; word-break: break-word; }
+    .pv-meta { font-size: 11.5px; color: var(--muted); margin-bottom: 10px; }
+    .pv-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+    .pv-hero-img { width: 100%; max-height: 220px; object-fit: cover; border-radius: 10px; margin-bottom: 10px; border: 1px solid var(--border); }
     .detail-body {
       background: var(--surface-alt);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 12px 14px;
-      font-size: 13px;
-      line-height: 1.6;
+      padding: 10px 13px;
+      font-size: 12.5px;
+      line-height: 1.55;
       color: #1e293b;
       white-space: pre-line;
       word-break: break-word;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
     .embed-wrap {
       display: flex;
       flex-direction: column;
       gap: 6px;
-      margin-top: 4px;
+      margin-top: 2px;
       flex: 1;
     }
     .embed-note {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 11.5px;
+      font-size: 11px;
       color: var(--muted);
       background: var(--surface-alt);
-      padding: 5px 10px;
+      padding: 4px 10px;
       border-radius: 8px;
       border: 1px solid var(--border);
     }
     .embed-frame {
       width: 100%;
-      min-height: 540px;
-      height: 62vh;
+      min-height: 560px;
+      height: 66vh;
       border: 1px solid #cbd5e1;
       border-radius: 10px;
       background: #ffffff;
@@ -548,7 +549,7 @@
         <button class="toggle-btn active" id="postsToggle">Posts</button>
         <button class="toggle-btn active" id="pdfsToggle">PDFs</button>
         <button class="toggle-btn" id="todayToggle">Today</button>
-        <button class="toggle-btn active" id="autoPreviewToggle" title="PDFs aur embed-friendly pages ke liye inline preview">Auto PDF View</button>
+        <button class="toggle-btn active" id="autoPreviewToggle" title="Har article aur PDF ka inline preview automatic kholein">Auto Preview</button>
         <button class="toggle-btn active" id="watchedToggle">Hide Read</button>
         <button class="toggle-btn active" id="ignoredToggle">Hide Ignored</button>
         <button class="toggle-btn mark-all" onclick="markCurrentViewRead()">✓ Mark All</button>
@@ -564,7 +565,7 @@
     <aside class="list-pane" id="postList"></aside>
     <div class="split-divider" id="splitDivider" title="Drag karke panel ka size chhota-bada karein"></div>
     <main class="preview-pane" id="desktopPreviewPane">
-      <div class="empty" style="margin:auto;">Left panel se kisi bhi post par click karke yahan Roman Urdu summary aur details dekhein.</div>
+      <div class="empty" style="margin:auto;">Left panel se kisi bhi post par click karke yahan padhein.</div>
     </main>
   </div>
 
@@ -692,7 +693,7 @@
   </div>
 
   <script>
-    const CAT_KEY = "st_custom_categories_v1", ADD_KEY = "st_added_sources_v1", DEL_KEY = "st_deleted_sources_v1", READ_KEY = "st_read_v1", IGN_KEY = "st_ignored_v1", SAVED_KEY = "st_saved_v1", REN_SITE_KEY = "st_site_renames_v1", REN_CAT_KEY = "st_cat_renames_v1", TOK_KEY = "st_gh_token_v1", GEM_KEY = "st_gemini_api_key_v1", SUM_CACHE_KEY = "st_ru_summaries_v1", PREF_KEY = "st_prefs_v1", SPLIT_KEY = "st_split_width_v1";
+    const CAT_KEY = "st_custom_categories_v1", ADD_KEY = "st_added_sources_v1", DEL_KEY = "st_deleted_sources_v1", READ_KEY = "st_read_v1", IGN_KEY = "st_ignored_v1", SAVED_KEY = "st_saved_v1", REN_SITE_KEY = "st_site_renames_v1", REN_CAT_KEY = "st_cat_renames_v1", TOK_KEY = "st_gh_token_v1", GEM_KEY = "st_gemini_api_key_v1", SUM_CACHE_KEY = "st_ru_summaries_v1", PREF_KEY = "st_prefs_v2", SPLIT_KEY = "st_split_width_v1";
     const REPO_API = "https://api.github.com/repos/Ansaridata/Website-Track";
 
     let customCats = JSON.parse(localStorage.getItem(CAT_KEY) || "{}");
@@ -706,7 +707,7 @@
     let ruSummaryCache = JSON.parse(localStorage.getItem(SUM_CACHE_KEY) || "{}");
     let prefs = JSON.parse(localStorage.getItem(PREF_KEY) || "null") || { showPosts: true, showPdfs: true, autoPreview: true, hideRead: true, hideIgnored: true };
 
-    let allItems = [], jsonSources = [], lastPostMap = {}, itemCatMap = {}, syncTimer = null, summarizingIds = new Set();
+    let allItems = [], jsonSources = [], lastPostMap = {}, itemCatMap = {}, syncTimer = null, summarizingIds = new Set(), openSummaryIds = new Set();
     let selectedTab = "All", selectedSite = "ALL", showPosts = prefs.showPosts !== false, showPdfs = prefs.showPdfs !== false, autoPreview = prefs.autoPreview !== false, onlyToday = false, hideRead = prefs.hideRead !== false, hideIgnored = prefs.hideIgnored !== false;
     let activeItemId = null, editingSite = null, matchedExisting = null, filterUncatOnly = false, filterZeroOnly = false, sortMode = "az";
 
@@ -836,13 +837,13 @@
     function setupGeminiApiKey() {
       const cur = (localStorage.getItem(GEM_KEY) || "").trim();
       const inp = prompt(
-        "Optional: Apna free Google Gemini API Key (aistudio.google.com) paste karein taaki har article ka AI Roman Urdu summary bane (khali chhod kar OK dabane par key hat jayegi):",
+        "Optional: Apna free Google Gemini API Key (aistudio.google.com) paste karein taaki AI Roman Urdu summary bane (khali chhod kar OK dabane par key hat jayegi):",
         cur
       );
       if (inp === null) return;
       if (inp.trim()) {
         localStorage.setItem(GEM_KEY, inp.trim());
-        alert("Gemini API key save ho gaya! Ab kisi bhi post par AI Roman Urdu summary automatic banega.");
+        alert("Gemini API key save ho gaya!");
         if (activeItemId) {
           const it = getAllCombinedItems().find(x => x.id === activeItemId);
           if (it) generateAiRomanUrduSummary(it, true);
@@ -860,6 +861,7 @@
       const pdf = isPdfItem(it);
       const rawSum = String(it.summary || "")
         .replace(/^(Table Row Details:|Direct PDF notice detected on.*|Extracted from.*|Published on.*)\s*/i, "")
+        .replace(/\(Fetched via Google News index for.*?\)/gi, "")
         .replace(/\s+/g, " ")
         .trim();
 
@@ -874,7 +876,7 @@
         lines.push(`• Is post me ${cat} se judi latest announcement ya article details di gayi hain.`);
       }
 
-      lines.push(`• Poora document aur original link dekhne ke liye upar "Open ${pdf ? "PDF" : "Portal"} ↗" par click karein.`);
+      lines.push(`• Poora document aur original link dekhne ke liye "Open ${pdf ? "PDF" : "Portal"} ↗" par click karein.`);
       return lines.join("\n");
     }
 
@@ -930,6 +932,20 @@
       }
     }
 
+    function toggleRomanUrduBox(id) {
+      const it = getAllCombinedItems().find(x => x.id === id);
+      if (!it) return;
+      const key = itemKey(it);
+      if (openSummaryIds.has(key)) {
+        openSummaryIds.delete(key);
+        renderPreviewPanel(it);
+      } else {
+        openSummaryIds.add(key);
+        renderPreviewPanel(it);
+        generateAiRomanUrduSummary(it, false);
+      }
+    }
+
     function regenActiveSummary(id) {
       const it = getAllCombinedItems().find(x => x.id === id);
       if (!it) return;
@@ -938,6 +954,7 @@
         setupGeminiApiKey();
         return;
       }
+      openSummaryIds.add(itemKey(it));
       generateAiRomanUrduSummary(it, true);
     }
 
@@ -1349,23 +1366,17 @@
       }).join("");
     }
 
-    function isLikelyEmbeddable(url, isPdf) {
-      if (!url) return false;
-      if (isPdf) return true;
-      return /(?:wikipedia\.org|pubmed\.ncbi\.nlm\.nih\.gov|immunoact\.com|icmr\.gov\.in|cdsco\.gov\.in|dhr\.gov\.in|iscr\.org|fda\.gov)/i.test(url);
-    }
-
     function buildPreviewHTML(it, embedBoxId) {
       const cat = getCategory(it.source, it.category), ok = cat !== "Uncategorized";
       const r = isRead(it), ign = isIgnored(it), sv = isSaved(it), pdf = isPdfItem(it);
-      const thumb = validThumb(it.imageUrl);
       const safeLink = /^https?:\/\//i.test(it.link || "") ? it.link : "";
       const embedUrl = pdf && safeLink
         ? `https://docs.google.com/gview?url=${encodeURIComponent(safeLink)}&embedded=true`
         : safeLink;
 
-      const autoShowEmbed = Boolean(autoPreview && isLikelyEmbeddable(safeLink, pdf));
+      const autoShowEmbed = Boolean(autoPreview && embedUrl);
       const key = itemKey(it);
+      const isSummaryOpen = openSummaryIds.has(key);
       const hasAiKey = Boolean((localStorage.getItem(GEM_KEY) || "").trim());
       const isLoadingAi = summarizingIds.has(key);
       const ruSummaryText = ruSummaryCache[key] || buildSmartFallbackRomanUrdu(it);
@@ -1389,37 +1400,38 @@
         <div class="pv-meta">Website: <b>${esc(it.source)}</b> • Category: <b>${esc(cat)}</b> • Fetched: ${esc(it.timestamp || it.pubDate || "Recent")}</div>
 
         <div class="pv-actions">
+          <button class="hdr-btn ai-btn ${isSummaryOpen ? 'active' : ''}" onclick="toggleRomanUrduBox('${esc(it.id)}')">✦ Roman Urdu</button>
           ${safeLink ? `<a class="hdr-btn primary" href="${esc(safeLink)}" target="_blank" rel="noopener">Open ${pdf ? 'PDF' : 'Portal'} ↗</a>` : ""}
-          ${embedUrl ? `<button class="hdr-btn ${autoShowEmbed ? 'ok' : ''}" onclick="toggleInlineEmbed('${esc(embedBoxId)}', '${esc(embedUrl)}')">${autoShowEmbed ? 'Hide Frame' : 'Inline Frame'}</button>` : ""}
+          ${embedUrl ? `<button class="hdr-btn ${autoShowEmbed ? 'ok' : ''}" onclick="toggleInlineEmbed('${esc(embedBoxId)}', '${esc(embedUrl)}')">${autoShowEmbed ? 'Hide Preview' : 'Inline Preview'}</button>` : ""}
           <button class="hdr-btn ${sv ? 'star-on' : ''}" onclick="toggleSaveById('${esc(it.id)}')">${sv ? '★ Saved' : '☆ Read Later'}</button>
           <button class="hdr-btn ${r ? 'ok' : ''}" onclick="toggleReadById('${esc(it.id)}')">${r ? '✓ Read' : 'Mark Read'}</button>
           <button class="hdr-btn ${ign ? 'del-btn' : ''}" onclick="toggleIgnoreById('${esc(it.id)}')">${ign ? '✕ Ignored' : 'Ignore'}</button>
           ${safeLink ? `<button class="hdr-btn" onclick="copyPostLink('${esc(it.id)}')">Copy Link</button>` : ""}
         </div>
 
-        <!-- Yellow Highlighted Roman Urdu Summary -->
-        <div class="ru-summary-box">
-          <div class="ru-summary-hdr">
-            <span class="ru-summary-badge">${ruLabel}</span>
-            <button class="ru-regen-btn" onclick="regenActiveSummary('${esc(it.id)}')">${hasAiKey ? "↻ Refresh AI" : "+ Enable AI"}</button>
+        ${isSummaryOpen ? `
+          <div class="ru-summary-box">
+            <div class="ru-summary-hdr">
+              <span class="ru-summary-badge">${ruLabel}</span>
+              <div style="display:flex;gap:6px;align-items:center;">
+                <button class="ru-regen-btn" onclick="regenActiveSummary('${esc(it.id)}')">${hasAiKey ? "↻ Refresh AI" : "+ Enable AI"}</button>
+                <button class="ru-regen-btn" onclick="toggleRomanUrduBox('${esc(it.id)}')">✕</button>
+              </div>
+            </div>
+            <div class="ru-summary-text">${esc(ruSummaryText)}</div>
           </div>
-          <div class="ru-summary-text">${esc(ruSummaryText)}</div>
-        </div>
-
-        ${thumb ? `<img class="pv-hero-img" src="${esc(thumb)}" alt="" onerror="this.remove()" />` : ""}
-
-        ${it.summary ? `<div class="detail-body">${esc(it.summary)}</div>` : ""}
+        ` : ""}
 
         <div id="${esc(embedBoxId)}">
           ${autoShowEmbed ? `
             <div class="embed-wrap">
               <div class="embed-note">
-                <span>Live Document / Portal Preview</span>
+                <span>Live Inline Preview</span>
                 <span>Agar blank dikhe toh upar <b>Open ${pdf ? 'PDF' : 'Portal'} ↗</b> dabayein</span>
               </div>
               <iframe class="embed-frame" src="${esc(embedUrl)}" loading="lazy" referrerpolicy="no-referrer"></iframe>
             </div>
-          ` : ""}
+          ` : (it.summary ? `<div class="detail-body">${esc(it.summary)}</div>` : "")}
         </div>
       `;
     }
@@ -1447,7 +1459,6 @@
       renderTabs();
       renderPosts();
       renderPreviewPanel(it);
-      generateAiRomanUrduSummary(it, false);
 
       if (window.innerWidth < 820) {
         document.getElementById("detailModal").classList.add("open");
@@ -1471,10 +1482,13 @@
     function toggleInlineEmbed(containerId, url) {
       const box = document.getElementById(containerId);
       if (!box) return;
-      if (box.innerHTML.trim()) { box.innerHTML = ""; return; }
+      if (box.querySelector("iframe")) {
+        box.innerHTML = "";
+        return;
+      }
       box.innerHTML = `<div class="embed-wrap">
         <div class="embed-note">
-          <span>Live Inline Frame</span>
+          <span>Live Inline Preview</span>
           <span>Agar site block kare toh upar <b>Open Portal ↗</b> dabayein</span>
         </div>
         <iframe class="embed-frame" src="${esc(url)}" loading="lazy" referrerpolicy="no-referrer"></iframe>
@@ -1554,6 +1568,9 @@
       } else if (e.key === "m" && activeItemId) {
         e.preventDefault();
         toggleReadById(activeItemId);
+      } else if (e.key === "r" && activeItemId) {
+        e.preventDefault();
+        toggleRomanUrduBox(activeItemId);
       }
     });
 
