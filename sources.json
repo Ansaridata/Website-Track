@@ -2,15 +2,6 @@
   {
     "active": true,
     "category": "Research",
-    "sourceName": "CDSCO Gazette Notifications",
-    "parserType": "HTML",
-    "url": "https://cdsco.gov.in/opencms/opencms/en/Notifications/Gazette-Notifications/",
-    "baseUrl": "https://cdsco.gov.in",
-    "keywordFilter": ""
-  },
-  {
-    "active": true,
-    "category": "Research",
     "sourceName": "CDSCO Latest Circulars",
     "parserType": "HTML",
     "url": "https://cdsco.gov.in/opencms/opencms/en/Latest-Circulars/",
@@ -182,9 +173,9 @@
   {
     "active": true,
     "category": "News",
-    "sourceName": "The Better India",
-    "parserType": "RSS",
-    "url": "https://thebetterindia.com/rss",
+    "sourceName": "THE BETTER INDIA",
+    "parserType": "HTML",
+    "url": "https://thebetterindia.com/r",
     "baseUrl": "https://thebetterindia.com",
     "keywordFilter": ""
   },
