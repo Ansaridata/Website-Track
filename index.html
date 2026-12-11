@@ -165,7 +165,7 @@
     .sub-tab:hover { background: #e2e8f0; }
     .sub-tab.active { background: #0f172a; border-color: #0f172a; color: #fff; font-weight: 600; }
 
-    /* 2-Pane Split Workspace */
+    /* 2-Pane Split Workspace with Resizable Divider */
     .workspace {
       display: flex;
       flex-direction: column;
@@ -175,6 +175,9 @@
       display: flex;
       flex-direction: column;
       gap: 8px;
+    }
+    .split-divider {
+      display: none;
     }
     .preview-pane {
       display: none;
@@ -192,25 +195,51 @@
         height: calc(100vh - 156px);
       }
       .list-pane {
-        width: 395px;
-        min-width: 340px;
-        max-width: 43%;
+        width: 400px;
+        min-width: 270px;
+        max-width: 72%;
+        flex-shrink: 0;
         height: 100%;
         overflow-y: auto;
         background: var(--surface-alt);
-        border-right: 1px solid var(--border);
         padding: 10px;
         gap: 7px;
+      }
+      .split-divider {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 8px;
+        flex-shrink: 0;
+        cursor: col-resize;
+        background: #eef2f6;
+        border-left: 1px solid var(--border);
+        border-right: 1px solid var(--border);
+        user-select: none;
+        transition: background 0.15s;
+      }
+      .split-divider:hover, .split-divider.dragging {
+        background: #dbeafe;
+      }
+      .split-divider::after {
+        content: "";
+        width: 2px;
+        height: 36px;
+        border-radius: 2px;
+        background: #94a3b8;
+      }
+      .split-divider:hover::after, .split-divider.dragging::after {
+        background: var(--accent);
       }
       .preview-pane {
         display: flex;
         flex-direction: column;
         flex: 1;
-        min-width: 0;
+        min-width: 280px;
         height: 100%;
         overflow-y: auto;
         background: var(--surface);
-        padding: 20px 26px;
+        padding: 18px 24px;
       }
     }
 
@@ -233,8 +262,36 @@
     .card.selected { background: var(--accent-soft); border-color: #93c5fd; border-left: 3.5px solid var(--accent); }
     .card.selected .title { color: var(--text); }
 
-    .thumb-wrap { position: relative; width: 82px; min-width: 82px; aspect-ratio: 16/11; border-radius: 6px; overflow: hidden; background: #e2e8f0; display: block; }
-    .thumb-wrap img { width: 100%; height: 100%; object-fit: cover; }
+    .thumb-wrap {
+      position: relative;
+      width: 84px;
+      min-width: 84px;
+      height: 62px;
+      border-radius: 8px;
+      overflow: hidden;
+      background: #e2e8f0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .thumb-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .thumb-fallback {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      font-weight: 700;
+      text-align: center;
+      padding: 4px;
+      border: 1px solid rgba(15, 23, 42, 0.06);
+    }
+    .thumb-fallback .tf-code { font-size: 14px; letter-spacing: 0.4px; line-height: 1.1; }
+    .thumb-fallback .tf-type { font-size: 9px; font-weight: 700; text-transform: uppercase; opacity: 0.78; letter-spacing: 0.5px; }
+
     .info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
     .title {
       font-size: 13px;
@@ -287,32 +344,50 @@
     }
     .cat-chip.assigned { background: #eff6ff; border-color: #bfdbfe; color: #1d4ed8; font-weight: 500; }
 
-    .pv-header { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; padding-bottom: 12px; border-bottom: 1px solid var(--border); margin-bottom: 14px; }
+    .pv-header { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; padding-bottom: 10px; border-bottom: 1px solid var(--border); margin-bottom: 12px; }
     .pv-source-badge { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; color: var(--accent); cursor: pointer; }
     .pv-source-badge:hover { text-decoration: underline; }
-    .pv-main-title { font-size: 18px; font-weight: 700; line-height: 1.4; color: var(--text); margin-bottom: 8px; word-break: break-word; }
-    .pv-meta { font-size: 12px; color: var(--muted); margin-bottom: 14px; }
-    .pv-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
-    .pv-hero-img { width: 100%; max-height: 260px; object-fit: cover; border-radius: 10px; margin-bottom: 14px; border: 1px solid var(--border); }
+    .pv-main-title { font-size: 17px; font-weight: 700; line-height: 1.38; color: var(--text); margin-bottom: 6px; word-break: break-word; }
+    .pv-meta { font-size: 12px; color: var(--muted); margin-bottom: 12px; }
+    .pv-actions { display: flex; gap: 7px; flex-wrap: wrap; margin-bottom: 12px; }
+    .pv-hero-img { width: 100%; max-height: 240px; object-fit: cover; border-radius: 10px; margin-bottom: 12px; border: 1px solid var(--border); }
     .detail-body {
       background: var(--surface-alt);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 14px 16px;
-      font-size: 13.5px;
-      line-height: 1.65;
+      padding: 12px 14px;
+      font-size: 13px;
+      line-height: 1.6;
       color: #1e293b;
       white-space: pre-line;
       word-break: break-word;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
+    }
+    .embed-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 4px;
+      flex: 1;
+    }
+    .embed-note {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11.5px;
+      color: var(--muted);
+      background: var(--surface-alt);
+      padding: 5px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
     }
     .embed-frame {
       width: 100%;
-      height: 520px;
+      min-height: 540px;
+      height: 62vh;
       border: 1px solid #cbd5e1;
       border-radius: 10px;
-      background: #f8fafc;
-      margin-top: 8px;
+      background: #ffffff;
     }
 
     .empty { text-align: center; padding: 36px 16px; color: var(--muted); font-size: 13px; }
@@ -393,6 +468,7 @@
         <button class="toggle-btn active" id="postsToggle">Posts</button>
         <button class="toggle-btn active" id="pdfsToggle">PDFs</button>
         <button class="toggle-btn" id="todayToggle">Today</button>
+        <button class="toggle-btn active" id="autoPreviewToggle" title="Click karte hi inline preview kholein">Auto Preview</button>
         <button class="toggle-btn active" id="watchedToggle">Hide Read</button>
         <button class="toggle-btn active" id="ignoredToggle">Hide Ignored</button>
         <button class="toggle-btn mark-all" onclick="markCurrentViewRead()">✓ Mark All</button>
@@ -403,9 +479,10 @@
     <div class="sub-tabs" id="siteSubTabs"></div>
   </header>
 
-  <!-- 2-Pane Split Workspace -->
+  <!-- 2-Pane Split Workspace with Draggable Divider -->
   <div class="workspace" id="mainWorkspace">
     <aside class="list-pane" id="postList"></aside>
+    <div class="split-divider" id="splitDivider" title="Drag karke panel ka size chhota-bada karein"></div>
     <main class="preview-pane" id="desktopPreviewPane">
       <div class="empty" style="margin:auto;">Left panel se kisi bhi post par click karke yahan padhein.</div>
     </main>
@@ -534,7 +611,7 @@
   </div>
 
   <script>
-    const CAT_KEY = "st_custom_categories_v1", ADD_KEY = "st_added_sources_v1", DEL_KEY = "st_deleted_sources_v1", READ_KEY = "st_read_v1", IGN_KEY = "st_ignored_v1", SAVED_KEY = "st_saved_v1", REN_SITE_KEY = "st_site_renames_v1", REN_CAT_KEY = "st_cat_renames_v1", TOK_KEY = "st_gh_token_v1", PREF_KEY = "st_prefs_v1";
+    const CAT_KEY = "st_custom_categories_v1", ADD_KEY = "st_added_sources_v1", DEL_KEY = "st_deleted_sources_v1", READ_KEY = "st_read_v1", IGN_KEY = "st_ignored_v1", SAVED_KEY = "st_saved_v1", REN_SITE_KEY = "st_site_renames_v1", REN_CAT_KEY = "st_cat_renames_v1", TOK_KEY = "st_gh_token_v1", PREF_KEY = "st_prefs_v1", SPLIT_KEY = "st_split_width_v1";
     const REPO_API = "https://api.github.com/repos/Ansaridata/Website-Track";
 
     let customCats = JSON.parse(localStorage.getItem(CAT_KEY) || "{}");
@@ -545,15 +622,53 @@
     let savedMap = JSON.parse(localStorage.getItem(SAVED_KEY) || "{}");
     let siteRenames = JSON.parse(localStorage.getItem(REN_SITE_KEY) || "{}");
     let catRenames = JSON.parse(localStorage.getItem(REN_CAT_KEY) || "{}");
-    let prefs = JSON.parse(localStorage.getItem(PREF_KEY) || "null") || { showPosts: true, showPdfs: true, hideRead: true, hideIgnored: true };
+    let prefs = JSON.parse(localStorage.getItem(PREF_KEY) || "null") || { showPosts: true, showPdfs: true, autoPreview: true, hideRead: true, hideIgnored: true };
 
     let allItems = [], jsonSources = [], lastPostMap = {}, itemCatMap = {}, syncTimer = null;
-    let selectedTab = "All", selectedSite = "ALL", showPosts = prefs.showPosts !== false, showPdfs = prefs.showPdfs !== false, onlyToday = false, hideRead = prefs.hideRead !== false, hideIgnored = prefs.hideIgnored !== false;
+    let selectedTab = "All", selectedSite = "ALL", showPosts = prefs.showPosts !== false, showPdfs = prefs.showPdfs !== false, autoPreview = prefs.autoPreview !== false, onlyToday = false, hideRead = prefs.hideRead !== false, hideIgnored = prefs.hideIgnored !== false;
     let activeItemId = null, editingSite = null, matchedExisting = null, filterUncatOnly = false, filterZeroOnly = false, sortMode = "az";
 
     function savePrefs() {
-      localStorage.setItem(PREF_KEY, JSON.stringify({ showPosts, showPdfs, hideRead, hideIgnored }));
+      localStorage.setItem(PREF_KEY, JSON.stringify({ showPosts, showPdfs, autoPreview, hideRead, hideIgnored }));
     }
+
+    /* ================= RESIZABLE SPLIT DIVIDER ================= */
+    const listPaneEl = document.getElementById("postList");
+    const dividerEl = document.getElementById("splitDivider");
+    const workspaceEl = document.getElementById("mainWorkspace");
+
+    const savedSplitW = parseInt(localStorage.getItem(SPLIT_KEY) || "0", 10);
+    if (savedSplitW >= 260 && savedSplitW <= 900 && window.innerWidth >= 820) {
+      listPaneEl.style.width = savedSplitW + "px";
+    }
+
+    let isDraggingSplit = false;
+    dividerEl.addEventListener("mousedown", e => {
+      if (window.innerWidth < 820) return;
+      isDraggingSplit = true;
+      dividerEl.classList.add("dragging");
+      document.body.style.cursor = "col-resize";
+      document.querySelectorAll("iframe").forEach(f => { f.style.pointerEvents = "none"; });
+      e.preventDefault();
+    });
+
+    document.addEventListener("mousemove", e => {
+      if (!isDraggingSplit) return;
+      const rect = workspaceEl.getBoundingClientRect();
+      const maxW = Math.max(300, rect.width - 280);
+      const newW = Math.min(Math.max(260, e.clientX - rect.left), maxW);
+      listPaneEl.style.width = newW + "px";
+    });
+
+    document.addEventListener("mouseup", () => {
+      if (!isDraggingSplit) return;
+      isDraggingSplit = false;
+      dividerEl.classList.remove("dragging");
+      document.body.style.cursor = "";
+      document.querySelectorAll("iframe").forEach(f => { f.style.pointerEvents = ""; });
+      const w = parseInt(listPaneEl.style.width, 10);
+      if (w) localStorage.setItem(SPLIT_KEY, String(w));
+    });
 
     const esc = s => String(s || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
     const cleanTitle = t => String(t || "").replace(/^\d{1,3}[.)]?\s+(?=Advertisement|Notice|Circular|Notification|Recruitment|Vacancy|Tender|Corrigendum|Result|Order)/i, "").trim();
@@ -595,6 +710,44 @@
     function validThumb(url) {
       const u = String(url || "").trim();
       return /^https?:\/\//i.test(u) && !ICON_RE.test(u) ? u : "";
+    }
+
+    const PALETTES = [
+      { bg: "#eff6ff", fg: "#1d4ed8" },
+      { bg: "#f0fdf4", fg: "#15803d" },
+      { bg: "#fefce8", fg: "#a16207" },
+      { bg: "#fdf2f8", fg: "#be185d" },
+      { bg: "#f5f3ff", fg: "#6d28d9" },
+      { bg: "#ecfeff", fg: "#0e7490" }
+    ];
+
+    function buildCardThumbHTML(it) {
+      const thumb = validThumb(it.imageUrl);
+      const pdf = isPdfItem(it);
+      const words = String(it.source || "WEB").replace(/[^a-zA-Z0-9 ]/g, "").trim().split(/\s+/);
+      const initials = (words.length >= 2 ? words[0][0] + words[1][0] : (words[0] || "WB").slice(0, 3)).toUpperCase();
+      let hash = 0;
+      for (let i = 0; i < (it.source || "").length; i++) hash = ((hash << 5) - hash) + it.source.charCodeAt(i);
+      const pal = PALETTES[Math.abs(hash) % PALETTES.length];
+      const badgeBg = pdf ? "#fef2f2" : pal.bg;
+      const badgeFg = pdf ? "#b91c1c" : pal.fg;
+      const typeLabel = pdf ? "PDF" : "POST";
+
+      const fallback = `<div class="thumb-fallback" style="background:${badgeBg};color:${badgeFg};">
+        <span class="tf-code">${esc(initials)}</span>
+        <span class="tf-type">${typeLabel}</span>
+      </div>`;
+
+      if (!thumb) {
+        return `<div class="thumb-wrap">${fallback}</div>`;
+      }
+      return `<div class="thumb-wrap">
+        <img src="${esc(thumb)}" loading="lazy" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" />
+        <div class="thumb-fallback" style="display:none;background:${badgeBg};color:${badgeFg};">
+          <span class="tf-code">${esc(initials)}</span>
+          <span class="tf-type">${typeLabel}</span>
+        </div>
+      </div>`;
     }
 
     function getTodayIstPrefix() {
@@ -985,10 +1138,9 @@
         const cat = getCategory(it.source, it.category), ok = cat !== "Uncategorized";
         const r = isRead(it), ign = isIgnored(it), sv = isSaved(it), pdf = isPdfItem(it);
         const sel = it.id === activeItemId;
-        const thumb = validThumb(it.imageUrl);
         const statusBadge = ign ? `<span class="st-tag ign">Ignored</span>` : r ? `<span class="st-tag">Read</span>` : "";
         return `<div class="card ${r ? 'watched' : ''} ${ign ? 'ignored' : ''} ${sv ? 'bookmarked' : ''} ${sel ? 'selected' : ''}" data-id="${esc(it.id)}">
-          ${thumb ? `<div class="thumb-wrap"><img src="${esc(thumb)}" loading="lazy" alt="" onerror="this.parentElement.remove()" /></div>` : ""}
+          ${buildCardThumbHTML(it)}
           <div class="info">
             <div class="title">${esc(cleanTitle(it.title))}</div>
             <span class="sub"><span class="ch-link" data-sname="${esc(it.source)}">${esc(it.source)}</span> • ${esc(it.pubDate || it.timestamp)}</span>
@@ -1014,6 +1166,8 @@
         ? `https://docs.google.com/gview?url=${encodeURIComponent(safeLink)}&embedded=true`
         : safeLink;
 
+      const autoShowEmbed = Boolean(autoPreview && embedUrl);
+
       return `
         <div class="pv-header">
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
@@ -1029,7 +1183,7 @@
 
         <div class="pv-actions">
           ${safeLink ? `<a class="hdr-btn primary" href="${esc(safeLink)}" target="_blank" rel="noopener">Open ${pdf ? 'PDF' : 'Portal'} ↗</a>` : ""}
-          ${embedUrl ? `<button class="hdr-btn" onclick="toggleInlineEmbed('${esc(embedBoxId)}', '${esc(embedUrl)}')">Inline Preview</button>` : ""}
+          ${embedUrl ? `<button class="hdr-btn ${autoShowEmbed ? 'ok' : ''}" onclick="toggleInlineEmbed('${esc(embedBoxId)}', '${esc(embedUrl)}')">${autoShowEmbed ? 'Hide Preview' : 'Inline Preview'}</button>` : ""}
           <button class="hdr-btn ${sv ? 'star-on' : ''}" onclick="toggleSaveById('${esc(it.id)}')">${sv ? '★ Saved' : '☆ Read Later'}</button>
           <button class="hdr-btn ${r ? 'ok' : ''}" onclick="toggleReadById('${esc(it.id)}')">${r ? '✓ Read' : 'Mark Read'}</button>
           <button class="hdr-btn ${ign ? 'del-btn' : ''}" onclick="toggleIgnoreById('${esc(it.id)}')">${ign ? '✕ Ignored' : 'Ignore'}</button>
@@ -1038,9 +1192,19 @@
 
         ${thumb ? `<img class="pv-hero-img" src="${esc(thumb)}" alt="" onerror="this.remove()" />` : ""}
 
-        <div class="detail-body">${esc(it.summary || "No additional summary extracted. Upar 'Open Portal / PDF' par click karke poora document dekhein.")}</div>
+        ${it.summary ? `<div class="detail-body">${esc(it.summary)}</div>` : ""}
 
-        <div id="${esc(embedBoxId)}"></div>
+        <div id="${esc(embedBoxId)}">
+          ${autoShowEmbed ? `
+            <div class="embed-wrap">
+              <div class="embed-note">
+                <span>Live Inline Preview</span>
+                <span>Agar site block kare toh upar <b>Open ${pdf ? 'PDF' : 'Portal'} ↗</b> dabayein</span>
+              </div>
+              <iframe class="embed-frame" src="${esc(embedUrl)}" loading="lazy" referrerpolicy="no-referrer"></iframe>
+            </div>
+          ` : ""}
+        </div>
       `;
     }
 
@@ -1091,8 +1255,13 @@
       const box = document.getElementById(containerId);
       if (!box) return;
       if (box.innerHTML.trim()) { box.innerHTML = ""; return; }
-      box.innerHTML = `<div class="meta" style="margin-top:6px;">Inline view (agar portal block kare toh upar <b>Open Portal ↗</b> use karein):</div>
-        <iframe class="embed-frame" src="${esc(url)}" loading="lazy" referrerpolicy="no-referrer"></iframe>`;
+      box.innerHTML = `<div class="embed-wrap">
+        <div class="embed-note">
+          <span>Live Inline Preview</span>
+          <span>Agar site block kare toh upar <b>Open Portal ↗</b> dabayein</span>
+        </div>
+        <iframe class="embed-frame" src="${esc(url)}" loading="lazy" referrerpolicy="no-referrer"></iframe>
+      </div>`;
     }
 
     function toggleSaveById(id) {
@@ -1173,7 +1342,7 @@
 
     const closeDetail = () => document.getElementById("detailModal").classList.remove("open");
 
-    /* ================= EDIT WEBSITE (NAME, URL, CATEGORY, PARSER, KEYWORD) ================= */
+    /* ================= EDIT WEBSITE ================= */
     function openPicker(srcName) {
       const resolvedName = resolveSiteName(srcName);
       const srcObj = getMergedSources().find(s => s.sourceName.toLowerCase() === resolvedName.toLowerCase()) || {
@@ -1493,194 +1662,4 @@
         return true;
       });
       if (sortMode === "latest") filtered.sort((a, b) => (lastPostMap[b.sourceName.toLowerCase()] || "").localeCompare(lastPostMap[a.sourceName.toLowerCase()] || ""));
-      else if (sortMode === "oldest") filtered.sort((a, b) => (lastPostMap[a.sourceName.toLowerCase()] || "9999").localeCompare(lastPostMap[b.sourceName.toLowerCase()] || "9999"));
-
-      document.getElementById("allSitesList").innerHTML = filtered.map(s => {
-        const cat = getCategory(s.sourceName, s.category), ok = cat !== "Uncategorized";
-        const unw = getUnreadForSite(s.sourceName).length;
-        const lastTs = lastPostMap[s.sourceName.toLowerCase()];
-        const baseSub = lastTs ? `Last: ${lastTs}` : "No posts yet";
-        const subInfo = unw > 0 ? `${baseSub} • ${unw} unread` : baseSub;
-        return `<div class="ch-item">
-          <button class="ch-name-btn" data-view-site="${esc(s.sourceName)}" title="Is website ke posts dekhein">
-            <div class="ch-title-txt">${esc(s.sourceName)}</div><div class="ch-sub-txt">${esc(subInfo)}</div>
-          </button>
-          <button class="cat-chip ${ok ? 'assigned' : ''}" data-edit-site="${esc(s.sourceName)}" title="Name, URL ya Category edit karein">${ok ? esc(cat) : '+ Cat'} ✎</button>
-        </div>`;
-      }).join("") || `<div class="empty">Koi website nahi mili.</div>`;
-    }
-
-    document.getElementById("allSitesList").addEventListener("click", e => {
-      const viewBtn = e.target.closest("[data-view-site]");
-      if (viewBtn) { filterBySiteName(viewBtn.dataset.viewSite); return; }
-      const editBtn = e.target.closest("[data-edit-site]");
-      if (editBtn) openPicker(editBtn.dataset.editSite);
-    });
-
-    /* ================= GITHUB SYNC & SCRAPER TRIGGER ================= */
-    function buildSourcesJSON() {
-      const arr = getMergedSources().map(s => ({
-        active: s.active !== false,
-        category: getCategory(s.sourceName, s.category),
-        sourceName: s.sourceName,
-        parserType: s.parserType || "HTML",
-        url: s.url,
-        baseUrl: s.baseUrl || s.url,
-        keywordFilter: s.keywordFilter || ""
-      }));
-      return JSON.stringify(arr, null, 2) + "\n";
-    }
-
-    async function putRepoFile(path, textContent, headers, msg) {
-      const url = `${REPO_API}/contents/${path}`;
-      const metaRes = await fetch(url, { headers });
-      const meta = metaRes.ok ? await metaRes.json() : {};
-      const body = { message: msg, content: btoa(unescape(encodeURIComponent(textContent))) };
-      if (meta.sha) body.sha = meta.sha;
-      const res = await fetch(url, { method: "PUT", headers, body: JSON.stringify(body) });
-      if (!res.ok) throw new Error("Save failed");
-    }
-
-    async function syncAll(silent) {
-      const tok = getToken(!silent);
-      if (!tok) return;
-      const btn = document.getElementById("syncBtn");
-      btn.textContent = "Syncing..."; btn.classList.remove("ok");
-      try {
-        const headers = { Authorization: `Bearer ${tok}`, Accept: "application/vnd.github+json" };
-        const trimmedRead = Object.fromEntries(Object.entries(readMap).sort((a,b) => b[1]-a[1]).slice(0, 4000));
-        const trimmedIgnore = Object.fromEntries(Object.entries(ignoredMap).sort((a,b) => b[1]-a[1]).slice(0, 4000));
-        const statePayload = JSON.stringify({
-          cats: customCats,
-          added: addedSites,
-          deleted: deletedSites,
-          read: trimmedRead,
-          ignored: trimmedIgnore,
-          saved: savedMap,
-          siteRenames,
-          catRenames
-        });
-        await putRepoFile("state.json", statePayload, headers, "Sync site feed state");
-        await putRepoFile("sources.json", buildSourcesJSON(), headers, "Sync sources");
-        btn.textContent = "Synced ✓"; btn.classList.add("ok");
-      } catch (e) {
-        if (!silent) { localStorage.removeItem(TOK_KEY); alert("Token galat hai ya permission missing hai (Contents + Actions: Read & Write chahiye)."); }
-        btn.textContent = "Sync";
-      }
-    }
-
-    async function triggerUpdate() {
-      const tok = getToken(true);
-      if (!tok) return;
-      const btn = document.getElementById("manualUpdBtn");
-      btn.disabled = true; btn.textContent = "Starting...";
-      try {
-        const headers = { Authorization: `Bearer ${tok}`, Accept: "application/vnd.github+json" };
-        const res = await fetch(`${REPO_API}/actions/workflows/update-feeds.yml/dispatches`, {
-          method: "POST", headers, body: JSON.stringify({ ref: "main" })
-        });
-        if (!res.ok && res.status !== 204) throw new Error("Dispatch failed");
-        let sec = 0;
-        const timer = setInterval(async () => {
-          sec += 5;
-          btn.textContent = `Updating ${sec}s...`;
-          if (sec < 10) return;
-          try {
-            const runs = await fetch(`${REPO_API}/actions/workflows/update-feeds.yml/runs?per_page=1&t=${Date.now()}`, { headers }).then(r => r.json());
-            const latest = (runs.workflow_runs || [])[0];
-            if ((latest && latest.status === "completed") || sec >= 75) {
-              clearInterval(timer);
-              await loadFeedData();
-              btn.disabled = false; btn.textContent = "↻ Update";
-            }
-          } catch (_) {}
-        }, 5000);
-      } catch (e) {
-        btn.disabled = false; btn.textContent = "↻ Update";
-        localStorage.removeItem(TOK_KEY);
-        alert("Update start nahi ho paya. Token me 'Actions: Read and write' permission check karein.");
-      }
-    }
-
-    const postBtn = document.getElementById("postsToggle");
-    const pdfBtn = document.getElementById("pdfsToggle");
-    const todayBtn = document.getElementById("todayToggle");
-    const rTogBtn = document.getElementById("watchedToggle");
-    const iTogBtn = document.getElementById("ignoredToggle");
-
-    function syncFilterBtns() {
-      postBtn.classList.toggle("active", showPosts);
-      pdfBtn.classList.toggle("active", showPdfs);
-      todayBtn.classList.toggle("active", onlyToday);
-      rTogBtn.classList.toggle("active", hideRead);
-      iTogBtn.classList.toggle("active", hideIgnored);
-    }
-    syncFilterBtns();
-
-    postBtn.addEventListener("click", () => {
-      if (showPosts && !showPdfs) { showPosts = false; showPdfs = true; }
-      else { showPosts = !showPosts; }
-      savePrefs(); syncFilterBtns(); renderTabs(); renderPosts();
-    });
-    pdfBtn.addEventListener("click", () => {
-      if (showPdfs && !showPosts) { showPdfs = false; showPosts = true; }
-      else { showPdfs = !showPdfs; }
-      savePrefs(); syncFilterBtns(); renderTabs(); renderPosts();
-    });
-    todayBtn.addEventListener("click", () => {
-      onlyToday = !onlyToday;
-      syncFilterBtns(); renderTabs(); renderPosts();
-    });
-
-    document.getElementById("searchInput").addEventListener("input", () => { renderTabs(); renderPosts(); });
-    rTogBtn.addEventListener("click", () => { hideRead = !hideRead; savePrefs(); syncFilterBtns(); renderPosts(); });
-    iTogBtn.addEventListener("click", () => { hideIgnored = !hideIgnored; savePrefs(); syncFilterBtns(); renderPosts(); });
-
-    async function loadFeedData() {
-      const [data, srcData, remoteState] = await Promise.all([
-        fetch("data/updates.json?t=" + Date.now()).then(r => r.json()),
-        fetch("sources.json?t=" + Date.now()).then(r => r.ok ? r.json() : []).catch(() => []),
-        fetch("state.json?t=" + Date.now()).then(r => r.ok ? r.json() : null).catch(() => null)
-      ]);
-      if (remoteState) {
-        customCats = { ...remoteState.cats, ...customCats };
-        deletedSites = { ...remoteState.deleted, ...deletedSites };
-        readMap = { ...remoteState.read, ...readMap };
-        ignoredMap = { ...remoteState.ignored, ...ignoredMap };
-        savedMap = { ...remoteState.saved, ...savedMap };
-        siteRenames = { ...remoteState.siteRenames, ...siteRenames };
-        catRenames = { ...remoteState.catRenames, ...catRenames };
-        const seen = new Set(addedSites.map(s => s.sourceName.toLowerCase()));
-        (remoteState.added || []).forEach(s => { if (!seen.has(s.sourceName.toLowerCase())) addedSites.push(s); });
-      }
-
-      allItems = (data.items || []).map(it => ({
-        ...it,
-        source: resolveSiteName(it.source),
-        category: resolveCatName(it.category)
-      }));
-
-      jsonSources = Array.isArray(srcData) ? srcData : [];
-      lastPostMap = {}; itemCatMap = {};
-
-      allItems.forEach(it => {
-        const sLow = (it.source || "").toLowerCase();
-        if (sLow && it.category && it.category !== "Uncategorized") itemCatMap[sLow] = it.category;
-        if (sLow && it.timestamp && (!lastPostMap[sLow] || it.timestamp > lastPostMap[sLow])) {
-          lastPostMap[sLow] = it.timestamp;
-        }
-      });
-
-      document.getElementById("metaText").textContent = `${getMergedSources().length} sites • ${data.lastUpdated || "Ready"}`;
-      refreshUI();
-
-      if (window.innerWidth >= 820 && !activeItemId) {
-        const firstList = getFilteredItems(true);
-        if (firstList.length > 0) selectPost(firstList[0].id, false);
-      }
-    }
-
-    loadFeedData().catch(() => { document.getElementById("postList").innerHTML = `<div class="empty">Data load nahi ho paya.</div>`; });
-  </script>
-</body>
-</html>
+      else if (sortMode === "oldest") filtered.sort((a, b) => (lastPostMap[a.sourceName.toLowerCase()] || "9999").localeCompare(lastPostMap[b.sourceName.toLowerCase()] || "9
