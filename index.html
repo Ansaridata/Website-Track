@@ -17,14 +17,12 @@
       --muted: #64748b;
       --accent: #2563eb;
       --accent-soft: #eff6ff;
-      --accent-border: #bfdbfe;
       --pill: #f1f5f9;
       --border: #e2e8f0;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Segoe UI", system-ui, -apple-system, sans-serif; }
     body { background: var(--bg); color: var(--text); overflow-x: hidden; }
 
-    /* Sticky White Header */
     header {
       position: sticky;
       top: 0;
@@ -76,15 +74,16 @@
     .del-btn { background: #fef2f2; border: 1px solid #fecaca; color: #dc2626; padding: 5px 10px; border-radius: 16px; font-size: 12px; font-weight: 600; cursor: pointer; }
 
     .toolbar-row { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; flex-wrap: wrap; }
-    .search-wrap { flex: 1; min-width: 190px; }
+    .search-wrap { flex: 1.2; min-width: 170px; }
+    .site-drop-wrap { flex: 1; min-width: 160px; max-width: 240px; }
     input[type="search"], input[type="text"], select.cat-select {
       width: 100%;
       background: var(--surface-alt);
       border: 1px solid #cbd5e1;
       color: var(--text);
-      padding: 7px 12px;
+      padding: 6px 11px;
       border-radius: 18px;
-      font-size: 13px;
+      font-size: 12.5px;
       outline: none;
       min-width: 0;
     }
@@ -95,7 +94,7 @@
     select.cat-select { appearance: auto; cursor: pointer; }
 
     .filter-row { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
-    .filter-row::-webkit-scrollbar, .tabs::-webkit-scrollbar { display: none; }
+    .filter-row::-webkit-scrollbar, .tabs::-webkit-scrollbar, .sub-tabs::-webkit-scrollbar { display: none; }
     .toggle-btn {
       background: var(--surface);
       border: 1px solid #cbd5e1;
@@ -126,9 +125,33 @@
     }
     .tab:hover { background: #e2e8f0; }
     .tab.active { background: var(--accent); color: #fff; font-weight: 600; }
-    .tab .cnt { opacity: 0.8; font-size: 11px; margin-left: 2px; }
+    .tab .cnt { opacity: 0.82; font-size: 11px; margin-left: 2px; }
 
-    /* Outlook-Style 2-Pane Workspace */
+    .sub-tabs {
+      display: none;
+      gap: 6px;
+      overflow-x: auto;
+      padding-top: 7px;
+      margin-top: 6px;
+      border-top: 1px dashed var(--border);
+      scrollbar-width: none;
+    }
+    .sub-tab {
+      background: var(--surface-alt);
+      color: #475569;
+      border: 1px solid #cbd5e1;
+      padding: 3px 10px;
+      border-radius: 14px;
+      font-size: 11.5px;
+      font-weight: 500;
+      white-space: nowrap;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .sub-tab:hover { background: #e2e8f0; }
+    .sub-tab.active { background: #0f172a; border-color: #0f172a; color: #fff; font-weight: 600; }
+
+    /* 2-Pane Split Workspace */
     .workspace {
       display: flex;
       flex-direction: column;
@@ -148,8 +171,11 @@
       .workspace {
         flex-direction: row;
         padding: 0;
-        height: calc(100vh - 118px);
+        height: calc(100vh - 122px);
         overflow: hidden;
+      }
+      .workspace.has-subtabs {
+        height: calc(100vh - 156px);
       }
       .list-pane {
         width: 390px;
@@ -174,7 +200,6 @@
       }
     }
 
-    /* Post Cards in Left List */
     .card {
       display: flex;
       gap: 10px;
@@ -187,26 +212,11 @@
       cursor: pointer;
       transition: background 0.12s, border-color 0.12s, box-shadow 0.12s;
     }
-    .card:hover {
-      background: #f8fafc;
-      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
-    }
-    .card.watched, .card.ignored {
-      border-left-color: #cbd5e1;
-      background: #fcfcfd;
-    }
-    .card.watched .title, .card.ignored .title {
-      font-weight: 500;
-      color: #475569;
-    }
-    .card.selected {
-      background: var(--accent-soft);
-      border-color: #93c5fd;
-      border-left: 3.5px solid var(--accent);
-    }
-    .card.selected .title {
-      color: var(--text);
-    }
+    .card:hover { background: #f8fafc; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05); }
+    .card.watched, .card.ignored { border-left-color: #cbd5e1; background: #fcfcfd; }
+    .card.watched .title, .card.ignored .title { font-weight: 500; color: #475569; }
+    .card.selected { background: var(--accent-soft); border-color: #93c5fd; border-left: 3.5px solid var(--accent); }
+    .card.selected .title { color: var(--text); }
 
     .thumb-wrap { position: relative; width: 82px; min-width: 82px; aspect-ratio: 16/11; border-radius: 6px; overflow: hidden; background: #e2e8f0; display: block; }
     .thumb-wrap img { width: 100%; height: 100%; object-fit: cover; }
@@ -261,7 +271,6 @@
     }
     .cat-chip.assigned { background: #eff6ff; border-color: #bfdbfe; color: #1d4ed8; font-weight: 500; }
 
-    /* Right Preview Pane Styling */
     .pv-header { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; padding-bottom: 12px; border-bottom: 1px solid var(--border); margin-bottom: 14px; }
     .pv-source-badge { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; color: var(--accent); cursor: pointer; }
     .pv-source-badge:hover { text-decoration: underline; }
@@ -292,7 +301,6 @@
 
     .empty { text-align: center; padding: 36px 16px; color: var(--muted); font-size: 13px; }
 
-    /* Modals & Mobile Bottom Sheets (Light Theme) */
     .modal-bg { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.5); z-index: 50; display: none; align-items: flex-end; justify-content: center; }
     .modal-bg.open { display: flex; }
     @media (min-width: 640px) {
@@ -329,7 +337,7 @@
 
     .dup-warn { background: #fffbeb; border: 1px solid #fcd34d; color: #92400e; font-size: 12px; padding: 7px 11px; border-radius: 10px; display: none; line-height: 1.35; }
     .ch-list { overflow-y: auto; display: flex; flex-direction: column; gap: 7px; }
-    .ch-item { display: flex; justify-content: space-between; align-items: center; background: var(--surface-alt); border: 1px solid var(--border); padding: 9px 12px; border-radius: 10px; gap: 10px; }
+    .ch-item { display: flex; justify-content: space-between; align-items: center; background: var(--surface-alt); border: 1px solid var(--border); padding: 9px 12px; border-radius: 10px; gap: 8px; }
     .ch-name-btn { flex: 1; text-align: left; background: none; border: none; color: var(--text); cursor: pointer; min-width: 0; }
     .ch-title-txt { font-size: 13px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .ch-sub-txt { font-size: 11px; color: var(--muted); margin-top: 2px; }
@@ -361,6 +369,9 @@
       <div class="search-wrap">
         <input type="search" id="searchInput" placeholder="Search post, keyword, or website..." />
       </div>
+      <div class="site-drop-wrap">
+        <select id="siteFilterSelect" class="cat-select" title="Filter by specific website"></select>
+      </div>
       <div class="filter-row">
         <button class="toggle-btn active" id="postsToggle">Posts</button>
         <button class="toggle-btn active" id="pdfsToggle">PDFs</button>
@@ -371,10 +382,10 @@
     </div>
 
     <div class="tabs" id="categoryTabs"></div>
+    <div class="sub-tabs" id="siteSubTabs"></div>
   </header>
 
-  <!-- 2-Pane Split Workspace -->
-  <div class="workspace">
+  <div class="workspace" id="mainWorkspace">
     <aside class="list-pane" id="postList"></aside>
     <main class="preview-pane" id="desktopPreviewPane">
       <div class="empty" style="margin:auto;">Left panel se kisi bhi post par click karke yahan padhein.</div>
@@ -398,6 +409,7 @@
       <div class="sheet-hdr">
         <span class="sheet-title" id="pickerSiteName">Website</span>
         <div class="hdr-actions">
+          <button class="hdr-btn primary" onclick="filterToEditingSite()">View Posts</button>
           <a class="hdr-btn" id="siteExternalLink" href="#" target="_blank" rel="noopener">Visit ↗</a>
           <button class="del-btn" id="deleteSiteBtn">Delete</button>
           <button class="close-btn" onclick="closePicker()">✕</button>
@@ -461,7 +473,7 @@
     let ignoredMap = JSON.parse(localStorage.getItem(IGN_KEY) || "{}");
     let prefs = JSON.parse(localStorage.getItem(PREF_KEY) || "null") || { showPosts: true, showPdfs: true, hideRead: true, hideIgnored: true };
     let allItems = [], jsonSources = [], lastPostMap = {}, itemCatMap = {}, syncTimer = null;
-    let selectedTab = "All", showPosts = prefs.showPosts !== false, showPdfs = prefs.showPdfs !== false, hideRead = prefs.hideRead !== false, hideIgnored = prefs.hideIgnored !== false;
+    let selectedTab = "All", selectedSite = "ALL", showPosts = prefs.showPosts !== false, showPdfs = prefs.showPdfs !== false, hideRead = prefs.hideRead !== false, hideIgnored = prefs.hideIgnored !== false;
     let activeItemId = null, editingSite = null, matchedExisting = null, filterUncatOnly = false, sortMode = "az";
 
     function savePrefs() {
@@ -473,7 +485,7 @@
     const itemKey = it => it.link || it.id;
     const isRead = it => Boolean(readMap[it.link] || readMap[it.id]);
     const isIgnored = it => Boolean(ignoredMap[it.link] || ignoredMap[it.id]);
-    const getCategory = (srcName, fb = "Uncategorized") => customCats[srcName] || fb || itemCatMap[srcName] || "Uncategorized";
+    const getCategory = (srcName, fb = "Uncategorized") => customCats[srcName] || customCats[(srcName || "").toLowerCase()] || fb || itemCatMap[(srcName || "").toLowerCase()] || "Uncategorized";
     const isDeleted = srcName => Boolean(deletedSites[(srcName || "").toLowerCase()]);
 
     const ICON_RE = /(?:^|\/|_|-)(?:pdf|icon|logo|download|spacer|arrow|bullet|doc|file|new\.gif)(?:[_.-]|$)|\.ico(?:$|\?)|\.svg(?:$|\?)|pdf[_-]?icon/i;
@@ -512,11 +524,13 @@
 
     function setSiteCategory(srcName, cat) {
       const clean = cat.trim();
+      const low = (srcName || "").toLowerCase();
       if (!clean || clean === "Uncategorized") {
         delete customCats[srcName];
-        delete itemCatMap[srcName];
-        jsonSources.forEach(s => { if (s.sourceName === srcName) s.category = "Uncategorized"; });
-        addedSites.forEach(s => { if (s.sourceName === srcName) s.category = "Uncategorized"; });
+        delete customCats[low];
+        delete itemCatMap[low];
+        jsonSources.forEach(s => { if (s.sourceName.toLowerCase() === low) s.category = "Uncategorized"; });
+        addedSites.forEach(s => { if (s.sourceName.toLowerCase() === low) s.category = "Uncategorized"; });
       } else {
         customCats[srcName] = clean;
       }
@@ -578,6 +592,7 @@
         if (!keepSelected && hideIgnored && isIgnored(it)) return false;
         const cat = getCategory(it.source, it.category);
         if (selectedTab !== "All" && cat !== selectedTab) return false;
+        if (selectedSite !== "ALL" && (it.source || "").toLowerCase() !== selectedSite.toLowerCase()) return false;
         if (q && !it.title.toLowerCase().includes(q) && !it.source.toLowerCase().includes(q) && !(it.summary || "").toLowerCase().includes(q)) return false;
         return true;
       });
@@ -593,6 +608,7 @@
         if (!pdf && !showPosts) return false;
         const cat = getCategory(it.source, it.category);
         if (selectedTab !== "All" && cat !== selectedTab) return false;
+        if (selectedSite !== "ALL" && (it.source || "").toLowerCase() !== selectedSite.toLowerCase()) return false;
         if (q && !it.title.toLowerCase().includes(q) && !it.source.toLowerCase().includes(q) && !(it.summary || "").toLowerCase().includes(q)) return false;
         return true;
       });
@@ -600,8 +616,8 @@
 
     function markCurrentViewRead() {
       const targets = getUnreadInCurrentView();
-      if (!targets.length) { alert("Is tab me koi unread post nahi bacha hai."); return; }
-      const label = selectedTab === "All" ? "All" : `"${selectedTab}" category`;
+      if (!targets.length) { alert("Is view me koi unread post nahi bacha hai."); return; }
+      const label = selectedSite !== "ALL" ? `"${selectedSite}"` : selectedTab === "All" ? "All" : `"${selectedTab}" category`;
       if (!confirm(`${label} ke ${targets.length} posts ko Read mark karein?`)) return;
       markManyRead(targets);
     }
@@ -639,7 +655,7 @@
     }
 
     function getAllKnownCategories() {
-      const set = new Set(["Regulatory", "Jobs", "Industry", "Academic", "Clinical", "Custom"]);
+      const set = new Set(["Research", "News", "CART", "Jobs", "Regulatory", "Industry", "Academic"]);
       Object.values(customCats).forEach(c => set.add(c));
       Object.values(itemCatMap).forEach(c => set.add(c));
       getMergedSources().forEach(s => { if (s.category && s.category !== "Uncategorized") set.add(s.category); });
@@ -661,6 +677,11 @@
       const q = document.getElementById("searchInput").value.toLowerCase();
       const cats = new Set();
       const counts = { All: 0 };
+      const siteCounts = {};
+
+      getMergedSources().forEach(s => {
+        cats.add(getCategory(s.sourceName, s.category));
+      });
 
       allItems.forEach(it => {
         if (isDeleted(it.source)) return;
@@ -673,8 +694,9 @@
         if (q && !it.title.toLowerCase().includes(q) && !it.source.toLowerCase().includes(q) && !(it.summary || "").toLowerCase().includes(q)) return;
         counts.All = (counts.All || 0) + 1;
         counts[cat] = (counts[cat] || 0) + 1;
+        const sLow = (it.source || "").toLowerCase();
+        siteCounts[sLow] = (siteCounts[sLow] || 0) + 1;
       });
-      Object.values(customCats).forEach(c => cats.add(c));
 
       const sorted = ["All", ...Array.from(cats).filter(c => c !== "Uncategorized").sort()];
       if (cats.has("Uncategorized")) sorted.push("Uncategorized");
@@ -682,18 +704,95 @@
       document.getElementById("categoryTabs").innerHTML = sorted.map(c =>
         `<button class="tab ${c === selectedTab ? 'active' : ''}" data-cat="${esc(c)}">${esc(c)} <span class="cnt">(${counts[c] || 0})</span></button>`
       ).join("");
+
+      populateSiteFilterDropdown(siteCounts);
+      renderSiteSubTabs(siteCounts, counts[selectedTab] || 0);
+    }
+
+    function populateSiteFilterDropdown(siteCounts) {
+      const sel = document.getElementById("siteFilterSelect");
+      if (!sel) return;
+      const merged = getMergedSources().slice().sort((a, b) => {
+        const ca = siteCounts[a.sourceName.toLowerCase()] || 0;
+        const cb = siteCounts[b.sourceName.toLowerCase()] || 0;
+        if (cb !== ca) return cb - ca;
+        return a.sourceName.localeCompare(b.sourceName);
+      });
+
+      sel.innerHTML = `<option value="ALL">All Sites (${merged.length})</option>` +
+        merged.map(s => {
+          const c = siteCounts[s.sourceName.toLowerCase()] || 0;
+          return `<option value="${esc(s.sourceName)}">${esc(s.sourceName)} (${c})</option>`;
+        }).join("");
+
+      const matchOpt = Array.from(sel.options).find(o => o.value.toLowerCase() === selectedSite.toLowerCase());
+      sel.value = matchOpt ? matchOpt.value : "ALL";
+    }
+
+    function renderSiteSubTabs(siteCounts, catTotal) {
+      const subBar = document.getElementById("siteSubTabs");
+      const ws = document.getElementById("mainWorkspace");
+      if (selectedTab === "All") {
+        subBar.style.display = "none";
+        ws.classList.remove("has-subtabs");
+        return;
+      }
+
+      const sitesInCat = getMergedSources().filter(s => getCategory(s.sourceName, s.category) === selectedTab);
+      if (!sitesInCat.length) {
+        subBar.style.display = "none";
+        ws.classList.remove("has-subtabs");
+        return;
+      }
+
+      sitesInCat.sort((a, b) => (siteCounts[b.sourceName.toLowerCase()] || 0) - (siteCounts[a.sourceName.toLowerCase()] || 0));
+
+      subBar.style.display = "flex";
+      ws.classList.add("has-subtabs");
+      subBar.innerHTML = `<button class="sub-tab ${selectedSite === 'ALL' ? 'active' : ''}" data-site="ALL">All ${esc(selectedTab)} (${catTotal})</button>` +
+        sitesInCat.map(s => {
+          const cnt = siteCounts[s.sourceName.toLowerCase()] || 0;
+          const act = selectedSite.toLowerCase() === s.sourceName.toLowerCase();
+          return `<button class="sub-tab ${act ? 'active' : ''}" data-site="${esc(s.sourceName)}">${esc(s.sourceName)} (${cnt})</button>`;
+        }).join("");
     }
 
     document.getElementById("categoryTabs").addEventListener("click", e => {
       const btn = e.target.closest(".tab");
-      if (btn) { selectedTab = btn.dataset.cat; renderTabs(); renderPosts(); }
+      if (btn) {
+        selectedTab = btn.dataset.cat;
+        selectedSite = "ALL";
+        renderTabs();
+        renderPosts();
+      }
+    });
+
+    document.getElementById("siteSubTabs").addEventListener("click", e => {
+      const btn = e.target.closest(".sub-tab");
+      if (btn) {
+        selectedSite = btn.dataset.site;
+        renderTabs();
+        renderPosts();
+      }
+    });
+
+    document.getElementById("siteFilterSelect").addEventListener("change", e => {
+      selectedSite = e.target.value;
+      if (selectedSite !== "ALL" && selectedTab !== "All") {
+        const sObj = getMergedSources().find(s => s.sourceName.toLowerCase() === selectedSite.toLowerCase());
+        if (sObj && getCategory(sObj.sourceName, sObj.category) !== selectedTab) {
+          selectedTab = "All";
+        }
+      }
+      renderTabs();
+      renderPosts();
     });
 
     function renderPosts() {
       const filtered = getFilteredItems(true);
       const list = document.getElementById("postList");
       if (!filtered.length) {
-        list.innerHTML = `<div class="empty">Koi naya post nahi mila.</div>`;
+        list.innerHTML = `<div class="empty">Is filter me koi post nahi mila.</div>`;
         if (!activeItemId) {
           document.getElementById("desktopPreviewPane").innerHTML = `<div class="empty" style="margin:auto;">Is filter me koi post nahi hai.</div>`;
         }
@@ -735,7 +834,7 @@
       return `
         <div class="pv-header">
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-            <span class="pv-source-badge" data-sname="${esc(it.source)}">${esc(it.source)}</span>
+            <span class="pv-source-badge" data-filter-site="${esc(it.source)}" title="Is website ke saare posts dekhein">${esc(it.source)}</span>
             <button class="cat-chip ${ok ? 'assigned' : ''}" data-sname="${esc(it.source)}">${ok ? esc(cat) : '+ Cat'}</button>
             ${pdf ? `<span class="pdf-tag">PDF</span>` : ""}
           </div>
@@ -790,13 +889,24 @@
       }
     }
 
+    function filterBySiteName(srcName) {
+      selectedTab = "All";
+      selectedSite = srcName;
+      closeDetail();
+      closePicker();
+      closeManager();
+      renderTabs();
+      renderPosts();
+    }
+
+    function filterToEditingSite() {
+      if (editingSite) filterBySiteName(editingSite.sourceName);
+    }
+
     function toggleInlineEmbed(containerId, url) {
       const box = document.getElementById(containerId);
       if (!box) return;
-      if (box.innerHTML.trim()) {
-        box.innerHTML = "";
-        return;
-      }
+      if (box.innerHTML.trim()) { box.innerHTML = ""; return; }
       box.innerHTML = `<div class="meta" style="margin-top:6px;">Inline view (agar portal block kare toh upar <b>Open Portal ↗</b> use karein):</div>
         <iframe class="embed-frame" src="${esc(url)}" loading="lazy" referrerpolicy="no-referrer"></iframe>`;
     }
@@ -824,7 +934,7 @@
       const chip = e.target.closest(".cat-chip");
       if (chip) { e.stopPropagation(); openPicker(chip.dataset.sname); return; }
       const chLink = e.target.closest(".ch-link");
-      if (chLink) { e.stopPropagation(); openPicker(chLink.dataset.sname); return; }
+      if (chLink) { e.stopPropagation(); filterBySiteName(chLink.dataset.sname); return; }
       const rBtn = e.target.closest("[data-rid]");
       if (rBtn) { e.stopPropagation(); const it = allItems.find(x => x.id === rBtn.dataset.rid); toggleRead(it, false); return; }
       const iBtn = e.target.closest("[data-iid]");
@@ -834,10 +944,14 @@
     });
 
     document.getElementById("desktopPreviewPane").addEventListener("click", e => {
+      const fSite = e.target.closest("[data-filter-site]");
+      if (fSite) { filterBySiteName(fSite.dataset.filterSite); return; }
       const sBadge = e.target.closest("[data-sname]");
       if (sBadge) openPicker(sBadge.dataset.sname);
     });
     document.getElementById("mobilePreviewBody").addEventListener("click", e => {
+      const fSite = e.target.closest("[data-filter-site]");
+      if (fSite) { filterBySiteName(fSite.dataset.filterSite); return; }
       const sBadge = e.target.closest("[data-sname]");
       if (sBadge) openPicker(sBadge.dataset.sname);
     });
@@ -1040,26 +1154,29 @@
         if (q && !s.sourceName.toLowerCase().includes(q) && !(s.url || "").toLowerCase().includes(q)) return false;
         return true;
       });
-      if (sortMode === "latest") filtered.sort((a, b) => (lastPostMap[b.sourceName] || "").localeCompare(lastPostMap[a.sourceName] || ""));
-      else if (sortMode === "oldest") filtered.sort((a, b) => (lastPostMap[a.sourceName] || "9999").localeCompare(lastPostMap[b.sourceName] || "9999"));
+      if (sortMode === "latest") filtered.sort((a, b) => (lastPostMap[b.sourceName.toLowerCase()] || "").localeCompare(lastPostMap[a.sourceName.toLowerCase()] || ""));
+      else if (sortMode === "oldest") filtered.sort((a, b) => (lastPostMap[a.sourceName.toLowerCase()] || "9999").localeCompare(lastPostMap[b.sourceName.toLowerCase()] || "9999"));
 
       document.getElementById("allSitesList").innerHTML = filtered.map(s => {
         const cat = getCategory(s.sourceName, s.category), ok = cat !== "Uncategorized";
         const unw = getUnreadForSite(s.sourceName).length;
-        const baseSub = lastPostMap[s.sourceName] ? `Last: ${lastPostMap[s.sourceName]}` : "No posts yet";
+        const lastTs = lastPostMap[s.sourceName.toLowerCase()];
+        const baseSub = lastTs ? `Last: ${lastTs}` : "No posts yet";
         const subInfo = unw > 0 ? `${baseSub} • ${unw} unread` : baseSub;
         return `<div class="ch-item">
-          <button class="ch-name-btn" data-sname="${esc(s.sourceName)}">
+          <button class="ch-name-btn" data-view-site="${esc(s.sourceName)}" title="Is website ke posts dekhein">
             <div class="ch-title-txt">${esc(s.sourceName)}</div><div class="ch-sub-txt">${esc(subInfo)}</div>
           </button>
-          <button class="cat-chip ${ok ? 'assigned' : ''}" data-sname="${esc(s.sourceName)}">${ok ? esc(cat) : '+ Cat'}</button>
+          <button class="cat-chip ${ok ? 'assigned' : ''}" data-edit-site="${esc(s.sourceName)}">${ok ? esc(cat) : '+ Cat'}</button>
         </div>`;
       }).join("") || `<div class="empty">Koi website nahi mili.</div>`;
     }
 
     document.getElementById("allSitesList").addEventListener("click", e => {
-      const btn = e.target.closest("[data-sname]");
-      if (btn) openPicker(btn.dataset.sname);
+      const viewBtn = e.target.closest("[data-view-site]");
+      if (viewBtn) { filterBySiteName(viewBtn.dataset.viewSite); return; }
+      const editBtn = e.target.closest("[data-edit-site]");
+      if (editBtn) openPicker(editBtn.dataset.editSite);
     });
 
     function buildSourcesJSON() {
@@ -1184,16 +1301,16 @@
       lastPostMap = {}; itemCatMap = {};
 
       allItems.forEach(it => {
-        if (it.source && it.category && it.category !== "Uncategorized") itemCatMap[it.source] = it.category;
-        if (it.source && it.timestamp && (!lastPostMap[it.source] || it.timestamp > lastPostMap[it.source])) {
-          lastPostMap[it.source] = it.timestamp;
+        const sLow = (it.source || "").toLowerCase();
+        if (sLow && it.category && it.category !== "Uncategorized") itemCatMap[sLow] = it.category;
+        if (sLow && it.timestamp && (!lastPostMap[sLow] || it.timestamp > lastPostMap[sLow])) {
+          lastPostMap[sLow] = it.timestamp;
         }
       });
 
       document.getElementById("metaText").textContent = `${getMergedSources().length} sites • ${data.lastUpdated || "Ready"}`;
       refreshUI();
 
-      // Desktop par pehla available post automatically right panel me kholein
       if (window.innerWidth >= 820 && !activeItemId) {
         const firstList = getFilteredItems(true);
         if (firstList.length > 0) selectPost(firstList[0].id, false);
