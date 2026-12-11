@@ -14,7 +14,6 @@ permissions:
 jobs:
   scrape-updates:
     runs-on: ubuntu-latest
-
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -38,5 +37,6 @@ jobs:
             echo "No changes to commit."
           else
             git commit -m "chore: update portal feeds"
+            git pull --rebase origin main || true
             git push
           fi
