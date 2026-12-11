@@ -1,10 +1,6 @@
 {
-  "lastUpdated": "2026-12-11 16:09 IST",
+  "lastUpdated": "2026-12-11 16:26 IST",
   "sourceCatalog": [
-    {
-      "category": "Research",
-      "source": "CDSCO Gazette Notifications"
-    },
     {
       "category": "Research",
       "source": "CDSCO Latest Circulars"
@@ -35,7 +31,7 @@
     },
     {
       "category": "News",
-      "source": "The Better India"
+      "source": "THE BETTER INDIA"
     },
     {
       "category": "News",
@@ -95,6 +91,622 @@
     }
   ],
   "items": [
+    {
+      "id": "e57d5d98",
+      "timestamp": "2026-12-11 16:26",
+      "category": "Research",
+      "source": "BioSpectrum India",
+      "title": "Health science earning Survey",
+      "link": "https://www.biospectrumindia.com/health-science-earning-survey",
+      "summary": "Extracted from BioSpectrum India",
+      "pubDate": "2026-12-11",
+      "imageUrl": ""
+    },
+    {
+      "id": "99403f8a",
+      "timestamp": "2026-12-11 16:26",
+      "category": "Research",
+      "source": "BioSpectrum India",
+      "title": "Union Budget 2026-27",
+      "link": "https://www.biospectrumindia.com/category/special/union-budget-2026-27",
+      "summary": "Extracted from BioSpectrum India",
+      "pubDate": "2026-12-11",
+      "imageUrl": ""
+    },
+    {
+      "id": "9fef0ad3",
+      "timestamp": "2026-12-11 16:26",
+      "category": "Research",
+      "source": "BioSpectrum India",
+      "title": "Union Budget 2023-24",
+      "link": "https://www.biospectrumindia.com/category/special/union-budget-2023-24",
+      "summary": "Extracted from BioSpectrum India",
+      "pubDate": "2026-12-11",
+      "imageUrl": ""
+    },
+    {
+      "id": "b989dde1",
+      "timestamp": "2026-12-11 16:26",
+      "category": "Research",
+      "source": "BioSpectrum India",
+      "title": "100 Days of Indian Bio-Innovation",
+      "link": "https://www.biospectrumindia.com/category/special/100-days-of-indian-bio-innovation",
+      "summary": "Extracted from BioSpectrum India",
+      "pubDate": "2026-12-11",
+      "imageUrl": ""
+    },
+    {
+      "id": "6b3989c7",
+      "timestamp": "2026-12-11 16:26",
+      "category": "Research",
+      "source": "BioSpectrum India",
+      "title": "Bioservices- June 2022 Survey",
+      "link": "https://www.biospectrumindia.com/views/18/21339/indian-bioservices-industry-crosses-rs-32k-cr-with-growth-of-10-in-2020-21.html",
+      "summary": "Extracted from BioSpectrum India",
+      "pubDate": "2026-12-11",
+      "imageUrl": ""
+    },
+    {
+      "id": "f3ed5cc0",
+      "timestamp": "2026-12-11 16:26",
+      "category": "Research",
+      "source": "BioSpectrum India",
+      "title": "Bioincubators- June 2022 Survey",
+      "link": "https://www.biospectrumindia.com/views/18/21341/venture-center-gains-no-1-position-in-biospectrum-bioincubator-survey-2020-21-.html",
+      "summary": "Extracted from BioSpectrum India",
+      "pubDate": "2026-12-11",
+      "imageUrl": ""
+    },
+    {
+      "id": "acb5ea19",
+      "timestamp": "2026-12-11 16:26",
+      "category": "Research",
+      "source": "BioSpectrum India",
+      "title": "Biopharma- May 2022 Survey",
+      "link": "https://www.biospectrumindia.com/features/18/21144/indian-biopharma-industry-hits-rs-33k-crore-with-13-growth-in-2020-21.html",
+      "summary": "Extracted from BioSpectrum India",
+      "pubDate": "2026-12-11",
+      "imageUrl": ""
+    },
+    {
+      "id": "9657efcf",
+      "timestamp": "2026-12-11 16:26",
+      "category": "Research",
+      "source": "BioSpectrum India",
+      "title": "Diagnostic/ Medtech- April 2022 Survey",
+      "link": "https://www.biospectrumindia.com/features/18/20977/booming-indian-medical-devices-and-diagnostics-market-hits-rs-89k-cr-for-2020-21.html",
+      "summary": "Extracted from BioSpectrum India",
+      "pubDate": "2026-12-11",
+      "imageUrl": ""
+    },
+    {
+      "id": "fc8fa1fc",
+      "timestamp": "2026-12-11 16:26",
+      "category": "Research",
+      "source": "BioSpectrum India",
+      "title": "Industrial enzymes- Feb 2022 Survey",
+      "link": "https://www.biospectrumindia.com/features/18/20491/indian-industrial-biotechnology-enzymes-market-hits-rs-2907-cr-with-12-growth-in-2020-21.html",
+      "summary": "Extracted from BioSpectrum India",
+      "pubDate": "2026-12-11",
+      "imageUrl": ""
+    },
+    {
+      "id": "13190b0d",
+      "timestamp": "2026-12-11 16:26",
+      "category": "Research",
+      "source": "BioSpectrum India",
+      "title": "Biosuppliers- Jan 2022 Survey",
+      "link": "https://www.biospectrumindia.com/features/18/20268/biosuppliers-market-crosses-rs-10k-cr-with-16-growth-in-2020-21-.html",
+      "summary": "Extracted from BioSpectrum India",
+      "pubDate": "2026-12-11",
+      "imageUrl": ""
+    },
+    {
+      "id": "5fa1cd51",
+      "timestamp": "2026-12-11 16:26",
+      "category": "Research",
+      "source": "BioSpectrum India",
+      "title": "Job Seeker's Behaviour Survey",
+      "link": "https://mmactiv.surveysparrow.com/s/Job-Seekers-Behavior-Survey/tt-b9d53c01fb",
+      "summary": "Extracted from BioSpectrum India",
+      "pubDate": "2026-12-11",
+      "imageUrl": ""
+    },
+    {
+      "id": "8c9b5b76",
+      "timestamp": "2026-12-11 16:26",
+      "category": "Research",
+      "source": "BioSpectrum India",
+      "title": "BioIncubators - 2023-24 & 2024-25 survey",
+      "link": "https://www.biospectrumindia.com/ranking-survey-bioincubators",
+      "summary": "Extracted from BioSpectrum India",
+      "pubDate": "2026-12-11",
+      "imageUrl": ""
+    },
+    {
+      "id": "8dce5a4d",
+      "timestamp": "2026-12-11 16:26",
+      "category": "Research",
+      "source": "BioSpectrum India",
+      "title": "Biopharma - 2023-24 & 2024-25 survey",
+      "link": "https://www.biospectrumindia.com/ranking-survey-biopharma",
+      "summary": "Extracted from BioSpectrum India",
+      "pubDate": "2026-12-11",
+      "imageUrl": ""
+    },
+    {
+      "id": "b34ac4e7",
+      "timestamp": "2026-12-11 16:26",
+      "category": "Research",
+      "source": "BioSpectrum India",
+      "title": "Bioservices - 2023-24 & 2024-25 survey",
+      "link": "https://www.biospectrumindia.com/ranking-survey-bioservices",
+      "summary": "Extracted from BioSpectrum India",
+      "pubDate": "2026-12-11",
+      "imageUrl": ""
+    },
+    {
+      "id": "5f894f0c",
+      "timestamp": "2026-12-11 16:26",
+      "category": "Research",
+      "source": "BioSpectrum India",
+      "title": "Biosupplier - 2023-24 & 2024-25 survey",
+      "link": "https://www.biospectrumindia.com/ranking-survey-biosupplier",
+      "summary": "Extracted from BioSpectrum India",
+      "pubDate": "2026-12-11",
+      "imageUrl": ""
+    },
+    {
+      "id": "6ea8e570",
+      "timestamp": "2026-12-11 16:26",
+      "category": "Research",
+      "source": "BioSpectrum India",
+      "title": "Diagnostics/Medtech - 2023-24 & 2024-25 survey",
+      "link": "https://www.biospectrumindia.com/ranking-survey-diagnostics",
+      "summary": "Extracted from BioSpectrum India",
+      "pubDate": "2026-12-11",
+      "imageUrl": ""
+    },
+    {
+      "id": "ea214c09",
+      "timestamp": "2026-12-11 16:26",
+      "category": "Research",
+      "source": "BioSpectrum India",
+      "title": "Artificial Intelligence",
+      "link": "https://www.biospectrumindia.com/category/healthcare/artificial-intelligence",
+      "summary": "Extracted from BioSpectrum India",
+      "pubDate": "2026-12-11",
+      "imageUrl": ""
+    },
+    {
+      "id": "fb261fc1",
+      "timestamp": "2026-12-11 16:26",
+      "category": "Research",
+      "source": "BioSpectrum India",
+      "title": "Medical Tools & Device",
+      "link": "https://www.biospectrumindia.com/category/bio-med/medical-tools-device",
+      "summary": "Extracted from BioSpectrum India",
+      "pubDate": "2026-12-11",
+      "imageUrl": ""
+    },
+    {
+      "id": "e0257b4d",
+      "timestamp": "2026-12-11 16:26",
+      "category": "Research",
+      "source": "BioSpectrum India",
+      "title": "Lab equipment & Solutions",
+      "link": "https://www.biospectrumindia.com/category/suppliers/lab-euipment-n-solutions",
+      "summary": "Extracted from BioSpectrum India",
+      "pubDate": "2026-12-11",
+      "imageUrl": ""
+    },
+    {
+      "id": "833499ff",
+      "timestamp": "2026-12-11 16:26",
+      "category": "Research",
+      "source": "BioSpectrum India",
+      "title": "Cold chain & Logistics",
+      "link": "https://www.biospectrumindia.com/category/suppliers/cold-chain-n-logistics",
+      "summary": "Extracted from BioSpectrum India",
+      "pubDate": "2026-12-11",
+      "imageUrl": ""
+    },
+    {
+      "id": "69487d35",
+      "timestamp": "2026-12-11 16:26",
+      "category": "Research",
+      "source": "BioSpectrum India",
+      "title": "Platforms & softwares",
+      "link": "https://www.biospectrumindia.com/category/suppliers/platforms-n-softwares",
+      "summary": "Extracted from BioSpectrum India",
+      "pubDate": "2026-12-11",
+      "imageUrl": ""
+    },
+    {
+      "id": "c659c708",
+      "timestamp": "2026-12-11 16:26",
+      "category": "Research",
+      "source": "BioSpectrum India",
+      "title": "Collaborations & Investments",
+      "link": "https://www.biospectrumindia.com/category/suppliers/collaborations-n-investments",
+      "summary": "Extracted from BioSpectrum India",
+      "pubDate": "2026-12-11",
+      "imageUrl": ""
+    },
+    {
+      "id": "9f7097a5",
+      "timestamp": "2026-12-11 16:26",
+      "category": "Research",
+      "source": "BioSpectrum India",
+      "title": "Personalize Your Newsletter",
+      "link": "https://www.biospectrumindia.com/newsletter-signup",
+      "summary": "Extracted from BioSpectrum India",
+      "pubDate": "2026-12-11",
+      "imageUrl": ""
+    },
+    {
+      "id": "1bd7658e",
+      "timestamp": "2026-12-11 16:26",
+      "category": "Research",
+      "source": "BioSpectrum India",
+      "title": "ISCR and CHAKRA join forces to strengthen Maharashtra’s clinical research ecosystem",
+      "link": "https://www.biospectrumindia.com/news/73/28666/iscr-and-chakra-join-forces-to-strengthen-maharashtras-clinical-research-ecosystem.html",
+      "summary": "Extracted from BioSpectrum India",
+      "pubDate": "2026-12-11",
+      "imageUrl": ""
+    },
+    {
+      "id": "e8ed190f",
+      "timestamp": "2026-12-11 16:26",
+      "category": "Research",
+      "source": "BioSpectrum India",
+      "title": "NIPER Raebareli and AstraZeneca India partner to strengthen clinical research capabilities",
+      "link": "https://www.biospectrumindia.com/news/16/28651/niper-raebareli-and-astrazeneca-india-partner-to-strengthen-clinical-research-capabilities.html",
+      "summary": "Extracted from BioSpectrum India",
+      "pubDate": "2026-12-11",
+      "imageUrl": ""
+    },
+    {
+      "id": "c0b9de1f",
+      "timestamp": "2026-12-11 16:26",
+      "category": "Research",
+      "source": "BioSpectrum India",
+      "title": "Emmes Group Appoints Dr. Rama Kondru as CEO to Drive AI-Led Clinical Research Innovation",
+      "link": "https://www.biospectrumindia.com/news/16/28374/emmes-group-appoints-dr-rama-kondru-as-ceo-to-drive-ai-led-clinical-research-innovation.html",
+      "summary": "Extracted from BioSpectrum India",
+      "pubDate": "2026-12-11",
+      "imageUrl": ""
+    },
+    {
+      "id": "3b8d207d",
+      "timestamp": "2026-12-11 16:26",
+      "category": "Research",
+      "source": "BioSpectrum India",
+      "title": "“India needs to deepen capabilities and ensure consistent execution across the clinical research ecosystem”",
+      "link": "https://www.biospectrumindia.com/views/17/27573/india-needs-to-deepen-capabilities-and-ensure-consistent-execution-across-the-clinical-research-ecosystem.html",
+      "summary": "Extracted from BioSpectrum India",
+      "pubDate": "2026-12-11",
+      "imageUrl": ""
+    },
+    {
+      "id": "13826d74",
+      "timestamp": "2026-12-11 16:26",
+      "category": "Research",
+      "source": "BioSpectrum India",
+      "title": "ISCR’s 19th Annual Conference focuses on digital innovation shaping patient-centric clinical research in India",
+      "link": "https://www.biospectrumindia.com/news/97/27331/iscrs-19th-annual-conference-focuses-on-digital-innovation-shaping-patient-centric-clinical-research-in-india-.html",
+      "summary": "Extracted from BioSpectrum India",
+      "pubDate": "2026-12-11",
+      "imageUrl": ""
+    },
+    {
+      "id": "8bf89ced",
+      "timestamp": "2026-12-11 16:26",
+      "category": "Research",
+      "source": "BioSpectrum India",
+      "title": "Manthan 2026 advances dialogue on India’s clinical research and life sciences R&D ecosystem",
+      "link": "https://www.biospectrumindia.com/news/16/27197/manthan-2026-advances-dialogue-on-indias-clinical-research-and-life-sciences-rd-ecosystem.html",
+      "summary": "Extracted from BioSpectrum India",
+      "pubDate": "2026-12-11",
+      "imageUrl": ""
+    },
+    {
+      "id": "d381334c",
+      "timestamp": "2026-12-11 16:26",
+      "category": "Research",
+      "source": "BioSpectrum India",
+      "title": "Healthark brings Agentic AI to core of clinical research with Curie Clinical",
+      "link": "https://www.biospectrumindia.com/news/16/27140/healthark-brings-agentic-ai-to-core-of-clinical-research-with-curie-clinical.html",
+      "summary": "Extracted from BioSpectrum India",
+      "pubDate": "2026-12-11",
+      "imageUrl": ""
+    },
+    {
+      "id": "ff14cf23",
+      "timestamp": "2026-12-11 16:26",
+      "category": "Research",
+      "source": "BioSpectrum India",
+      "title": "Sri Sathya Sai Institute and Siemens Healthineers enter strategic clinical research collaboration to strengthen cardiac care delivery",
+      "link": "https://www.biospectrumindia.com/news/93/27093/sri-sathya-sai-institute-and-siemens-healthineers-enter-strategic-clinical-research-collaboration-to-strengthen-cardiac-care-delivery.html",
+      "summary": "Extracted from BioSpectrum India",
+      "pubDate": "2026-12-11",
+      "imageUrl": ""
+    },
+    {
+      "id": "d0e0dc54",
+      "timestamp": "2026-12-11 16:26",
+      "category": "Research",
+      "source": "BioSpectrum India",
+      "title": "“Working on our supply chain to set benchmarks in quality and further enhance India’s position as a trusted clinical research supplier on a global scale”",
+      "link": "https://www.biospectrumindia.com/views/17/26848/working-on-our-supply-chain-to-set-benchmarks-in-quality-and-further-enhance-indias-position-as-a-trusted-clinical-research-supplier-on-a-global-scale.html",
+      "summary": "Extracted from BioSpectrum India",
+      "pubDate": "2026-12-11",
+      "imageUrl": ""
+    },
+    {
+      "id": "1e8281e2",
+      "timestamp": "2026-12-11 16:26",
+      "category": "Research",
+      "source": "BioSpectrum India",
+      "title": "Rethinking Accountability in Clinical Research: Building a Culture of Ethical Confidence",
+      "link": "https://www.biospectrumindia.com/views/17/26841/rethinking-accountability-in-clinical-research-building-a-culture-of-ethical-confidence.html",
+      "summary": "Extracted from BioSpectrum India",
+      "pubDate": "2026-12-11",
+      "imageUrl": ""
+    },
+    {
+      "id": "589546ea",
+      "timestamp": "2026-12-11 16:26",
+      "category": "Research",
+      "source": "BioSpectrum India",
+      "title": "Auriga and San Francisco Research Institute ink MoU to advance AI-driven clinical research",
+      "link": "https://www.biospectrumindia.com/news/97/26324/auriga-and-san-francisco-research-institute-ink-mou-to-advance-ai-driven-clinical-research.html",
+      "summary": "Extracted from BioSpectrum India",
+      "pubDate": "2026-12-11",
+      "imageUrl": ""
+    },
+    {
+      "id": "da9ed9d2",
+      "timestamp": "2026-12-11 16:26",
+      "category": "Research",
+      "source": "BioSpectrum India",
+      "title": "Illumina unveils DRAGEN version 4.4 software focusing on oncology applications for clinical research",
+      "link": "https://www.biospectrumindia.com/news/16/26110/illumina-unveils-dragen-version-4-4-software-focusing-on-oncology-applications-for-clinical-research.html",
+      "summary": "Extracted from BioSpectrum India",
+      "pubDate": "2026-12-11",
+      "imageUrl": ""
+    },
+    {
+      "id": "5421c5dd",
+      "timestamp": "2026-12-11 16:26",
+      "category": "News",
+      "source": "THE BETTER INDIA",
+      "title": "Sustainability Stories",
+      "link": "https://thebetterindia.com/sustainability",
+      "summary": "Extracted from THE BETTER INDIA",
+      "pubDate": "2026-12-11",
+      "imageUrl": ""
+    },
+    {
+      "id": "6823fc15",
+      "timestamp": "2026-12-11 16:26",
+      "category": "News",
+      "source": "THE BETTER INDIA",
+      "title": "Changemakers Stories",
+      "link": "https://thebetterindia.com/changemakers",
+      "summary": "Extracted from THE BETTER INDIA",
+      "pubDate": "2026-12-11",
+      "imageUrl": ""
+    },
+    {
+      "id": "ba5b1407",
+      "timestamp": "2026-12-11 16:26",
+      "category": "News",
+      "source": "THE BETTER INDIA",
+      "title": "Civil Service Stories",
+      "link": "https://thebetterindia.com/civil-service",
+      "summary": "Extracted from THE BETTER INDIA",
+      "pubDate": "2026-12-11",
+      "imageUrl": ""
+    },
+    {
+      "id": "580c0f20",
+      "timestamp": "2026-12-11 16:26",
+      "category": "News",
+      "source": "THE BETTER INDIA",
+      "title": "Young Achievers Stories",
+      "link": "https://thebetterindia.com/young-achievers",
+      "summary": "Extracted from THE BETTER INDIA",
+      "pubDate": "2026-12-11",
+      "imageUrl": ""
+    },
+    {
+      "id": "b5c269d3",
+      "timestamp": "2026-12-11 16:26",
+      "category": "News",
+      "source": "THE BETTER INDIA",
+      "title": "Watch Inspiring Videos",
+      "link": "https://thebetterindia.com/videos",
+      "summary": "Extracted from THE BETTER INDIA",
+      "pubDate": "2026-12-11",
+      "imageUrl": ""
+    },
+    {
+      "id": "f1d6f565",
+      "timestamp": "2026-12-11 16:26",
+      "category": "News",
+      "source": "THE BETTER INDIA",
+      "title": "Career at The Better India",
+      "link": "https://thebetterindia.com/career",
+      "summary": "Extracted from THE BETTER INDIA",
+      "pubDate": "2026-12-11",
+      "imageUrl": ""
+    },
+    {
+      "id": "c8c13d6b",
+      "timestamp": "2026-12-11 16:26",
+      "category": "News",
+      "source": "THE BETTER INDIA",
+      "title": "Terms of Use of the service",
+      "link": "https://thebetterindia.com/terms-of-use",
+      "summary": "Extracted from THE BETTER INDIA",
+      "pubDate": "2026-12-11",
+      "imageUrl": ""
+    },
+    {
+      "id": "b305df60",
+      "timestamp": "2026-12-11 16:26",
+      "category": "News",
+      "source": "THE BETTER INDIA",
+      "title": "google-news Follow Us",
+      "link": "https://news.google.com/publications/CAAqLggKIihDQklTR0FnTWFoUUtFblJvWldKbGRIUmxjbWx1WkdsaExtTnZiU2dBUAE?ceid=IN:en&amp;oc=3",
+      "summary": "Extracted from THE BETTER INDIA",
+      "pubDate": "2026-12-11",
+      "imageUrl": ""
+    },
+    {
+      "id": "3eddf042",
+      "timestamp": "2026-12-11 16:26",
+      "category": "News",
+      "source": "THE BETTER INDIA",
+      "title": "Add The Better India As A Trusted Source",
+      "link": "https://www.google.com/preferences/source?q=thebetterindia",
+      "summary": "Extracted from THE BETTER INDIA",
+      "pubDate": "2026-12-11",
+      "imageUrl": ""
+    },
+    {
+      "id": "478703f0",
+      "timestamp": "2026-12-11 16:26",
+      "category": "News",
+      "source": "THE BETTER INDIA",
+      "title": "Gursimran Kaur/RenewableWatch",
+      "link": "https://renewablewatch.in/2025/06/03/a-greener-capital-delhis-solar-wte-and-ev-initiatives/",
+      "summary": "Extracted from THE BETTER INDIA",
+      "pubDate": "2026-12-11",
+      "imageUrl": ""
+    },
+    {
+      "id": "3b383c06",
+      "timestamp": "2026-12-11 16:26",
+      "category": "News",
+      "source": "THE BETTER INDIA",
+      "title": "Instagram/discoveryhike",
+      "link": "https://www.instagram.com/p/ClBihtwJGq6/?img_index=4",
+      "summary": "Extracted from THE BETTER INDIA",
+      "pubDate": "2026-12-11",
+      "imageUrl": ""
+    },
+    {
+      "id": "88a7e116",
+      "timestamp": "2026-12-11 16:26",
+      "category": "News",
+      "source": "THE BETTER INDIA",
+      "title": "rooftop solar systems in India",
+      "link": "https://thebetterindia.com/videos/knowledge/turning-every-roof-solar-ready-10897141",
+      "summary": "Extracted from THE BETTER INDIA",
+      "pubDate": "2026-12-11",
+      "imageUrl": ""
+    },
+    {
+      "id": "885ed736",
+      "timestamp": "2026-12-11 16:26",
+      "category": "News",
+      "source": "THE BETTER INDIA",
+      "title": "&lsquo;High-Resolution Solar Energy Parameters Under the Climate Change Scenario for Jammu and Kashmir and Ladakh Region':",
+      "link": "https://isprs-archives.copernicus.org/articles/XLIII-B4-2022/183/2022/",
+      "summary": "Extracted from THE BETTER INDIA",
+      "pubDate": "2026-12-11",
+      "imageUrl": ""
+    },
+    {
+      "id": "c861815e",
+      "timestamp": "2026-12-11 16:26",
+      "category": "News",
+      "source": "THE BETTER INDIA",
+      "title": "Snow as a Factor in Photovoltaic Performance and Reliability",
+      "link": "https://www.uaf.edu/acep/files/projects/Sandia_Snow-Photovoltaic-Performance.pdf",
+      "summary": "Direct PDF notice detected on THE BETTER INDIA",
+      "pubDate": "2026-12-11",
+      "imageUrl": ""
+    },
+    {
+      "id": "686978b1",
+      "timestamp": "2026-12-11 16:26",
+      "category": "News",
+      "source": "THE BETTER INDIA",
+      "title": "Solar power generation in India hit by winter air pollution: Solargis",
+      "link": "https://www.pv-magazine-india.com/2024/04/22/solar-power-generation-in-india-hit-by-winter-air-pollution-solargis/?utm_source=chatgpt.com",
+      "summary": "Extracted from THE BETTER INDIA",
+      "pubDate": "2026-12-11",
+      "imageUrl": ""
+    },
+    {
+      "id": "cbcad25a",
+      "timestamp": "2026-12-11 16:26",
+      "category": "News",
+      "source": "THE BETTER INDIA",
+      "title": "Solar power could emerge as a dependable energy alternative for Uttarakhand",
+      "link": "https://india.mongabay.com/2021/11/solar-power-could-emerge-as-a-dependable-energy-alternative-for-uttarakhand/",
+      "summary": "Extracted from THE BETTER INDIA",
+      "pubDate": "2026-12-11",
+      "imageUrl": ""
+    },
+    {
+      "id": "49300f8f",
+      "timestamp": "2026-12-11 16:26",
+      "category": "News",
+      "source": "THE BETTER INDIA",
+      "title": "Temperature Coefficient of PV Modules Explained",
+      "link": "https://www.renewsysworld.com/post/temperature-coefficient-of-pv-modules-explained",
+      "summary": "Extracted from THE BETTER INDIA",
+      "pubDate": "2026-12-11",
+      "imageUrl": ""
+    },
+    {
+      "id": "73f4c162",
+      "timestamp": "2026-12-11 16:26",
+      "category": "News",
+      "source": "THE BETTER INDIA",
+      "title": "Solar Resource Assessment & Technology Roadmap Report: SEI-1",
+      "link": "https://web.cstep.in/drupal/sites/default/files/2019-02/sei_cstep_resource-assessment_2014.pdf",
+      "summary": "Direct PDF notice detected on THE BETTER INDIA",
+      "pubDate": "2026-12-11",
+      "imageUrl": ""
+    },
+    {
+      "id": "783471cd",
+      "timestamp": "2026-12-11 16:26",
+      "category": "News",
+      "source": "THE BETTER INDIA",
+      "title": "Can Ladakh&rsquo;s Harsh Climate Help It Emerge as India&rsquo;s Solar Energy Leader?'",
+      "link": "https://thebetterindia.com/451772/ladakh-turns-harsh-cold-climate-into-solar-energy-hub/",
+      "summary": "Extracted from THE BETTER INDIA",
+      "pubDate": "2026-12-11",
+      "imageUrl": ""
+    },
+    {
+      "id": "39b3eb00",
+      "timestamp": "2026-12-11 16:26",
+      "category": "News",
+      "source": "THE BETTER INDIA",
+      "title": "rooftop solar solutions",
+      "link": "https://thebetterindia.com/tags/rooftop-solar-solutions",
+      "summary": "Extracted from THE BETTER INDIA",
+      "pubDate": "2026-12-11",
+      "imageUrl": ""
+    },
+    {
+      "id": "11fcffd9",
+      "timestamp": "2026-12-11 16:26",
+      "category": "News",
+      "source": "THE BETTER INDIA",
+      "title": "affordable solar power",
+      "link": "https://thebetterindia.com/tags/affordable-solar-power",
+      "summary": "Extracted from THE BETTER INDIA",
+      "pubDate": "2026-12-11",
+      "imageUrl": ""
+    },
     {
       "id": "4d8335d0",
       "timestamp": "2026-12-11 16:09",
