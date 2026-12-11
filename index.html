@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta
     name="viewport"
-    content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+    content="width=device-width, initial-scale=1, viewport-fit=cover">
 
   <title>Regulatory &amp; Clinical Intelligence Hub</title>
 
@@ -17,69 +17,109 @@
 
   <style>
     :root {
-      --sidebar-width: 270px;
+      --sidebar-width: 248px;
       --accent-blue: #2563eb;
+      --accent-soft: #eff6ff;
       --dark-slate: #0f172a;
+      --border-color: #e2e8f0;
+      --bg-page: #f8fafc;
+      --navbar-height: 56px;
+      --mobile-nav-height: 60px;
+    }
+
+    * {
+      box-sizing: border-box;
     }
 
     body {
-      background: #f8fafc;
-      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg-page);
+      font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+      color: #0f172a;
       overflow-x: hidden;
       margin: 0;
+      -webkit-tap-highlight-color: transparent;
     }
 
+    /* Navbar */
     .app-navbar {
       background: var(--dark-slate);
-      height: 52px;
+      height: var(--navbar-height);
       position: sticky;
       top: 0;
       z-index: 1030;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
     }
 
     .navbar-brand {
       font-weight: 700;
-      font-size: .98rem;
-      letter-spacing: .2px;
+      font-size: 0.96rem;
+      letter-spacing: 0.1px;
+      color: #fff;
     }
 
+    .sync-pill {
+      font-size: 0.72rem;
+      color: #cbd5e1;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .btn-add-source {
+      background: #10b981;
+      border-color: #10b981;
+      color: #fff;
+      font-weight: 600;
+    }
+
+    .btn-add-source:hover {
+      background: #059669;
+      border-color: #059669;
+      color: #fff;
+    }
+
+    /* Main 3-Pane Workspace */
     .workspace {
       display: flex;
-      height: calc(100vh - 52px);
+      height: calc(100vh - var(--navbar-height));
       overflow: hidden;
     }
 
+    /* Sidebar */
     .feedly-sidebar {
       width: var(--sidebar-width);
       flex-shrink: 0;
       background: #fff;
-      border-right: 1px solid #e2e8f0;
+      border-right: 1px solid var(--border-color);
       height: 100%;
       overflow-y: auto;
-      padding: 12px 8px;
+      padding: 14px 10px;
       user-select: none;
     }
 
     .sidebar-section-label {
-      font-size: .7rem;
+      font-size: 0.68rem;
       font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: .8px;
+      letter-spacing: 0.8px;
       color: #94a3b8;
-      padding: 10px 10px 4px;
+      padding: 14px 10px 6px;
     }
 
     .nav-item-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 6px 10px;
-      border-radius: 7px;
+      padding: 7px 10px;
+      border-radius: 8px;
       cursor: pointer;
       color: #334155;
-      font-size: .84rem;
+      font-size: 0.84rem;
       font-weight: 500;
       margin-bottom: 2px;
+      transition: background 0.12s ease, color 0.12s ease;
     }
 
     .nav-item-row:hover {
@@ -88,7 +128,7 @@
     }
 
     .nav-item-row.active {
-      background: #eff6ff;
+      background: var(--accent-soft);
       color: var(--accent-blue);
       font-weight: 700;
     }
@@ -101,17 +141,18 @@
 
     .nav-item-row.source-row {
       padding-left: 26px;
-      font-size: .81rem;
+      font-size: 0.8rem;
     }
 
     .nav-count {
-      font-size: .72rem;
+      font-size: 0.72rem;
       font-weight: 600;
       color: #64748b;
       background: #f1f5f9;
       padding: 1px 7px;
-      border-radius: 10px;
+      border-radius: 999px;
       margin-left: 6px;
+      flex-shrink: 0;
     }
 
     .nav-item-row.active .nav-count {
@@ -123,44 +164,130 @@
       padding: 2px 4px;
       margin-right: 4px;
       color: #94a3b8;
+      transition: transform 0.15s ease;
     }
 
     .chevron-btn.collapsed {
       transform: rotate(-90deg);
     }
 
+    /* Middle Feed Column */
     .feed-column {
       flex: 1;
       min-width: 0;
       height: 100%;
       overflow-y: auto;
-      padding: 14px 16px;
-      background: #f8fafc;
-      border-right: 1px solid #e2e8f0;
+      background: var(--bg-page);
+      border-right: 1px solid var(--border-color);
+      display: flex;
+      flex-direction: column;
     }
 
-    .preview-column {
-      width: 46%;
-      max-width: 680px;
-      flex-shrink: 0;
-      height: 100%;
-      overflow-y: auto;
+    .feed-toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(248, 250, 252, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border-color);
+      padding: 12px 16px;
+    }
+
+    .feed-list-wrap {
+      padding: 12px 16px 24px;
+      flex: 1;
+    }
+
+    .filter-chips {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .filter-chips::-webkit-scrollbar {
+      display: none;
+    }
+
+    .chip-btn {
+      border: 1px solid #cbd5e1;
       background: #fff;
-      padding: 22px 24px;
+      color: #475569;
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 4px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.12s ease;
     }
 
+    .chip-btn:hover {
+      border-color: #94a3b8;
+      color: #0f172a;
+    }
+
+    .chip-btn.active {
+      background: var(--dark-slate);
+      border-color: var(--dark-slate);
+      color: #fff;
+    }
+
+    .search-box {
+      position: relative;
+      flex: 1;
+      min-width: 170px;
+      max-width: 280px;
+    }
+
+    .search-box input {
+      padding-left: 32px;
+      padding-right: 28px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      border-color: #cbd5e1;
+      background: #fff;
+    }
+
+    .search-box .search-icon {
+      position: absolute;
+      left: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #94a3b8;
+      font-size: 0.82rem;
+      pointer-events: none;
+    }
+
+    .search-box .clear-search-btn {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      border: none;
+      background: none;
+      color: #94a3b8;
+      padding: 0 4px;
+      font-size: 0.85rem;
+      display: none;
+    }
+
+    /* Feed Cards */
     .update-card {
       cursor: pointer;
-      transition: box-shadow .12s ease;
-      border: 1px solid #e2e8f0;
-      border-left: 4px solid #cbd5e1;
-      margin-bottom: 8px;
-      border-radius: 8px;
+      transition: transform 0.1s ease, box-shadow 0.14s ease, border-color 0.14s ease;
+      border: 1px solid var(--border-color);
+      border-left: 3px solid #cbd5e1;
+      margin-bottom: 10px;
+      border-radius: 10px;
       background: #fff;
+      padding: 12px 14px;
     }
 
     .update-card:hover {
-      box-shadow: 0 3px 8px rgba(0, 0, 0, .06);
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+      border-color: #cbd5e1;
     }
 
     .update-card.unread {
@@ -168,58 +295,80 @@
     }
 
     .update-card.read {
-      background: #f8fafc;
-      opacity: .82;
-      border-left-color: #cbd5e1;
+      background: #fbfcfd;
+      border-left-color: #e2e8f0;
     }
 
     .update-card.active-card {
-      outline: 2px solid var(--accent-blue);
-      background: #eff6ff;
-      opacity: 1;
+      border-color: var(--accent-blue);
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.18);
+      background: var(--accent-soft);
+    }
+
+    .unread-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent-blue);
+      display: inline-block;
+      margin-right: 6px;
+      flex-shrink: 0;
+    }
+
+    .card-title-clamp {
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      font-size: 0.88rem;
+      line-height: 1.45;
     }
 
     .unread-title {
-      font-weight: 700;
+      font-weight: 650;
       color: #0f172a;
-      line-height: 1.38;
     }
 
     .read-title {
       font-weight: 500;
-      color: #475569;
-      line-height: 1.38;
+      color: #64748b;
     }
 
-    .badge-Regulatory {
-      background: #dbeafe;
-      color: #1e40af;
+    .card-meta-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
     }
 
-    .badge-Jobs {
-      background: #dcfce7;
-      color: #166534;
+    .badge-pill-sm {
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
     }
 
-    .badge-Industry {
-      background: #fef3c7;
-      color: #92400e;
-    }
-
-    .badge-Academic {
-      background: #f3e8ff;
-      color: #6b21a8;
-    }
-
-    .badge-Custom {
-      background: #e0f2fe;
-      color: #0369a1;
-    }
+    .badge-Regulatory { background: #dbeafe; color: #1e40af; }
+    .badge-Jobs { background: #dcfce7; color: #166534; }
+    .badge-Industry { background: #fef3c7; color: #92400e; }
+    .badge-Academic { background: #f3e8ff; color: #6b21a8; }
+    .badge-Custom { background: #e0f2fe; color: #0369a1; }
 
     .star-btn {
       color: #cbd5e1;
-      font-size: 1.1rem;
-      padding: 0 3px;
+      font-size: 1.05rem;
+      padding: 2px 4px;
+      border-radius: 6px;
+      transition: transform 0.12s ease, color 0.12s ease;
+    }
+
+    .star-btn:hover {
+      color: #f59e0b;
+      transform: scale(1.1);
     }
 
     .star-btn.starred {
@@ -233,11 +382,11 @@
     }
 
     .feed-thumbnail {
-      width: 112px;
-      height: 78px;
-      flex: 0 0 112px;
+      width: 92px;
+      height: 68px;
+      flex: 0 0 92px;
       object-fit: cover;
-      border-radius: 6px;
+      border-radius: 8px;
       background: #e2e8f0;
     }
 
@@ -246,38 +395,90 @@
       min-width: 0;
     }
 
+    /* Right Preview Column */
+    .preview-column {
+      width: 43%;
+      max-width: 650px;
+      flex-shrink: 0;
+      height: 100%;
+      overflow-y: auto;
+      background: #fff;
+      padding: 24px 26px;
+    }
+
+    .stat-tile {
+      background: #f8fafc;
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 14px 16px;
+      text-align: left;
+    }
+
+    .stat-tile .stat-num {
+      font-size: 1.45rem;
+      font-weight: 700;
+      color: #0f172a;
+      line-height: 1.2;
+    }
+
+    .stat-tile .stat-label {
+      font-size: 0.75rem;
+      color: #64748b;
+      font-weight: 500;
+    }
+
     .preview-image {
       display: block;
       width: 100%;
-      max-height: 280px;
+      max-height: 260px;
       object-fit: cover;
-      border-radius: 8px;
+      border-radius: 10px;
       margin-bottom: 16px;
       background: #e2e8f0;
     }
 
+    iframe.doc-preview {
+      width: 100%;
+      height: 460px;
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      background: #f8fafc;
+    }
+
+    /* Mobile Bottom Navigation */
+    .mobile-bottom-nav {
+      display: none;
+    }
+
     .offcanvas-bottom.mobile-drawer {
-      height: 88vh !important;
+      height: 92vh !important;
       border-top-left-radius: 18px;
       border-top-right-radius: 18px;
     }
 
     .drawer-handle {
-      width: 42px;
-      height: 5px;
+      width: 40px;
+      height: 4px;
       background: #cbd5e1;
-      border-radius: 3px;
-      margin: 8px auto 4px;
+      border-radius: 999px;
+      margin: 8px auto 2px;
     }
 
-    iframe.doc-preview {
-      width: 100%;
-      height: 440px;
-      border: 1px solid #e2e8f0;
-      border-radius: 8px;
-      background: #f8fafc;
+    /* Custom Scrollbars */
+    .feedly-sidebar::-webkit-scrollbar,
+    .feed-column::-webkit-scrollbar,
+    .preview-column::-webkit-scrollbar {
+      width: 6px;
     }
 
+    .feedly-sidebar::-webkit-scrollbar-thumb,
+    .feed-column::-webkit-scrollbar-thumb,
+    .preview-column::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 999px;
+    }
+
+    /* Responsive Mobile Styles */
     @media (max-width: 991.98px) {
       .workspace {
         display: block;
@@ -289,174 +490,248 @@
         height: auto;
         overflow: visible;
         border-right: none;
-        padding: 10px;
       }
-    }
 
-    @media (max-width: 420px) {
+      .feed-toolbar {
+        top: var(--navbar-height);
+        padding: 10px 12px;
+      }
+
+      .feed-list-wrap {
+        padding: 10px 12px calc(var(--mobile-nav-height) + 22px);
+      }
+
+      .search-box {
+        max-width: 100%;
+        width: 100%;
+      }
+
+      .search-box input {
+        font-size: 16px; /* prevents iOS zoom */
+        padding-top: 7px;
+        padding-bottom: 7px;
+      }
+
+      .update-card {
+        padding: 12px;
+        margin-bottom: 9px;
+      }
+
       .feed-thumbnail {
-        width: 96px;
-        height: 72px;
-        flex-basis: 96px;
+        width: 78px;
+        height: 60px;
+        flex-basis: 78px;
       }
 
-      .feed-card-layout {
-        gap: 9px;
+      .mobile-bottom-nav {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        height: calc(var(--mobile-nav-height) + env(safe-area-inset-bottom));
+        padding-bottom: env(safe-area-inset-bottom);
+        background: #fff;
+        border-top: 1px solid var(--border-color);
+        z-index: 1030;
+        box-shadow: 0 -2px 10px rgba(15, 23, 42, 0.05);
+      }
+
+      .mobile-nav-btn {
+        border: none;
+        background: transparent;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 2px;
+        font-size: 0.68rem;
+        font-weight: 600;
+        color: #64748b;
+        position: relative;
+        padding: 6px 4px;
+      }
+
+      .mobile-nav-btn i {
+        font-size: 1.18rem;
+        line-height: 1;
+      }
+
+      .mobile-nav-btn.active {
+        color: var(--accent-blue);
+      }
+
+      .mobile-nav-btn.add-btn {
+        color: #059669;
+      }
+
+      .mobile-badge {
+        position: absolute;
+        top: 5px;
+        right: calc(50% - 22px);
+        background: var(--accent-blue);
+        color: #fff;
+        font-size: 0.62rem;
+        padding: 1px 5px;
+        border-radius: 999px;
+        line-height: 1.2;
+      }
+
+      .toast-container {
+        bottom: calc(var(--mobile-nav-height) + 8px) !important;
       }
     }
   </style>
 </head>
 
 <body>
+  <!-- Top Navbar -->
   <nav class="navbar navbar-dark app-navbar px-2 px-md-3">
-    <div class="container-fluid d-flex justify-content-between align-items-center">
-      <div class="d-flex align-items-center gap-2">
-        <button
-          class="btn btn-outline-light btn-sm d-lg-none"
-          type="button"
-          data-bs-toggle="offcanvas"
-          data-bs-target="#mobileSidebarDrawer"
-          aria-label="Open feeds">
-          <i class="bi bi-list fs-5"></i>
-        </button>
-
-        <span class="navbar-brand mb-0 d-flex align-items-center">
-          <i class="bi bi-radar text-info me-2"></i>
-          <span class="d-none d-sm-inline">
-            Regulatory, Jobs &amp; Clinical Intelligence Hub
-          </span>
-          <span class="d-inline d-sm-none">Clinical &amp; Reg Hub</span>
+    <div class="container-fluid d-flex justify-content-between align-items-center px-1">
+      <div class="d-flex align-items-center gap-2 min-w-0">
+        <span class="navbar-brand mb-0 d-flex align-items-center text-truncate">
+          <i class="bi bi-radar text-info me-2 fs-5"></i>
+          <span class="d-none d-md-inline">Regulatory, Jobs &amp; Clinical Intelligence Hub</span>
+          <span class="d-inline d-md-none">Clinical &amp; Reg Hub</span>
         </span>
       </div>
 
-      <div class="d-flex align-items-center gap-2">
-        <span
-          id="lastUpdatedBadge"
-          class="badge text-bg-secondary d-none d-xl-inline-block fw-normal"
-          title="Last automated sync">
-        </span>
+      <div class="d-flex align-items-center gap-2 flex-shrink-0">
+        <span id="lastUpdatedBadge" class="sync-pill d-none d-xl-inline-block"></span>
 
-        <a
-          id="sourcesLink"
-          href="#"
-          target="_blank"
-          rel="noopener"
-          class="btn btn-outline-light btn-sm d-none"
-          title="Edit sources.json on GitHub">
-          <i class="bi bi-sliders"></i>
-          <span class="d-none d-md-inline ms-1">Sources</span>
-        </a>
+        <button
+          type="button"
+          class="btn btn-add-source btn-sm d-flex align-items-center gap-1"
+          onclick="openAddSourceModal()">
+          <i class="bi bi-plus-lg"></i>
+          <span class="d-none d-sm-inline">Add New Source</span>
+          <span class="d-inline d-sm-none">Add</span>
+        </button>
 
         <a
           id="actionsLink"
           href="#"
           target="_blank"
           rel="noopener"
-          class="btn btn-outline-info btn-sm d-none"
-          title="Trigger manual scrape on GitHub Actions">
+          class="btn btn-outline-light btn-sm d-none d-md-inline-flex align-items-center"
+          title="Run Scraper manually on GitHub Actions">
           <i class="bi bi-play-circle"></i>
-          <span class="d-none d-md-inline ms-1">Run Scraper</span>
         </a>
 
         <button
           id="syncBtn"
-          class="btn btn-primary btn-sm"
-          onclick="loadData(true)">
+          class="btn btn-primary btn-sm d-flex align-items-center gap-1"
+          onclick="loadData(true)"
+          title="Reload latest feed">
           <i class="bi bi-arrow-repeat"></i>
-          <span class="d-none d-sm-inline ms-1">Refresh</span>
+          <span class="d-none d-sm-inline">Refresh</span>
         </button>
       </div>
     </div>
   </nav>
 
+  <!-- Main Workspace -->
   <div class="workspace">
-    <aside
-      class="feedly-sidebar d-none d-lg-block"
-      id="desktopSidebar"></aside>
+    <!-- Desktop Sidebar -->
+    <aside class="feedly-sidebar d-none d-lg-block" id="desktopSidebar"></aside>
 
+    <!-- Middle Feed Stream -->
     <main class="feed-column">
-      <div
-        class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 pb-2 border-bottom">
-        <div>
-          <h6 class="fw-bold mb-0 text-dark d-flex align-items-center gap-2">
-            <span id="currentViewTitle">All Portals</span>
-            <span
-              class="badge bg-secondary rounded-pill"
-              style="font-size:.72rem"
-              id="countBadge">0</span>
-          </h6>
-        </div>
-
-        <div
-          class="d-flex align-items-center gap-2 flex-grow-1 flex-sm-grow-0 justify-content-end">
-          <button
-            class="btn btn-outline-success btn-sm bg-white text-nowrap"
-            onclick="markAllAsRead()"
-            title="Mark all listed items as read">
-            <i class="bi bi-check2-all"></i>
-            <span class="d-none d-md-inline ms-1">Read All</span>
-          </button>
-
-          <div class="form-check form-switch mb-0 me-1">
-            <input
-              class="form-check-input"
-              type="checkbox"
-              id="unreadOnlyToggle"
-              onchange="renderFeed()">
-            <label
-              class="form-check-label small text-secondary"
-              for="unreadOnlyToggle"
-              style="font-size:.78rem">
-              Unread only
-            </label>
+      <div class="feed-toolbar">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+          <div class="d-flex align-items-center gap-2 min-w-0">
+            <h6 class="fw-bold mb-0 text-dark text-truncate" id="currentViewTitle">All Portals</h6>
+            <span class="badge bg-dark rounded-pill" style="font-size:.72rem" id="countBadge">0</span>
           </div>
 
-          <div class="input-group input-group-sm" style="max-width:230px">
-            <span class="input-group-text bg-white">
-              <i class="bi bi-search"></i>
-            </span>
+          <button
+            class="btn btn-outline-success btn-sm bg-white py-1 px-2"
+            style="font-size:.76rem"
+            onclick="markAllAsRead()"
+            title="Mark all listed items as read">
+            <i class="bi bi-check2-all me-1"></i>Read All
+          </button>
+        </div>
+
+        <div class="d-flex flex-column flex-sm-row align-items-stretch align-items-sm-center justify-content-between gap-2">
+          <div class="filter-chips">
+            <button type="button" class="chip-btn active" id="chipAll" onclick="setQuickFilter('ALL')">All</button>
+            <button type="button" class="chip-btn" id="chipUnread" onclick="setQuickFilter('UNREAD')">Unread only</button>
+            <button type="button" class="chip-btn" id="chipPdf" onclick="setQuickFilter('PDF')">PDFs</button>
+          </div>
+
+          <div class="search-box">
+            <i class="bi bi-search search-icon"></i>
             <input
               type="text"
               id="searchInput"
-              class="form-control"
-              placeholder="Search keyword..."
-              oninput="renderFeed()">
+              class="form-control form-control-sm"
+              placeholder="Search title, portal, keyword..."
+              oninput="handleSearchInput()">
+            <button
+              type="button"
+              id="clearSearchBtn"
+              class="clear-search-btn"
+              onclick="clearSearch()"
+              aria-label="Clear search">
+              <i class="bi bi-x-circle-fill"></i>
+            </button>
           </div>
         </div>
       </div>
 
-      <div id="feedContainer">
+      <div class="feed-list-wrap" id="feedContainer">
         <div class="text-center py-5 text-muted">
           <div class="spinner-border text-primary mb-2" role="status"></div>
-          <div>Loading portals &amp; updates...</div>
+          <div class="small">Loading portals &amp; updates...</div>
         </div>
       </div>
     </main>
 
-    <section
-      class="preview-column d-none d-lg-block"
-      id="desktopPreviewPane">
-      <div class="text-center text-muted py-5 my-5">
-        <i class="bi bi-layout-sidebar-inset-reverse display-4 text-secondary"></i>
-        <h6 class="mt-3">Select any update in the middle stream to read</h6>
-        <p class="small">
-          View extracted table rows, journal abstracts, or inline PDF documents here.
-        </p>
-      </div>
-    </section>
+    <!-- Desktop Preview Pane -->
+    <section class="preview-column d-none d-lg-block" id="desktopPreviewPane"></section>
   </div>
 
+  <!-- Mobile Bottom Navigation -->
+  <nav class="mobile-bottom-nav" aria-label="Mobile navigation">
+    <button type="button" class="mobile-nav-btn active" id="mNavAll" onclick="selectFilter('ALL','All Portals')">
+      <i class="bi bi-collection-fill"></i>
+      <span>Feed</span>
+      <span class="mobile-badge d-none" id="mNavUnreadBadge">0</span>
+    </button>
+
+    <button type="button" class="mobile-nav-btn" id="mNavPortals" onclick="openMobilePortals()">
+      <i class="bi bi-folder2-open"></i>
+      <span>Portals</span>
+    </button>
+
+    <button type="button" class="mobile-nav-btn" id="mNavStarred" onclick="selectFilter('STARRED','Starred / Saved')">
+      <i class="bi bi-star-fill"></i>
+      <span>Saved</span>
+    </button>
+
+    <button type="button" class="mobile-nav-btn add-btn" onclick="openAddSourceModal()">
+      <i class="bi bi-plus-circle-fill"></i>
+      <span>Add Source</span>
+    </button>
+  </nav>
+
+  <!-- Mobile Portals Drawer -->
   <div
     class="offcanvas offcanvas-start d-lg-none"
     tabindex="-1"
     id="mobileSidebarDrawer"
-    style="width:280px">
+    style="width:290px">
     <div
       class="offcanvas-header border-bottom py-2"
       style="background:#0f172a;color:#fff">
-      <h6 class="offcanvas-title fw-bold mb-0">
-        <i class="bi bi-collection me-2 text-info"></i>Feeds &amp; Portals
-      </h6>
+      <div>
+        <h6 class="offcanvas-title fw-bold mb-0">
+          <i class="bi bi-collection me-2 text-info"></i>Feeds &amp; Portals
+        </h6>
+        <small class="text-secondary" id="mobileSyncText" style="font-size:.7rem"></small>
+      </div>
       <button
         type="button"
         class="btn-close btn-close-white"
@@ -466,15 +741,16 @@
     <div class="offcanvas-body p-2" id="mobileSidebarBody"></div>
   </div>
 
+  <!-- Mobile Article Preview Drawer -->
   <div
     class="offcanvas offcanvas-bottom mobile-drawer d-lg-none"
     tabindex="-1"
     id="mobilePreviewDrawer">
     <div class="drawer-handle"></div>
     <div class="offcanvas-header py-2 border-bottom">
-      <h6
-        class="offcanvas-title fw-bold text-truncate"
-        id="mobileDrawerTitle">Update Preview</h6>
+      <h6 class="offcanvas-title fw-bold text-truncate pe-2" id="mobileDrawerTitle">
+        Update Preview
+      </h6>
       <button
         type="button"
         class="btn-close"
@@ -484,9 +760,187 @@
     <div class="offcanvas-body p-3" id="mobilePreviewBody"></div>
   </div>
 
-  <div
-    class="toast-container position-fixed bottom-0 end-0 p-3"
-    style="z-index:1100">
+  <!-- Add / Manage Sources Modal -->
+  <div class="modal fade" id="addSourceModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg modal-fullscreen-sm-down">
+      <div class="modal-content border-0 shadow">
+        <div class="modal-header bg-dark text-white py-2 px-3">
+          <h6 class="modal-title fw-bold mb-0">
+            <i class="bi bi-plus-circle text-success me-2"></i>Add &amp; Manage Sources
+          </h6>
+          <button
+            type="button"
+            class="btn-close btn-close-white"
+            data-bs-dismiss="modal"
+            aria-label="Close"></button>
+        </div>
+
+        <div class="modal-body p-3">
+          <ul class="nav nav-pills nav-fill mb-3 bg-light p-1 rounded" role="tablist">
+            <li class="nav-item" role="presentation">
+              <button
+                class="nav-link active py-1 small fw-semibold"
+                id="tabAddBtn"
+                data-bs-toggle="pill"
+                data-bs-target="#paneAddSource"
+                type="button">
+                <i class="bi bi-plus-lg me-1"></i>Add New Source
+              </button>
+            </li>
+            <li class="nav-item" role="presentation">
+              <button
+                class="nav-link py-1 small fw-semibold"
+                id="tabManageBtn"
+                data-bs-toggle="pill"
+                data-bs-target="#paneManageSources"
+                type="button"
+                onclick="renderActiveSourcesList()">
+                <i class="bi bi-list-ul me-1"></i>Active Sources (<span id="activeSourcesCount">0</span>)
+              </button>
+            </li>
+          </ul>
+
+          <div class="tab-content">
+            <!-- Tab 1: Add Form -->
+            <div class="tab-pane fade show active" id="paneAddSource">
+              <form id="newSourceForm" onsubmit="handleAddSourceSubmit(event)">
+                <div class="row g-2">
+                  <div class="col-md-6">
+                    <label class="form-label small fw-semibold mb-1">Portal / Source Name *</label>
+                    <input
+                      type="text"
+                      class="form-control form-control-sm"
+                      id="srcName"
+                      placeholder="e.g., CDSCO Notices"
+                      required>
+                  </div>
+
+                  <div class="col-md-6">
+                    <label class="form-label small fw-semibold mb-1">Category *</label>
+                    <select class="form-select form-select-sm" id="srcCategory">
+                      <option value="Regulatory">Regulatory</option>
+                      <option value="Jobs">Jobs</option>
+                      <option value="Industry">Industry</option>
+                      <option value="Academic">Academic</option>
+                      <option value="Custom">Custom</option>
+                    </select>
+                  </div>
+
+                  <div class="col-12">
+                    <label class="form-label small fw-semibold mb-1">Website / RSS Feed URL *</label>
+                    <input
+                      type="url"
+                      class="form-control form-control-sm"
+                      id="srcUrl"
+                      placeholder="https://cdsco.gov.in/opencms/opencms/en/Notifications/Public-Notices/"
+                      required>
+                  </div>
+
+                  <div class="col-md-5">
+                    <label class="form-label small fw-semibold mb-1">Parser Type</label>
+                    <select class="form-select form-select-sm" id="srcParser">
+                      <option value="HTML">HTML (Webpage / Govt Portal)</option>
+                      <option value="RSS">RSS / XML / Google Alert / PubMed</option>
+                    </select>
+                  </div>
+
+                  <div class="col-md-7">
+                    <label class="form-label small fw-semibold mb-1">Keyword Filter (Optional Regex)</label>
+                    <input
+                      type="text"
+                      class="form-control form-control-sm"
+                      id="srcKeywords"
+                      placeholder="e.g., CAR-T|clinical trial|oncology">
+                  </div>
+                </div>
+
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mt-3 pt-2 border-top">
+                  <div id="ghModeHint" class="small text-muted"></div>
+                  <div class="d-flex gap-2">
+                    <button
+                      type="button"
+                      class="btn btn-outline-secondary btn-sm"
+                      onclick="copySourceAndOpenGitHub()">
+                      <i class="bi bi-clipboard me-1"></i>Copy &amp; Edit on GitHub
+                    </button>
+                    <button
+                      type="submit"
+                      id="saveSourceBtn"
+                      class="btn btn-add-source btn-sm">
+                      <i class="bi bi-check2-circle me-1"></i>Add Source
+                    </button>
+                  </div>
+                </div>
+              </form>
+
+              <!-- Optional 1-Time GitHub Token Setup -->
+              <div class="mt-3 p-2 px-3 bg-light border rounded">
+                <div
+                  class="d-flex justify-content-between align-items-center"
+                  style="cursor:pointer"
+                  data-bs-toggle="collapse"
+                  data-bs-target="#tokenCollapse">
+                  <span class="small fw-semibold text-dark">
+                    <i class="bi bi-key me-1 text-primary"></i>
+                    1-Click Direct Save Setup (Optional)
+                    <span id="tokenStatusBadge" class="badge ms-1"></span>
+                  </span>
+                  <i class="bi bi-chevron-down small text-muted"></i>
+                </div>
+
+                <div class="collapse mt-2" id="tokenCollapse">
+                  <p class="small text-muted mb-2" style="font-size:.76rem">
+                    GitHub → Settings → Developer settings → Fine-grained tokens → Sirf is repo ke liye
+                    <strong>Contents: Read &amp; Write</strong> permission wala token banakar yahan save karein.
+                    Yeh sirf aapke isi browser me save rahega.
+                  </p>
+                  <div class="input-group input-group-sm">
+                    <input
+                      type="password"
+                      id="ghTokenInput"
+                      class="form-control"
+                      placeholder="github_pat_...">
+                    <button
+                      class="btn btn-dark"
+                      type="button"
+                      onclick="saveGitHubToken()">
+                      Save Token
+                    </button>
+                    <button
+                      class="btn btn-outline-danger"
+                      type="button"
+                      onclick="clearGitHubToken()"
+                      title="Remove saved token">
+                      <i class="bi bi-trash"></i>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Tab 2: Manage Active Sources -->
+            <div class="tab-pane fade" id="paneManageSources">
+              <div id="activeSourcesList" class="list-group list-group-flush border rounded"></div>
+              <div class="d-flex justify-content-between align-items-center mt-2">
+                <small class="text-muted">Source change karte hi GitHub Actions apne aap naya data fetch karega.</small>
+                <a
+                  id="directEditSourcesLink"
+                  href="#"
+                  target="_blank"
+                  rel="noopener"
+                  class="btn btn-outline-secondary btn-sm">
+                  <i class="bi bi-pencil-square me-1"></i>Edit JSON on GitHub
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index:1100">
     <div
       id="appToast"
       class="toast align-items-center text-bg-dark border-0"
@@ -494,7 +948,7 @@
       aria-live="polite"
       aria-atomic="true">
       <div class="d-flex">
-        <div class="toast-body" id="appToastMessage"></div>
+        <div class="toast-body small" id="appToastMessage"></div>
         <button
           type="button"
           class="btn-close btn-close-white me-2 m-auto"
@@ -509,32 +963,87 @@
   <script>
     const READ_STORAGE_KEY = 'regHub_readIds_v1';
     const STAR_STORAGE_KEY = 'regHub_starredIds_v1';
+    const GH_TOKEN_KEY = 'regHub_ghToken_v1';
 
     let allItems = [];
     let sourceCatalog = [];
+    let rawSourcesConfig = [];
+    let lastUpdatedText = '';
     let currentFilter = 'ALL';
+    let quickFilter = 'ALL'; // ALL | UNREAD | PDF
     let collapsedCats = {};
     let activeItemId = null;
     let mobilePreviewOffcanvas = null;
     let mobileSidebarOffcanvas = null;
+    let addSourceModal = null;
 
     let readIds = loadStoredSet(READ_STORAGE_KEY);
     let starredIds = loadStoredSet(STAR_STORAGE_KEY);
 
+    const repoInfo = detectRepoInfo();
+
     window.onload = function() {
-      const previewElement = document.getElementById('mobilePreviewDrawer');
-      if (previewElement) {
-        mobilePreviewOffcanvas = new bootstrap.Offcanvas(previewElement);
-      }
+      const previewEl = document.getElementById('mobilePreviewDrawer');
+      if (previewEl) mobilePreviewOffcanvas = new bootstrap.Offcanvas(previewEl);
 
-      const sidebarElement = document.getElementById('mobileSidebarDrawer');
-      if (sidebarElement) {
-        mobileSidebarOffcanvas = new bootstrap.Offcanvas(sidebarElement);
-      }
+      const sidebarEl = document.getElementById('mobileSidebarDrawer');
+      if (sidebarEl) mobileSidebarOffcanvas = new bootstrap.Offcanvas(sidebarEl);
 
-      setupGitHubRepoLinks();
+      const modalEl = document.getElementById('addSourceModal');
+      if (modalEl) addSourceModal = new bootstrap.Modal(modalEl);
+
+      setupRepoLinks();
+      updateTokenUI();
       loadData(false);
     };
+
+    document.addEventListener('keydown', function(event) {
+      if (
+        ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName) ||
+        document.querySelector('.modal.show')
+      ) {
+        return;
+      }
+
+      const list = getFilteredItems();
+      if (list.length === 0) return;
+
+      if (event.key === 'j' || event.key === 'ArrowDown') {
+        event.preventDefault();
+        const idx = list.findIndex((x) => x.id === activeItemId);
+        const next = list[Math.min(idx + 1, list.length - 1)] || list[0];
+        if (next) selectItem(next.id);
+      } else if (event.key === 'k' || event.key === 'ArrowUp') {
+        event.preventDefault();
+        const idx = list.findIndex((x) => x.id === activeItemId);
+        const prev = list[Math.max(idx - 1, 0)] || list[0];
+        if (prev) selectItem(prev.id);
+      } else if (event.key === 's' && activeItemId) {
+        event.preventDefault();
+        toggleStar(event, activeItemId);
+      } else if (event.key === 'o' && activeItemId) {
+        const item = allItems.find((x) => x.id === activeItemId);
+        if (item && safeHttpUrl(item.link)) {
+          window.open(safeHttpUrl(item.link), '_blank', 'noopener');
+        }
+      }
+    });
+
+    function detectRepoInfo() {
+      if (location.hostname.endsWith('.github.io')) {
+        const owner = location.hostname.split('.')[0];
+        const pathParts = location.pathname.split('/').filter(Boolean);
+        const repo = pathParts.length > 0 ? pathParts[0] : owner + '.github.io';
+        return { owner, repo };
+      }
+      return { owner: 'Ansaridata', repo: 'Website-Track' };
+    }
+
+    function setupRepoLinks() {
+      const repoBase = `https://github.com/${repoInfo.owner}/${repoInfo.repo}`;
+      document.getElementById('actionsLink').href = `${repoBase}/actions`;
+      document.getElementById('directEditSourcesLink').href = `${repoBase}/edit/main/sources.json`;
+    }
 
     function loadStoredSet(key) {
       try {
@@ -549,42 +1058,20 @@
     function saveStoredSet(key, setObj) {
       try {
         localStorage.setItem(key, JSON.stringify(Array.from(setObj)));
-      } catch {
-        // Ignore storage quota errors
-      }
-    }
-
-    function setupGitHubRepoLinks() {
-      if (!location.hostname.endsWith('.github.io')) return;
-
-      const owner = location.hostname.split('.')[0];
-      const pathParts = location.pathname.split('/').filter(Boolean);
-      const repo = pathParts.length > 0 ? pathParts[0] : owner + '.github.io';
-      const repoBase = `https://github.com/${owner}/${repo}`;
-
-      const sourcesLink = document.getElementById('sourcesLink');
-      sourcesLink.href = `${repoBase}/blob/main/sources.json`;
-      sourcesLink.classList.remove('d-none');
-
-      const actionsLink = document.getElementById('actionsLink');
-      actionsLink.href = `${repoBase}/actions`;
-      actionsLink.classList.remove('d-none');
+      } catch {}
     }
 
     function showToast(message) {
       document.getElementById('appToastMessage').textContent = message;
-      bootstrap.Toast.getOrCreateInstance(
-        document.getElementById('appToast')
-      ).show();
+      bootstrap.Toast.getOrCreateInstance(document.getElementById('appToast')).show();
     }
 
     function showError(err) {
       const message = err && err.message ? err.message : String(err);
       document.getElementById('feedContainer').innerHTML = `
-        <div class="alert alert-danger shadow-sm">
-          <h6 class="fw-bold">
-            <i class="bi bi-exclamation-triangle-fill me-2"></i>
-            Feed Load Error
+        <div class="alert alert-danger shadow-sm rounded-3">
+          <h6 class="fw-bold mb-1">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>Feed Load Error
           </h6>
           <p class="small mb-0">${escapeHtml(message)}</p>
         </div>
@@ -596,19 +1083,25 @@
       button.disabled = true;
       button.innerHTML =
         '<span class="spinner-border spinner-border-sm"></span>' +
-        '<span class="d-none d-sm-inline ms-1">Loading...</span>';
+        '<span class="d-none d-sm-inline">Loading...</span>';
 
       try {
-        const response = await fetch('./data/updates.json?t=' + Date.now(), {
-          cache: 'no-store'
-        });
+        const [feedRes, srcRes] = await Promise.all([
+          fetch('./data/updates.json?t=' + Date.now(), { cache: 'no-store' }),
+          fetch('./sources.json?t=' + Date.now(), { cache: 'no-store' }).catch(() => null)
+        ]);
 
-        if (!response.ok) {
-          throw new Error('Could not load data/updates.json (HTTP ' + response.status + ')');
+        if (!feedRes.ok) {
+          throw new Error('Could not load data/updates.json (HTTP ' + feedRes.status + ')');
         }
 
-        const payload = await response.json();
+        const payload = await feedRes.json();
         const rawItems = Array.isArray(payload.items) ? payload.items : [];
+
+        if (srcRes && srcRes.ok) {
+          const parsedSources = await srcRes.json();
+          rawSourcesConfig = Array.isArray(parsedSources) ? parsedSources : [];
+        }
 
         allItems = rawItems.map(function(item) {
           const id = String(item.id);
@@ -617,7 +1110,7 @@
             timestamp: item.timestamp || '',
             category: item.category || 'General',
             source: item.source || 'Portal',
-            title: item.title || '',
+            title: cleanDisplayTitle(item.title || ''),
             link: item.link || '',
             summary: item.summary || '',
             pubDate: item.pubDate || '',
@@ -631,16 +1124,24 @@
           ? payload.sourceCatalog
           : [];
 
+        lastUpdatedText = payload.lastUpdated || '';
         const updatedBadge = document.getElementById('lastUpdatedBadge');
-        if (payload.lastUpdated) {
-          updatedBadge.textContent = 'Synced: ' + payload.lastUpdated;
+        if (lastUpdatedText) {
+          updatedBadge.textContent = 'Synced: ' + lastUpdatedText;
+          document.getElementById('mobileSyncText').textContent = 'Synced: ' + lastUpdatedText;
         }
+
+        document.getElementById('activeSourcesCount').textContent = rawSourcesConfig.length;
 
         renderSidebar();
         renderFeed();
 
+        if (!activeItemId) {
+          renderEmptyPreview();
+        }
+
         if (showNotify) {
-          showToast('Feed refreshed (' + allItems.length + ' items loaded).');
+          showToast('Feed refreshed (' + allItems.length + ' updates loaded).');
         }
       } catch (err) {
         showError(err);
@@ -648,28 +1149,89 @@
         button.disabled = false;
         button.innerHTML =
           '<i class="bi bi-arrow-repeat"></i>' +
-          '<span class="d-none d-sm-inline ms-1">Refresh</span>';
+          '<span class="d-none d-sm-inline">Refresh</span>';
       }
+    }
+
+    function cleanDisplayTitle(title) {
+      return String(title || '')
+        .replace(/^\d{1,3}[.)]?\s+(?=Advertisement|Notice|Circular|Notification|Recruitment|Vacancy|Tender|Corrigendum|Result|Order)/i, '')
+        .trim();
+    }
+
+    function isGenericIconUrl(url) {
+      if (!url) return true;
+      return /(?:^|\/|_|-)(?:pdf|icon|logo|download|spacer|arrow|bullet|doc|file|new\.gif)(?:[_.-]|$)|\.ico(?:$|\?)|\.svg(?:$|\?)|pdf[_-]?icon/i.test(url);
+    }
+
+    function renderEmptyPreview() {
+      const total = allItems.length;
+      const unread = allItems.filter((i) => i.status === 'Unread').length;
+      const starred = allItems.filter((i) => i.starred).length;
+      const sourcesCount = rawSourcesConfig.length || sourceCatalog.length;
+
+      document.getElementById('desktopPreviewPane').innerHTML = `
+        <div class="py-4">
+          <div class="text-center mb-4">
+            <div
+              class="d-inline-flex align-items-center justify-content-center rounded-circle mb-3"
+              style="width:58px;height:58px;background:#eff6ff;color:#2563eb">
+              <i class="bi bi-newspaper fs-3"></i>
+            </div>
+            <h5 class="fw-bold mb-1">Select an update to read</h5>
+            <p class="small text-muted mb-0">
+              Click any card in the stream, or press <kbd>J</kbd> / <kbd>K</kbd> to navigate.
+            </p>
+          </div>
+
+          <div class="row g-2 mb-4">
+            <div class="col-6">
+              <div class="stat-tile">
+                <div class="stat-num text-primary">${unread}</div>
+                <div class="stat-label">Unread Updates</div>
+              </div>
+            </div>
+            <div class="col-6">
+              <div class="stat-tile">
+                <div class="stat-num">${total}</div>
+                <div class="stat-label">Total Tracked</div>
+              </div>
+            </div>
+            <div class="col-6">
+              <div class="stat-tile">
+                <div class="stat-num text-warning">${starred}</div>
+                <div class="stat-label">Starred / Saved</div>
+              </div>
+            </div>
+            <div class="col-6">
+              <div class="stat-tile">
+                <div class="stat-num text-success">${sourcesCount}</div>
+                <div class="stat-label">Active Portals</div>
+              </div>
+            </div>
+          </div>
+
+          ${lastUpdatedText ? `
+            <div class="text-center small text-muted">
+              <i class="bi bi-clock me-1"></i>Last synced: ${escapeHtml(lastUpdatedText)}
+            </div>
+          ` : ''}
+        </div>
+      `;
     }
 
     function renderSidebar() {
       const categoryMap = {};
 
       sourceCatalog.forEach(function(entry) {
-        if (!categoryMap[entry.category]) {
-          categoryMap[entry.category] = new Set();
-        }
+        if (!categoryMap[entry.category]) categoryMap[entry.category] = new Set();
         categoryMap[entry.category].add(entry.source);
       });
 
       allItems.forEach(function(item) {
         const category = item.category || 'General';
-        if (!categoryMap[category]) {
-          categoryMap[category] = new Set();
-        }
-        if (item.source) {
-          categoryMap[category].add(item.source);
-        }
+        if (!categoryMap[category]) categoryMap[category] = new Set();
+        if (item.source) categoryMap[category].add(item.source);
       });
 
       const sourceCounts = {};
@@ -679,7 +1241,6 @@
 
       allItems.forEach(function(item) {
         if (item.starred) starredCount++;
-
         if (item.status === 'Unread') {
           totalUnreadCount++;
           sourceCounts[item.source] = (sourceCounts[item.source] || 0) + 1;
@@ -687,17 +1248,23 @@
         }
       });
 
+      const mBadge = document.getElementById('mNavUnreadBadge');
+      if (totalUnreadCount > 0) {
+        mBadge.textContent = totalUnreadCount > 99 ? '99+' : totalUnreadCount;
+        mBadge.classList.remove('d-none');
+      } else {
+        mBadge.classList.add('d-none');
+      }
+
       const totalPortals = Object.values(categoryMap).reduce(
-        function(total, sources) {
-          return total + sources.size;
-        },
+        (total, set) => total + set.size,
         0
       );
 
       let html = `
         <div class="nav-item-row ${currentFilter === 'ALL' ? 'active' : ''}"
-             onclick="selectFilter('ALL','All (${totalPortals} Portals)')">
-          <span><i class="bi bi-collection-fill me-2 text-primary"></i>All Portals</span>
+             onclick="selectFilter('ALL','All Portals')">
+          <span><i class="bi bi-collection-fill me-2 text-primary"></i>All Portals (${totalPortals})</span>
           <span class="nav-count">${totalUnreadCount}</span>
         </div>
 
@@ -707,10 +1274,10 @@
           <span class="nav-count">${starredCount}</span>
         </div>
 
-        <div class="sidebar-section-label mt-2">FEEDS BY CATEGORY</div>
+        <div class="sidebar-section-label">FEEDS BY CATEGORY</div>
       `;
 
-      Object.keys(categoryMap).forEach(function(category) {
+      Object.keys(categoryMap).sort().forEach(function(category) {
         const categoryFilter = 'CAT:' + category;
         const isActive = currentFilter === categoryFilter;
         const isCollapsed = Boolean(collapsedCats[category]);
@@ -750,32 +1317,33 @@
         }
       });
 
-      const allSources = [
-        ...new Set(
-          Object.values(categoryMap).flatMap(function(set) {
-            return Array.from(set);
-          })
-        )
-      ].sort();
-
-      html += '<div class="sidebar-section-label mt-3">ALL PORTALS A–Z</div>';
-
-      allSources.forEach(function(source) {
-        const sourceFilter = 'SRC:' + source;
-        const activeSource = currentFilter === sourceFilter;
-        const sourceCount = sourceCounts[source] || 0;
-
-        html += `
-          <div class="nav-item-row ${activeSource ? 'active' : ''}"
-               onclick="selectFilter('${escapeJs(sourceFilter)}','${escapeJs(source)}')">
-            <span class="text-truncate">${escapeHtml(source)}</span>
-            <span class="nav-count">${sourceCount}</span>
-          </div>
-        `;
-      });
+      html += `
+        <div class="mt-4 px-2">
+          <button
+            type="button"
+            class="btn btn-outline-success btn-sm w-100 fw-semibold"
+            onclick="openAddSourceModal()">
+            <i class="bi bi-plus-lg me-1"></i>Add New Source
+          </button>
+        </div>
+      `;
 
       document.getElementById('desktopSidebar').innerHTML = html;
       document.getElementById('mobileSidebarBody').innerHTML = html;
+      updateMobileNavHighlight();
+    }
+
+    function updateMobileNavHighlight() {
+      document.getElementById('mNavAll').classList.toggle('active', currentFilter === 'ALL');
+      document.getElementById('mNavStarred').classList.toggle('active', currentFilter === 'STARRED');
+      document.getElementById('mNavPortals').classList.toggle(
+        'active',
+        currentFilter.startsWith('CAT:') || currentFilter.startsWith('SRC:')
+      );
+    }
+
+    function openMobilePortals() {
+      if (mobileSidebarOffcanvas) mobileSidebarOffcanvas.show();
     }
 
     function toggleCategoryCollapse(event, category) {
@@ -795,15 +1363,33 @@
       }
     }
 
+    function setQuickFilter(mode) {
+      quickFilter = mode;
+      document.getElementById('chipAll').classList.toggle('active', mode === 'ALL');
+      document.getElementById('chipUnread').classList.toggle('active', mode === 'UNREAD');
+      document.getElementById('chipPdf').classList.toggle('active', mode === 'PDF');
+      renderFeed();
+    }
+
+    function handleSearchInput() {
+      const val = document.getElementById('searchInput').value;
+      document.getElementById('clearSearchBtn').style.display = val ? 'block' : 'none';
+      renderFeed();
+    }
+
+    function clearSearch() {
+      document.getElementById('searchInput').value = '';
+      document.getElementById('clearSearchBtn').style.display = 'none';
+      renderFeed();
+    }
+
     function getBadgeClass(category) {
       if (!category) return 'badge-Custom';
       const value = category.toLowerCase();
-
       if (value.includes('regulatory')) return 'badge-Regulatory';
       if (value.includes('job')) return 'badge-Jobs';
       if (value.includes('industry') || value.includes('news')) return 'badge-Industry';
       if (value.includes('academic') || value.includes('journal')) return 'badge-Academic';
-
       return 'badge-Custom';
     }
 
@@ -826,13 +1412,19 @@
       return true;
     }
 
-    function markAllAsRead() {
-      const unreadItems = allItems.filter(function(item) {
-        return item.status === 'Unread' && matchesCurrentView(item);
+    function getFilteredItems() {
+      return allItems.filter(function(item) {
+        if (quickFilter === 'UNREAD' && item.status !== 'Unread') return false;
+        if (quickFilter === 'PDF' && !/\.pdf(?:[?#].*)?$/i.test(item.link || '')) return false;
+        return matchesCurrentView(item);
       });
+    }
+
+    function markAllAsRead() {
+      const unreadItems = getFilteredItems().filter((item) => item.status === 'Unread');
 
       if (unreadItems.length === 0) {
-        showToast('There are no unread items in this view.');
+        showToast('Is view me koi unread item nahi hai.');
         return;
       }
 
@@ -844,29 +1436,29 @@
       saveStoredSet(READ_STORAGE_KEY, readIds);
       renderSidebar();
       renderFeed();
-      showToast(unreadItems.length + ' item(s) marked as read.');
+      if (!activeItemId) renderEmptyPreview();
+      showToast(unreadItems.length + ' item(s) read mark ho gaye.');
     }
 
     function renderFeed() {
       const container = document.getElementById('feedContainer');
-      const unreadOnly = document.getElementById('unreadOnlyToggle').checked;
-
-      const filtered = allItems.filter(function(item) {
-        if (unreadOnly && item.status !== 'Unread') return false;
-        return matchesCurrentView(item);
-      });
+      const filtered = getFilteredItems();
 
       document.getElementById('countBadge').textContent = filtered.length;
 
       if (filtered.length === 0) {
         container.innerHTML = `
-          <div class="alert alert-light border text-center py-4 px-3">
-            <p class="mb-2 fw-semibold text-dark small">
-              No updates match this view.
-            </p>
-            <button class="btn btn-primary btn-sm" onclick="loadData(true)">
-              <i class="bi bi-arrow-repeat me-1"></i>Refresh Feed
-            </button>
+          <div class="bg-white border rounded-3 text-center py-5 px-3">
+            <i class="bi bi-inbox text-muted fs-2 d-block mb-2"></i>
+            <p class="mb-2 fw-semibold text-dark small">No updates match this filter.</p>
+            <div class="d-flex justify-content-center gap-2">
+              <button class="btn btn-outline-secondary btn-sm" onclick="setQuickFilter('ALL');clearSearch();">
+                Clear Filters
+              </button>
+              <button class="btn btn-primary btn-sm" onclick="loadData(true)">
+                <i class="bi bi-arrow-repeat me-1"></i>Refresh
+              </button>
+            </div>
           </div>
         `;
         return;
@@ -875,47 +1467,48 @@
       container.innerHTML = filtered.map(function(item) {
         const isUnread = item.status === 'Unread';
         const isPdf = /\.pdf(?:[?#].*)?$/i.test(item.link || '');
-        const imageUrl = safeHttpUrl(item.imageUrl);
+        const rawImage = safeHttpUrl(item.imageUrl);
+        const imageUrl = isGenericIconUrl(rawImage) ? '' : rawImage;
 
         return `
-          <div class="card update-card ${isUnread ? 'unread' : 'read'} ${activeItemId === item.id ? 'active-card' : ''}"
+          <div class="update-card ${isUnread ? 'unread' : 'read'} ${activeItemId === item.id ? 'active-card' : ''}"
                onclick="selectItem('${escapeJs(item.id)}')">
-            <div class="card-body py-2 px-3">
-              <div class="feed-card-layout">
-                ${imageUrl ? `
-                  <img
-                    class="feed-thumbnail"
-                    src="${escapeHtml(imageUrl)}"
-                    alt=""
-                    loading="lazy"
-                    referrerpolicy="no-referrer"
-                    onerror="this.style.display='none'">
-                ` : ''}
+            <div class="feed-card-layout">
+              ${imageUrl ? `
+                <img
+                  class="feed-thumbnail"
+                  src="${escapeHtml(imageUrl)}"
+                  alt=""
+                  loading="lazy"
+                  referrerpolicy="no-referrer"
+                  onerror="this.remove()">
+              ` : ''}
 
-                <div class="feed-card-content">
-                  <div class="d-flex justify-content-between align-items-center mb-1">
-                    <div class="text-truncate pe-2">
-                      <span class="badge ${getBadgeClass(item.category)} me-1">
-                        ${escapeHtml(item.source)}
-                      </span>
-                      ${isPdf
-                        ? '<span class="badge bg-danger-subtle text-danger border border-danger-subtle"><i class="bi bi-file-earmark-pdf-fill me-1"></i>PDF</span>'
-                        : ''}
-                    </div>
-
-                    <div class="d-flex align-items-center gap-2 flex-shrink-0">
-                      <small class="text-muted" style="font-size:.72rem">
-                        ${escapeHtml(item.pubDate || item.timestamp)}
-                      </small>
-                      <i
-                        class="bi ${item.starred ? 'bi-star-fill starred' : 'bi-star'} star-btn"
-                        onclick="toggleStar(event,'${escapeJs(item.id)}')"></i>
-                    </div>
+              <div class="feed-card-content">
+                <div class="card-meta-row">
+                  <div class="d-flex align-items-center flex-wrap gap-1 min-w-0">
+                    ${isUnread ? '<span class="unread-dot" title="Unread"></span>' : ''}
+                    <span class="badge-pill-sm ${getBadgeClass(item.category)}">
+                      ${escapeHtml(item.source)}
+                    </span>
+                    ${isPdf
+                      ? '<span class="badge-pill-sm bg-danger-subtle text-danger"><i class="bi bi-file-earmark-pdf-fill"></i>PDF</span>'
+                      : ''}
                   </div>
 
-                  <div class="${isUnread ? 'unread-title' : 'read-title'} small">
-                    ${escapeHtml(item.title)}
+                  <div class="d-flex align-items-center gap-1 flex-shrink-0">
+                    <small class="text-muted" style="font-size:.72rem">
+                      ${escapeHtml(item.pubDate || item.timestamp.split(' ')[0])}
+                    </small>
+                    <i
+                      class="bi ${item.starred ? 'bi-star-fill starred' : 'bi-star'} star-btn"
+                      onclick="toggleStar(event,'${escapeJs(item.id)}')"
+                      title="Star / Save"></i>
                   </div>
+                </div>
+
+                <div class="card-title-clamp ${isUnread ? 'unread-title' : 'read-title'}">
+                  ${escapeHtml(item.title)}
                 </div>
               </div>
             </div>
@@ -926,22 +1519,21 @@
 
     function buildPreviewHtml(item, targetContainerId) {
       const isPdf = /\.pdf(?:[?#].*)?$/i.test(item.link || '');
-      const imageUrl = safeHttpUrl(item.imageUrl);
+      const rawImage = safeHttpUrl(item.imageUrl);
+      const imageUrl = isGenericIconUrl(rawImage) ? '' : rawImage;
       const linkUrl = safeHttpUrl(item.link);
 
       const embedUrl = isPdf
-        ? 'https://docs.google.com/gview?url=' +
-          encodeURIComponent(linkUrl) +
-          '&embedded=true'
+        ? 'https://docs.google.com/gview?url=' + encodeURIComponent(linkUrl) + '&embedded=true'
         : linkUrl;
 
       return `
-        <div class="d-flex justify-content-between align-items-start mb-2">
-          <span class="badge ${getBadgeClass(item.category)} px-2 py-1">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+          <span class="badge-pill-sm ${getBadgeClass(item.category)}">
             ${escapeHtml(item.category)} &bull; ${escapeHtml(item.source)}
           </span>
           <small class="text-muted" style="font-size:.75rem">
-            Fetched: ${escapeHtml(item.timestamp)}
+            <i class="bi bi-clock me-1"></i>${escapeHtml(item.timestamp)}
           </small>
         </div>
 
@@ -952,7 +1544,7 @@
             alt=""
             loading="lazy"
             referrerpolicy="no-referrer"
-            onerror="this.style.display='none'">
+            onerror="this.remove()">
         ` : ''}
 
         <h5 class="fw-bold text-dark mb-3" style="line-height:1.42">
@@ -965,22 +1557,34 @@
             target="_blank"
             rel="noopener"
             class="btn btn-primary btn-sm">
-            <i class="bi bi-box-arrow-up-right me-1"></i>
-            Open Official Portal / PDF
+            <i class="bi bi-box-arrow-up-right me-1"></i>Open ${isPdf ? 'PDF' : 'Portal'}
           </a>
 
           <button
             class="btn btn-outline-secondary btn-sm"
             onclick="loadEmbed('${escapeJs(embedUrl)}','${escapeJs(targetContainerId)}')">
-            <i class="bi bi-eye me-1"></i>Inline Document Viewer
+            <i class="bi bi-eye me-1"></i>Inline Preview
+          </button>
+
+          <button
+            class="btn btn-outline-secondary btn-sm"
+            onclick="toggleReadState('${escapeJs(item.id)}')">
+            <i class="bi ${item.status === 'Read' ? 'bi-envelope' : 'bi-envelope-open'} me-1"></i>
+            ${item.status === 'Read' ? 'Mark Unread' : 'Mark Read'}
+          </button>
+
+          <button
+            class="btn btn-outline-secondary btn-sm"
+            onclick="shareItem('${escapeJs(item.id)}')">
+            <i class="bi bi-share me-1"></i>Share
           </button>
         </div>
 
-        <div class="p-3 bg-light rounded border mb-3">
-          <div class="fw-semibold small text-secondary mb-1" style="font-size:.74rem">
-            EXTRACTED DETAILS / ABSTRACT:
+        <div class="p-3 bg-light rounded-3 border mb-3">
+          <div class="fw-semibold text-secondary mb-1" style="font-size:.72rem;letter-spacing:.5px">
+            EXTRACTED DETAILS / ABSTRACT
           </div>
-          <div class="text-dark small" style="white-space:pre-line;line-height:1.6">
+          <div class="text-dark small" style="white-space:pre-line;line-height:1.65">
             ${escapeHtml(item.summary)}
           </div>
         </div>
@@ -991,10 +1595,7 @@
 
     function selectItem(id) {
       activeItemId = id;
-      const item = allItems.find(function(entry) {
-        return String(entry.id) === String(id);
-      });
-
+      const item = allItems.find((entry) => String(entry.id) === String(id));
       if (!item) return;
 
       if (item.status === 'Unread') {
@@ -1010,11 +1611,61 @@
         buildPreviewHtml(item, 'desktopEmbedBox');
 
       if (window.innerWidth < 992 && mobilePreviewOffcanvas) {
-        document.getElementById('mobileDrawerTitle').textContent =
-          item.source || 'Update Preview';
+        document.getElementById('mobileDrawerTitle').textContent = item.source || 'Update Preview';
         document.getElementById('mobilePreviewBody').innerHTML =
           buildPreviewHtml(item, 'mobileEmbedBox');
         mobilePreviewOffcanvas.show();
+      }
+    }
+
+    function toggleReadState(id) {
+      const item = allItems.find((entry) => String(entry.id) === String(id));
+      if (!item) return;
+
+      if (item.status === 'Read') {
+        item.status = 'Unread';
+        readIds.delete(String(id));
+        showToast('Marked as Unread.');
+      } else {
+        item.status = 'Read';
+        readIds.add(String(id));
+        showToast('Marked as Read.');
+      }
+
+      saveStoredSet(READ_STORAGE_KEY, readIds);
+      renderSidebar();
+      renderFeed();
+
+      document.getElementById('desktopPreviewPane').innerHTML =
+        buildPreviewHtml(item, 'desktopEmbedBox');
+      if (window.innerWidth < 992) {
+        document.getElementById('mobilePreviewBody').innerHTML =
+          buildPreviewHtml(item, 'mobileEmbedBox');
+      }
+    }
+
+    async function shareItem(id) {
+      const item = allItems.find((entry) => String(entry.id) === String(id));
+      if (!item) return;
+
+      const shareData = {
+        title: item.title,
+        text: `${item.source}: ${item.title}`,
+        url: item.link
+      };
+
+      if (navigator.share) {
+        try {
+          await navigator.share(shareData);
+          return;
+        } catch {}
+      }
+
+      try {
+        await navigator.clipboard.writeText(`${item.title}\n${item.link}`);
+        showToast('Link copied to clipboard.');
+      } catch {
+        showToast('Could not copy link.');
       }
     }
 
@@ -1025,7 +1676,7 @@
 
       container.innerHTML = `
         <div class="small text-muted mb-1">
-          Inline preview. Use the blue button above if the portal blocks embedding.
+          Inline preview. Agar site load na ho, upar wale Open button par click karein.
         </div>
         <iframe
           class="doc-preview"
@@ -1038,10 +1689,7 @@
 
     function toggleStar(event, id) {
       event.stopPropagation();
-      const item = allItems.find(function(entry) {
-        return String(entry.id) === String(id);
-      });
-
+      const item = allItems.find((entry) => String(entry.id) === String(id));
       if (!item) return;
 
       item.starred = !item.starred;
@@ -1054,6 +1702,253 @@
       saveStoredSet(STAR_STORAGE_KEY, starredIds);
       renderSidebar();
       renderFeed();
+    }
+
+    /* ================= ADD / MANAGE SOURCES ================= */
+
+    function openAddSourceModal() {
+      if (mobileSidebarOffcanvas) mobileSidebarOffcanvas.hide();
+      updateTokenUI();
+      renderActiveSourcesList();
+      if (addSourceModal) addSourceModal.show();
+    }
+
+    function getSavedToken() {
+      try {
+        return localStorage.getItem(GH_TOKEN_KEY) || '';
+      } catch {
+        return '';
+      }
+    }
+
+    function saveGitHubToken() {
+      const val = document.getElementById('ghTokenInput').value.trim();
+      if (!val) {
+        showToast('Please paste a valid GitHub token.');
+        return;
+      }
+      localStorage.setItem(GH_TOKEN_KEY, val);
+      document.getElementById('ghTokenInput').value = '';
+      updateTokenUI();
+      showToast('GitHub token saved! Ab aap seedha yahan se source add/delete kar sakte hain.');
+    }
+
+    function clearGitHubToken() {
+      localStorage.removeItem(GH_TOKEN_KEY);
+      updateTokenUI();
+      showToast('GitHub token removed from this browser.');
+    }
+
+    function updateTokenUI() {
+      const hasToken = Boolean(getSavedToken());
+      const badge = document.getElementById('tokenStatusBadge');
+      const hint = document.getElementById('ghModeHint');
+      const saveBtn = document.getElementById('saveSourceBtn');
+
+      if (hasToken) {
+        badge.className = 'badge text-bg-success ms-1';
+        badge.textContent = 'Connected';
+        hint.innerHTML = '<i class="bi bi-lightning-charge-fill text-success me-1"></i>Direct GitHub save active.';
+        saveBtn.innerHTML = '<i class="bi bi-cloud-upload me-1"></i>Save to GitHub';
+      } else {
+        badge.className = 'badge text-bg-secondary ms-1';
+        badge.textContent = 'Not Connected';
+        hint.innerHTML = 'Bina token ke "Copy &amp; Edit on GitHub" se 10 sec me add kar sakte hain.';
+        saveBtn.innerHTML = '<i class="bi bi-clipboard-check me-1"></i>Copy &amp; Open GitHub';
+      }
+    }
+
+    function buildNewSourceObject() {
+      const name = document.getElementById('srcName').value.trim();
+      const category = document.getElementById('srcCategory').value;
+      const url = document.getElementById('srcUrl').value.trim();
+      const parserType = document.getElementById('srcParser').value;
+      const keywordFilter = document.getElementById('srcKeywords').value.trim();
+
+      let baseUrl = url;
+      try {
+        baseUrl = new URL(url).origin;
+      } catch {}
+
+      return {
+        active: true,
+        category: category,
+        sourceName: name,
+        parserType: parserType,
+        url: url,
+        baseUrl: baseUrl,
+        keywordFilter: keywordFilter
+      };
+    }
+
+    async function handleAddSourceSubmit(event) {
+      event.preventDefault();
+      const newEntry = buildNewSourceObject();
+      const token = getSavedToken();
+
+      if (!token) {
+        await copySourceAndOpenGitHub(newEntry);
+        return;
+      }
+
+      const btn = document.getElementById('saveSourceBtn');
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Saving...';
+
+      try {
+        const updatedList = await updateSourcesOnGitHub(token, function(list) {
+          list.push(newEntry);
+          return list;
+        }, `feat: add source ${newEntry.sourceName}`);
+
+        rawSourcesConfig = updatedList;
+        document.getElementById('activeSourcesCount').textContent = rawSourcesConfig.length;
+        document.getElementById('newSourceForm').reset();
+        renderActiveSourcesList();
+        showToast('Source add ho gaya! GitHub Actions scraper automatic chal gaya hai (~30 sec me Refresh karein).');
+      } catch (err) {
+        showToast('Error: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        updateTokenUI();
+      }
+    }
+
+    async function copySourceAndOpenGitHub(preBuiltEntry) {
+      const form = document.getElementById('newSourceForm');
+      if (!preBuiltEntry && !form.reportValidity()) return;
+
+      const entry = preBuiltEntry || buildNewSourceObject();
+      const merged = [...rawSourcesConfig, entry];
+      const jsonString = JSON.stringify(merged, null, 2);
+
+      try {
+        await navigator.clipboard.writeText(jsonString);
+        showToast('Updated sources.json copy ho gaya! GitHub par paste karke Commit karein.');
+      } catch {
+        showToast('GitHub edit page khul raha hai.');
+      }
+
+      const editUrl = `https://github.com/${repoInfo.owner}/${repoInfo.repo}/edit/main/sources.json`;
+      window.open(editUrl, '_blank', 'noopener');
+    }
+
+    async function deleteSourceByIndex(index) {
+      const token = getSavedToken();
+      if (!token) {
+        window.open(`https://github.com/${repoInfo.owner}/${repoInfo.repo}/edit/main/sources.json`, '_blank', 'noopener');
+        return;
+      }
+
+      const target = rawSourcesConfig[index];
+      if (!target || !confirm(`Remove "${target.sourceName}"?`)) return;
+
+      try {
+        const updatedList = await updateSourcesOnGitHub(token, function(list) {
+          list.splice(index, 1);
+          return list;
+        }, `chore: remove source ${target.sourceName}`);
+
+        rawSourcesConfig = updatedList;
+        document.getElementById('activeSourcesCount').textContent = rawSourcesConfig.length;
+        renderActiveSourcesList();
+        showToast('Source remove ho gaya.');
+      } catch (err) {
+        showToast('Delete failed: ' + err.message);
+      }
+    }
+
+    async function updateSourcesOnGitHub(token, mutatorFn, commitMessage) {
+      const apiUrl = `https://api.github.com/repos/${repoInfo.owner}/${repoInfo.repo}/contents/sources.json`;
+
+      const getRes = await fetch(apiUrl, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+          Accept: 'application/vnd.github+json'
+        }
+      });
+
+      if (!getRes.ok) {
+        throw new Error('GitHub access failed (HTTP ' + getRes.status + '). Check token permissions.');
+      }
+
+      const fileData = await getRes.json();
+      const decoded = decodeBase64Utf8(fileData.content);
+      const parsed = JSON.parse(decoded);
+      const list = Array.isArray(parsed) ? parsed : [];
+      const updatedList = mutatorFn(list);
+
+      const newContent = encodeBase64Utf8(JSON.stringify(updatedList, null, 2) + '\n');
+
+      const putRes = await fetch(apiUrl, {
+        method: 'PUT',
+        headers: {
+          Authorization: `Bearer ${token}`,
+          Accept: 'application/vnd.github+json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          message: commitMessage,
+          content: newContent,
+          sha: fileData.sha
+        })
+      });
+
+      if (!putRes.ok) {
+        throw new Error('Could not commit sources.json (HTTP ' + putRes.status + ')');
+      }
+
+      return updatedList;
+    }
+
+    function renderActiveSourcesList() {
+      const container = document.getElementById('activeSourcesList');
+      const hasToken = Boolean(getSavedToken());
+
+      if (!rawSourcesConfig.length) {
+        container.innerHTML = '<div class="p-3 text-center text-muted small">No sources found in sources.json.</div>';
+        return;
+      }
+
+      container.innerHTML = rawSourcesConfig.map(function(src, index) {
+        return `
+          <div class="list-group-item d-flex justify-content-between align-items-center gap-2 py-2">
+            <div class="min-w-0">
+              <div class="d-flex align-items-center gap-2 mb-1">
+                <span class="fw-semibold small text-truncate">${escapeHtml(src.sourceName)}</span>
+                <span class="badge-pill-sm ${getBadgeClass(src.category)}">${escapeHtml(src.category)}</span>
+                <span class="badge text-bg-light border text-secondary" style="font-size:.66rem">${escapeHtml(src.parserType || 'HTML')}</span>
+              </div>
+              <div class="text-muted text-truncate" style="font-size:.74rem">
+                ${escapeHtml(src.url)}
+              </div>
+            </div>
+
+            ${hasToken ? `
+              <button
+                type="button"
+                class="btn btn-outline-danger btn-sm flex-shrink-0"
+                onclick="deleteSourceByIndex(${index})"
+                title="Remove source">
+                <i class="bi bi-trash"></i>
+              </button>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function decodeBase64Utf8(base64) {
+      const binary = atob(base64.replace(/\n/g, ''));
+      const bytes = Uint8Array.from(binary, (c) => c.charCodeAt(0));
+      return new TextDecoder().decode(bytes);
+    }
+
+    function encodeBase64Utf8(text) {
+      const bytes = new TextEncoder().encode(text);
+      let binary = '';
+      bytes.forEach((b) => { binary += String.fromCharCode(b); });
+      return btoa(binary);
     }
 
     function safeHttpUrl(value) {
