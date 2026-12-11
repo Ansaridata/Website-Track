@@ -1662,4 +1662,204 @@
         return true;
       });
       if (sortMode === "latest") filtered.sort((a, b) => (lastPostMap[b.sourceName.toLowerCase()] || "").localeCompare(lastPostMap[a.sourceName.toLowerCase()] || ""));
-      else if (sortMode === "oldest") filtered.sort((a, b) => (lastPostMap[a.sourceName.toLowerCase()] || "9999").localeCompare(lastPostMap[b.sourceName.toLowerCase()] || "9
+      else if (sortMode === "oldest") filtered.sort((a, b) => (lastPostMap[a.sourceName.toLowerCase()] || "9999").localeCompare(lastPostMap[b.sourceName.toLowerCase()] || "9999"));
+
+      document.getElementById("allSitesList").innerHTML = filtered.map(s => {
+        const cat = getCategory(s.sourceName, s.category), ok = cat !== "Uncategorized";
+        const unw = getUnreadForSite(s.sourceName).length;
+        const lastTs = lastPostMap[s.sourceName.toLowerCase()];
+        const baseSub = lastTs ? `Last: ${lastTs}` : "No posts yet";
+        const subInfo = unw > 0 ? `${baseSub} • ${unw} unread` : baseSub;
+        return `<div class="ch-item">
+          <button class="ch-name-btn" data-view-site="${esc(s.sourceName)}" title="Is website ke posts dekhein">
+            <div class="ch-title-txt">${esc(s.sourceName)}</div><div class="ch-sub-txt">${esc(subInfo)}</div>
+          </button>
+          <button class="cat-chip ${ok ? 'assigned' : ''}" data-edit-site="${esc(s.sourceName)}" title="Name, URL ya Category edit karein">${ok ? esc(cat) : '+ Cat'} ✎</button>
+        </div>`;
+      }).join("") || `<div class="empty">Koi website nahi mili.</div>`;
+    }
+
+    document.getElementById("allSitesList").addEventListener("click", e => {
+      const viewBtn = e.target.closest("[data-view-site]");
+      if (viewBtn) { filterBySiteName(viewBtn.dataset.viewSite); return; }
+      const editBtn = e.target.closest("[data-edit-site]");
+      if (editBtn) openPicker(editBtn.dataset.editSite);
+    });
+
+    /* ================= GITHUB SYNC & SCRAPER TRIGGER ================= */
+    function buildSourcesJSON() {
+      const arr = getMergedSources().map(s => ({
+        active: s.active !== false,
+        category: getCategory(s.sourceName, s.category),
+        sourceName: s.sourceName,
+        parserType: s.parserType || "HTML",
+        url: s.url,
+        baseUrl: s.baseUrl || s.url,
+        keywordFilter: s.keywordFilter || ""
+      }));
+      return JSON.stringify(arr, null, 2) + "\n";
+    }
+
+    async function putRepoFile(path, textContent, headers, msg) {
+      const url = `${REPO_API}/contents/${path}`;
+      const metaRes = await fetch(url, { headers });
+      const meta = metaRes.ok ? await metaRes.json() : {};
+      const body = { message: msg, content: btoa(unescape(encodeURIComponent(textContent))) };
+      if (meta.sha) body.sha = meta.sha;
+      const res = await fetch(url, { method: "PUT", headers, body: JSON.stringify(body) });
+      if (!res.ok) throw new Error("Save failed");
+    }
+
+    async function syncAll(silent) {
+      const tok = getToken(!silent);
+      if (!tok) return;
+      const btn = document.getElementById("syncBtn");
+      btn.textContent = "Syncing..."; btn.classList.remove("ok");
+      try {
+        const headers = { Authorization: `Bearer ${tok}`, Accept: "application/vnd.github+json" };
+        const trimmedRead = Object.fromEntries(Object.entries(readMap).sort((a,b) => b[1]-a[1]).slice(0, 4000));
+        const trimmedIgnore = Object.fromEntries(Object.entries(ignoredMap).sort((a,b) => b[1]-a[1]).slice(0, 4000));
+        const statePayload = JSON.stringify({
+          cats: customCats,
+          added: addedSites,
+          deleted: deletedSites,
+          read: trimmedRead,
+          ignored: trimmedIgnore,
+          saved: savedMap,
+          siteRenames,
+          catRenames
+        });
+        await putRepoFile("state.json", statePayload, headers, "Sync site feed state");
+        await putRepoFile("sources.json", buildSourcesJSON(), headers, "Sync sources");
+        btn.textContent = "Synced ✓"; btn.classList.add("ok");
+      } catch (e) {
+        if (!silent) { localStorage.removeItem(TOK_KEY); alert("Token galat hai ya permission missing hai (Contents + Actions: Read & Write chahiye)."); }
+        btn.textContent = "Sync";
+      }
+    }
+
+    async function triggerUpdate() {
+      const tok = getToken(true);
+      if (!tok) return;
+      const btn = document.getElementById("manualUpdBtn");
+      btn.disabled = true; btn.textContent = "Starting...";
+      try {
+        const headers = { Authorization: `Bearer ${tok}`, Accept: "application/vnd.github+json" };
+        const res = await fetch(`${REPO_API}/actions/workflows/update-feeds.yml/dispatches`, {
+          method: "POST", headers, body: JSON.stringify({ ref: "main" })
+        });
+        if (!res.ok && res.status !== 204) throw new Error("Dispatch failed");
+        let sec = 0;
+        const timer = setInterval(async () => {
+          sec += 5;
+          btn.textContent = `Updating ${sec}s...`;
+          if (sec < 10) return;
+          try {
+            const runs = await fetch(`${REPO_API}/actions/workflows/update-feeds.yml/runs?per_page=1&t=${Date.now()}`, { headers }).then(r => r.json());
+            const latest = (runs.workflow_runs || [])[0];
+            if ((latest && latest.status === "completed") || sec >= 75) {
+              clearInterval(timer);
+              await loadFeedData();
+              btn.disabled = false; btn.textContent = "↻ Update";
+            }
+          } catch (_) {}
+        }, 5000);
+      } catch (e) {
+        btn.disabled = false; btn.textContent = "↻ Update";
+        localStorage.removeItem(TOK_KEY);
+        alert("Update start nahi ho paya. Token me 'Actions: Read and write' permission check karein.");
+      }
+    }
+
+    const postBtn = document.getElementById("postsToggle");
+    const pdfBtn = document.getElementById("pdfsToggle");
+    const todayBtn = document.getElementById("todayToggle");
+    const autoPvBtn = document.getElementById("autoPreviewToggle");
+    const rTogBtn = document.getElementById("watchedToggle");
+    const iTogBtn = document.getElementById("ignoredToggle");
+
+    function syncFilterBtns() {
+      postBtn.classList.toggle("active", showPosts);
+      pdfBtn.classList.toggle("active", showPdfs);
+      todayBtn.classList.toggle("active", onlyToday);
+      autoPvBtn.classList.toggle("active", autoPreview);
+      rTogBtn.classList.toggle("active", hideRead);
+      iTogBtn.classList.toggle("active", hideIgnored);
+    }
+    syncFilterBtns();
+
+    postBtn.addEventListener("click", () => {
+      if (showPosts && !showPdfs) { showPosts = false; showPdfs = true; }
+      else { showPosts = !showPosts; }
+      savePrefs(); syncFilterBtns(); renderTabs(); renderPosts();
+    });
+    pdfBtn.addEventListener("click", () => {
+      if (showPdfs && !showPosts) { showPdfs = false; showPosts = true; }
+      else { showPdfs = !showPdfs; }
+      savePrefs(); syncFilterBtns(); renderTabs(); renderPosts();
+    });
+    todayBtn.addEventListener("click", () => {
+      onlyToday = !onlyToday;
+      syncFilterBtns(); renderTabs(); renderPosts();
+    });
+    autoPvBtn.addEventListener("click", () => {
+      autoPreview = !autoPreview;
+      savePrefs(); syncFilterBtns();
+      if (activeItemId) {
+        const cur = getAllCombinedItems().find(x => x.id === activeItemId);
+        if (cur) renderPreviewPanel(cur);
+      }
+    });
+
+    document.getElementById("searchInput").addEventListener("input", () => { renderTabs(); renderPosts(); });
+    rTogBtn.addEventListener("click", () => { hideRead = !hideRead; savePrefs(); syncFilterBtns(); renderPosts(); });
+    iTogBtn.addEventListener("click", () => { hideIgnored = !hideIgnored; savePrefs(); syncFilterBtns(); renderPosts(); });
+
+    async function loadFeedData() {
+      const [data, srcData, remoteState] = await Promise.all([
+        fetch("data/updates.json?t=" + Date.now()).then(r => r.json()),
+        fetch("sources.json?t=" + Date.now()).then(r => r.ok ? r.json() : []).catch(() => []),
+        fetch("state.json?t=" + Date.now()).then(r => r.ok ? r.json() : null).catch(() => null)
+      ]);
+      if (remoteState) {
+        customCats = { ...remoteState.cats, ...customCats };
+        deletedSites = { ...remoteState.deleted, ...deletedSites };
+        readMap = { ...remoteState.read, ...readMap };
+        ignoredMap = { ...remoteState.ignored, ...ignoredMap };
+        savedMap = { ...remoteState.saved, ...savedMap };
+        siteRenames = { ...remoteState.siteRenames, ...siteRenames };
+        catRenames = { ...remoteState.catRenames, ...catRenames };
+        const seen = new Set(addedSites.map(s => s.sourceName.toLowerCase()));
+        (remoteState.added || []).forEach(s => { if (!seen.has(s.sourceName.toLowerCase())) addedSites.push(s); });
+      }
+
+      allItems = (data.items || []).map(it => ({
+        ...it,
+        source: resolveSiteName(it.source),
+        category: resolveCatName(it.category)
+      }));
+
+      jsonSources = Array.isArray(srcData) ? srcData : [];
+      lastPostMap = {}; itemCatMap = {};
+
+      allItems.forEach(it => {
+        const sLow = (it.source || "").toLowerCase();
+        if (sLow && it.category && it.category !== "Uncategorized") itemCatMap[sLow] = it.category;
+        if (sLow && it.timestamp && (!lastPostMap[sLow] || it.timestamp > lastPostMap[sLow])) {
+          lastPostMap[sLow] = it.timestamp;
+        }
+      });
+
+      document.getElementById("metaText").textContent = `${getMergedSources().length} sites • ${data.lastUpdated || "Ready"}`;
+      refreshUI();
+
+      if (window.innerWidth >= 820 && !activeItemId) {
+        const firstList = getFilteredItems(true);
+        if (firstList.length > 0) selectPost(firstList[0].id, false);
+      }
+    }
+
+    loadFeedData().catch(() => { document.getElementById("postList").innerHTML = `<div class="empty">Data load nahi ho paya.</div>`; });
+  </script>
+</body>
+</html>
