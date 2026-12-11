@@ -1,11 +1,209 @@
 [
   {
     "active": true,
+    "category": "Research",
+    "sourceName": "CDSCO Gazette Notifications",
+    "parserType": "HTML",
+    "url": "https://cdsco.gov.in/opencms/opencms/en/Notifications/Gazette-Notifications/",
+    "baseUrl": "https://cdsco.gov.in",
+    "keywordFilter": ""
+  },
+  {
+    "active": true,
+    "category": "Research",
+    "sourceName": "CDSCO Latest Circulars",
+    "parserType": "HTML",
+    "url": "https://cdsco.gov.in/opencms/opencms/en/Latest-Circulars/",
+    "baseUrl": "https://cdsco.gov.in",
+    "keywordFilter": ""
+  },
+  {
+    "active": true,
+    "category": "Research",
+    "sourceName": "ICMR Whats New",
+    "parserType": "HTML",
+    "url": "https://www.icmr.gov.in/whats-new",
+    "baseUrl": "https://www.icmr.gov.in",
+    "keywordFilter": ""
+  },
+  {
+    "active": true,
+    "category": "Research",
+    "sourceName": "DHR (MoHFW) Whats New",
+    "parserType": "HTML",
+    "url": "https://www.dhr.gov.in/whats-new",
+    "baseUrl": "https://www.dhr.gov.in",
+    "keywordFilter": ""
+  },
+  {
+    "active": true,
+    "category": "Research",
+    "sourceName": "ISCR Home Announcements",
+    "parserType": "HTML",
+    "url": "https://www.iscr.org/",
+    "baseUrl": "https://www.iscr.org",
+    "keywordFilter": ""
+  },
+  {
+    "active": true,
+    "category": "Research",
+    "sourceName": "ISCR Insight Newsletter",
+    "parserType": "HTML",
+    "url": "https://www.iscr.org/Insight_Newsletter.aspx",
+    "baseUrl": "https://www.iscr.org",
+    "keywordFilter": ""
+  },
+  {
+    "active": true,
+    "category": "Research",
+    "sourceName": "PharmaBiz Editorial",
+    "parserType": "HTML",
+    "url": "https://www.pharmabiz.com/ArticleList.aspx?sid=3",
+    "baseUrl": "https://www.pharmabiz.com",
+    "keywordFilter": ""
+  },
+  {
+    "active": true,
+    "category": "Research",
+    "sourceName": "BioSpectrum India",
+    "parserType": "HTML",
+    "url": "https://www.biospectrumindia.com/search/clinical%20research",
+    "baseUrl": "https://www.biospectrumindia.com",
+    "keywordFilter": ""
+  },
+  {
+    "active": true,
+    "category": "News",
+    "sourceName": "The Better India",
+    "parserType": "RSS",
+    "url": "https://thebetterindia.com/rss",
+    "baseUrl": "https://thebetterindia.com",
+    "keywordFilter": ""
+  },
+  {
+    "active": true,
+    "category": "News",
+    "sourceName": "The Hindu - Columns",
+    "parserType": "RSS",
+    "url": "https://www.thehindu.com/opinion/columns/?service=rss",
+    "baseUrl": "https://www.thehindu.com",
+    "keywordFilter": ""
+  },
+  {
+    "active": true,
+    "category": "News",
+    "sourceName": "Columns - The Indian Express",
+    "parserType": "RSS",
+    "url": "https://indianexpress.com/section/opinion/columns/feed/",
+    "baseUrl": "https://indianexpress.com",
+    "keywordFilter": ""
+  },
+  {
+    "active": true,
+    "category": "News",
+    "sourceName": "Hindustan Times - Editorials",
+    "parserType": "RSS",
+    "url": "https://m.hindustantimes.com/rss/editorials/rssfeed.xml",
+    "baseUrl": "https://m.hindustantimes.com",
+    "keywordFilter": ""
+  },
+  {
+    "active": true,
+    "category": "News",
+    "sourceName": "Editorials - The Indian Express",
+    "parserType": "RSS",
+    "url": "https://indianexpress.com/section/opinion/editorials/feed/",
+    "baseUrl": "https://indianexpress.com",
+    "keywordFilter": ""
+  },
+  {
+    "active": true,
+    "category": "News",
+    "sourceName": "Explained - The Indian Express",
+    "parserType": "RSS",
+    "url": "https://indianexpress.com/section/explained/feed/",
+    "baseUrl": "https://indianexpress.com",
+    "keywordFilter": ""
+  },
+  {
+    "active": true,
+    "category": "News",
+    "sourceName": "The Hindu - Editorial",
+    "parserType": "RSS",
+    "url": "https://www.thehindu.com/opinion/editorial/?service=rss",
+    "baseUrl": "https://www.thehindu.com",
+    "keywordFilter": ""
+  },
+  {
+    "active": true,
+    "category": "News",
+    "sourceName": "Opinion - Economic Times",
+    "parserType": "RSS",
+    "url": "https://economictimes.indiatimes.com/opinion/rssfeeds/897228639.cms",
+    "baseUrl": "https://economictimes.indiatimes.com",
+    "keywordFilter": ""
+  },
+  {
+    "active": true,
+    "category": "News",
+    "sourceName": "The Hindu - Opinion",
+    "parserType": "RSS",
+    "url": "https://www.thehindu.com/opinion/?service=rss",
+    "baseUrl": "https://www.thehindu.com",
+    "keywordFilter": ""
+  },
+  {
+    "active": true,
+    "category": "News",
+    "sourceName": "The Hindu - Open Page",
+    "parserType": "RSS",
+    "url": "https://www.thehindu.com/opinion/open-page/?service=rss",
+    "baseUrl": "https://www.thehindu.com",
+    "keywordFilter": ""
+  },
+  {
+    "active": true,
+    "category": "News",
+    "sourceName": "Opinion - The Indian Express",
+    "parserType": "RSS",
+    "url": "https://indianexpress.com/section/opinion/feed/",
+    "baseUrl": "https://indianexpress.com",
+    "keywordFilter": ""
+  },
+  {
+    "active": true,
+    "category": "CART",
+    "sourceName": "ImmunoACT",
+    "parserType": "HTML",
+    "url": "https://immunoact.com/",
+    "baseUrl": "https://immunoact.com",
+    "keywordFilter": ""
+  },
+  {
+    "active": true,
     "category": "Jobs",
     "sourceName": "ICMR Employment",
     "parserType": "HTML",
     "url": "https://www.icmr.gov.in/employment-opportunities",
     "baseUrl": "https://www.icmr.gov.in",
+    "keywordFilter": ""
+  },
+  {
+    "active": true,
+    "category": "News",
+    "sourceName": "Wikipedia On this day",
+    "parserType": "RSS",
+    "url": "https://en.m.wikipedia.org/w/api.php?action=featuredfeed&feed=onthisday&feedformat=atom",
+    "baseUrl": "https://en.m.wikipedia.org",
+    "keywordFilter": ""
+  },
+  {
+    "active": true,
+    "category": "Jobs",
+    "sourceName": "CR Bijnor",
+    "parserType": "RSS",
+    "url": "https://www.google.co.in/alerts/feeds/08221909205001188983/7448975138720088984",
+    "baseUrl": "https://www.google.co.in",
     "keywordFilter": ""
   }
 ]
