@@ -2,7 +2,6 @@
  * Regulatory, Jobs & Clinical News Tracker
  * GitHub Actions scraper (Node.js 20+, zero external dependencies)
  */
-
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
@@ -10,15 +9,19 @@ import crypto from 'node:crypto';
 const SOURCES_PATH = path.resolve('sources.json');
 const DATA_PATH = path.resolve('data/updates.json');
 const MAX_STORED_ITEMS = 800;
-const BATCH_SIZE = 10;
-const FETCH_TIMEOUT_MS = 20000;
+const BATCH_SIZE = 8;
+const FETCH_TIMEOUT_MS = 22000;
 
 const DEFAULT_HEADERS = {
   'User-Agent':
     'Mozilla/5.0 (Windows NT 10.0; Win64; x64) ' +
     'AppleWebKit/537.36 (KHTML, like Gecko) ' +
-    'Chrome/124.0.0.0 Safari/537.36',
-  Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8'
+    'Chrome/131.0.0.0 Safari/537.36',
+  Accept:
+    'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8',
+  'Accept-Language': 'en-IN,en-GB;q=0.9,en-US;q=0.8,en;q=0.7',
+  'Cache-Control': 'no-cache',
+  Pragma: 'no-cache'
 };
 
 const GENERIC_ICON_PATTERN =
@@ -49,10 +52,10 @@ function readJsonSafe(filePath, fallback) {
   }
 }
 
-async function fetchText(url) {
+async function fetchText(url, extraHeaders = {}) {
   const response = await fetch(url, {
     redirect: 'follow',
-    headers: DEFAULT_HEADERS,
+    headers: { ...DEFAULT_HEADERS, ...extraHeaders },
     signal: AbortSignal.timeout(FETCH_TIMEOUT_MS)
   });
 
@@ -120,17 +123,62 @@ async function fetchPubMedFallback(rawUrl) {
   return items;
 }
 
-async function fetchGoogleNewsFallback(queryKeyword) {
+function buildSmartGoogleNewsQuery(cfg) {
+  const nameLow = cfg.sourceName.toLowerCase();
+  const urlLow = cfg.url.toLowerCase();
+
+  let host = '';
   try {
-    const query = encodeURIComponent(queryKeyword);
+    host = new URL(cfg.url).hostname.replace(/^(?:www\.|m\.)/i, '');
+  } catch {}
+
+  if (/google\..*\/alerts\/feeds/i.test(urlLow)) {
+    return cfg.sourceName;
+  }
+  if (nameLow.includes('cdsco') && nameLow.includes('circular')) {
+    return 'site:cdsco.gov.in (circular OR notice OR order)';
+  }
+  if (nameLow.includes('cdsco') && nameLow.includes('gazette')) {
+    return 'site:cdsco.gov.in (gazette OR notification OR rule)';
+  }
+  if (nameLow.includes('dhr') || host.includes('dhr.gov.in')) {
+    return 'site:dhr.gov.in OR "Department of Health Research" notice';
+  }
+  if (host.includes('biospectrumindia.com')) {
+    return 'site:biospectrumindia.com "clinical research"';
+  }
+  if (host.includes('hindustantimes.com')) {
+    return 'site:hindustantimes.com/editorials OR site:hindustantimes.com/opinion';
+  }
+  if (host.includes('immunoact.com')) {
+    return 'site:immunoact.com OR "ImmunoACT" CAR-T';
+  }
+  if (host.includes('iscr.org')) {
+    return 'site:iscr.org OR "Indian Society for Clinical Research"';
+  }
+  if (host) {
+    return `site:${host}`;
+  }
+  return cfg.sourceName;
+}
+
+async function fetchGoogleNewsFallback(cfg) {
+  try {
+    const queryStr = buildSmartGoogleNewsQuery(cfg);
     const newsUrl =
-      `https://news.google.com/rss/search?q=${query}&hl=en-IN&gl=IN&ceid=IN:en`;
+      `https://news.google.com/rss/search?q=${encodeURIComponent(queryStr)}&hl=en-IN&gl=IN&ceid=IN:en`;
     const xml = await fetchText(newsUrl);
     if (xml) {
-      return parseRssContent(xml, newsUrl);
+      const parsed = parseRssContent(xml, newsUrl).slice(0, 15);
+      return parsed.map((item) => ({
+        ...item,
+        summary: item.summary
+          ? `${item.summary}\n(Fetched via Google News index for ${cfg.sourceName})`
+          : `Indexed update for ${cfg.sourceName}`
+      }));
     }
   } catch (err) {
-    console.warn('Google News fallback error:', err.message);
+    console.warn(`Google News fallback error for ${cfg.sourceName}:`, err.message);
   }
   return [];
 }
@@ -140,8 +188,12 @@ function parseHtmlContent(html, baseUrl, sourceName) {
   const seenInPage = new Set();
 
   const ignorePattern =
-    /^(home|about|about us|contact|contact us|login|register|read more|know more|learn more|view|download|click here|english|hindi|skip to|screen reader|sitemap|archives|more|pdf|tenders|privacy|privacy policy|terms|careers|media|faqs|disclaimer)$/i;
+    /^(home|about|about us|contact|contact us|login|register|read more|know more|learn more|view|download|click here|english|hindi|skip to|screen reader|sitemap|archives|more|pdf|tenders|privacy|privacy policy|terms|careers|media|faqs|disclaimer|next|previous|prev|last|first)$/i;
 
+  const datePattern =
+    /\b(\d{1,2}[-/.]\d{1,2}[-/.]\d{2,4}|\d{4}[-/.]\d{1,2}[-/.]\d{1,2}|\d{1,2}\s+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*[\s,]+\d{4})\b/i;
+
+  // 1. Parse HTML table rows (<tr>)
   const rowRegex = /<tr[^>]*>([\s\S]*?)<\/tr>/gi;
   let rowMatch;
 
@@ -156,10 +208,7 @@ function parseHtmlContent(html, baseUrl, sourceName) {
     const rawHref = linkMatch[1].trim();
     const rowPlainText = cleanHtmlText(rowHtml);
     const anchorText = cleanHtmlText(linkMatch[2]);
-
-    const dateMatch = rowPlainText.match(
-      /\b(\d{1,2}[-/.]\d{1,2}[-/.]\d{2,4}|\d{4}[-/.]\d{1,2}[-/.]\d{1,2}|\d{1,2}\s+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*[\s,]+\d{4})\b/i
-    );
+    const dateMatch = rowPlainText.match(datePattern);
 
     let title =
       anchorText.length < 22 ||
@@ -193,6 +242,49 @@ function parseHtmlContent(html, baseUrl, sourceName) {
     });
   }
 
+  // 2. Parse list items (<li>) with links/dates if table rows are sparse
+  if (items.length < 5) {
+    const liRegex = /<li[^>]*>([\s\S]*?)<\/li>/gi;
+    let liMatch;
+
+    while ((liMatch = liRegex.exec(html)) !== null && items.length < 30) {
+      const liHtml = liMatch[1];
+      if (/<ul[\s>]/i.test(liHtml)) continue;
+
+      const linkMatch =
+        /<a[^>]+href=["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/i.exec(liHtml);
+      if (!linkMatch) continue;
+
+      const rawHref = linkMatch[1].trim();
+      const liPlain = cleanHtmlText(liHtml);
+      const anchorText = cleanHtmlText(linkMatch[2]);
+      const isPdf = /\.pdf(?:\?.*)?$/i.test(rawHref);
+
+      if (!isPdf && (anchorText.length < 24 || anchorText.length > 240)) continue;
+      if (ignorePattern.test(anchorText)) continue;
+
+      const fullUrl = resolveUrl(rawHref, baseUrl);
+      if (!fullUrl || seenInPage.has(fullUrl)) continue;
+
+      const dateMatch = liPlain.match(datePattern);
+      const title = (anchorText.length >= 12 ? anchorText : liPlain)
+        .replace(/^\d{1,3}[.)]?\s+/, '')
+        .trim();
+
+      if (title.length < 10) continue;
+
+      seenInPage.add(fullUrl);
+      items.push({
+        title: title.slice(0, 230),
+        link: fullUrl,
+        summary: liPlain,
+        pubDate: dateMatch ? dateMatch[1] : '',
+        imageUrl: extractImageUrl(liHtml, baseUrl)
+      });
+    }
+  }
+
+  // 3. Fallback to general <a> links & direct PDFs
   if (items.length < 5) {
     const anchorRegex =
       /<a[^>]+href=["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi;
@@ -215,7 +307,7 @@ function parseHtmlContent(html, baseUrl, sourceName) {
       if (ignorePattern.test(text)) continue;
 
       const isPdf = /\.pdf(?:\?.*)?$/i.test(rawHref);
-      if (!isPdf && (text.length < 20 || text.length > 260)) continue;
+      if (!isPdf && (text.length < 24 || text.length > 260)) continue;
 
       const fullUrl = resolveUrl(rawHref, baseUrl);
       if (!fullUrl || seenInPage.has(fullUrl)) continue;
@@ -419,34 +511,42 @@ function resolveUrl(href, baseUrl) {
 }
 
 async function processSource(cfg) {
+  let extractedItems = [];
   try {
-    const content = await fetchText(cfg.url);
-    let extractedItems = [];
+    const isRssSource =
+      cfg.parserType === 'RSS' ||
+      /alerts\/feeds|\/rss|format=rss|feedformat=atom|\.xml/i.test(cfg.url);
+
+    let content = await fetchText(cfg.url, { Referer: cfg.baseUrl + '/' });
+
+    if (!content && /^http:\/\//i.test(cfg.url)) {
+      content = await fetchText(cfg.url.replace(/^http:\/\//i, 'https://'), {
+        Referer: cfg.baseUrl + '/'
+      });
+    }
 
     if (/pubmed\.ncbi\.nlm\.nih\.gov/i.test(cfg.url)) {
       extractedItems = parseRssContent(content, cfg.url);
       if (extractedItems.length === 0) {
         extractedItems = await fetchPubMedFallback(cfg.url);
       }
-    } else if (
-      cfg.parserType === 'RSS' ||
-      /alerts\/feeds|\/rss|format=rss|\.xml/i.test(cfg.url)
-    ) {
+    } else if (isRssSource) {
       extractedItems = parseRssContent(content, cfg.url);
-      if (
-        extractedItems.length === 0 &&
-        /google\..*\/alerts\/feeds/i.test(cfg.url)
-      ) {
-        extractedItems = await fetchGoogleNewsFallback(cfg.sourceName);
-      }
     } else if (content) {
       extractedItems = parseHtmlContent(content, cfg.baseUrl, cfg.sourceName);
+    }
+
+    // Automatic Google News fallback jab direct HTML/RSS 0 items de (JS-rendered ya blocked portals)
+    if (extractedItems.length === 0) {
+      console.log(`0 items from direct fetch for ${cfg.sourceName}, trying Google News fallback...`);
+      extractedItems = await fetchGoogleNewsFallback(cfg);
     }
 
     return { cfg, extractedItems };
   } catch (err) {
     console.warn(`Error fetching ${cfg.sourceName}: ${err.message}`);
-    return { cfg, extractedItems: [] };
+    const fallbackItems = await fetchGoogleNewsFallback(cfg);
+    return { cfg, extractedItems: fallbackItems };
   }
 }
 
@@ -525,7 +625,7 @@ async function main() {
           link: item.link,
           summary:
             item.summary ||
-            'Click "Open Official Portal / PDF" to view the full document.',
+            'Click "Open Portal / PDF" to view the full document.',
           pubDate: item.pubDate || nowStr.split(' ')[0],
           imageUrl: item.imageUrl || ''
         });
