@@ -21,6 +21,9 @@ const DEFAULT_HEADERS = {
   Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8'
 };
 
+const GENERIC_ICON_PATTERN =
+  /(?:^|\/|_|-)(?:pdf|icon|logo|download|spacer|arrow|bullet|doc|file|new\.gif)(?:[_.-]|$)|\.ico(?:$|\?)|\.svg(?:$|\?)|pdf[_-]?icon/i;
+
 function formatIstTimestamp(date = new Date()) {
   const parts = new Intl.DateTimeFormat('en-GB', {
     timeZone: 'Asia/Kolkata',
@@ -165,7 +168,14 @@ function parseHtmlContent(html, baseUrl, sourceName) {
         ? rowPlainText
         : anchorText;
 
-    title = title.replace(/\s+/g, ' ').trim();
+    title = title
+      .replace(
+        /^\d{1,3}[.)]?\s+(?=Advertisement|Notice|Circular|Notification|Recruitment|Vacancy|Tender|Corrigendum|Result|Order)/i,
+        ''
+      )
+      .replace(/\s+/g, ' ')
+      .trim();
+
     if (title.length > 230) {
       title = title.substring(0, 230) + '...';
     }
@@ -328,9 +338,10 @@ function extractImageUrl(content, baseUrl) {
 
     const rawUrl = match[1].trim();
     if (/^data:/i.test(rawUrl)) continue;
+    if (GENERIC_ICON_PATTERN.test(rawUrl)) continue;
 
     const resolvedUrl = resolveUrl(rawUrl, baseUrl);
-    if (/^https?:\/\//i.test(resolvedUrl)) {
+    if (/^https?:\/\//i.test(resolvedUrl) && !GENERIC_ICON_PATTERN.test(resolvedUrl)) {
       return resolvedUrl;
     }
   }
