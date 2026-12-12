@@ -416,6 +416,15 @@
   {
     "active": true,
     "category": "News",
+    "sourceName": "News IACT India",
+    "parserType": "RSS",
+    "url": "https://news.google.com/rss/search?q=ImmunoACT+OR+NexCAR19&hl=en-IN&gl=IN&ceid=IN:en",
+    "baseUrl": "https://news.google.com",
+    "keywordFilter": ""
+  },
+  {
+    "active": true,
+    "category": "News",
     "sourceName": "NEWS search",
     "parserType": "RSS",
     "url": "https://news.google.com/rss/search?q=ImmunoACT+OR+NexCAR19&hl=en",
