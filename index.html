@@ -224,7 +224,7 @@
         height: calc(100vh - 156px);
       }
       .list-pane {
-        width: 440px;
+        width: 450px;
         min-width: 280px;
         max-width: 72%;
         flex-shrink: 0;
@@ -273,9 +273,9 @@
     }
 
     /* ==================== FEEDLY MULTIPLE VIEWS ==================== */
-    /* Base Card State (Unread vs Read) */
     .card {
       display: flex;
+      flex-shrink: 0;
       gap: 11px;
       background: #ffffff;
       border: 1px solid #cbd5e1;
@@ -326,7 +326,7 @@
       vertical-align: middle;
     }
 
-    /* 1. MAGAZINE VIEW (Default - Feedly style with thumbnail + snippet) */
+    /* 1. MAGAZINE VIEW (Default) */
     .thumb-wrap {
       position: relative;
       width: 104px;
@@ -383,32 +383,55 @@
       word-break: break-word;
     }
 
-    /* 2. CARDS VIEW (Grid/Large Visual Cards) */
+    /* 2. CARDS VIEW (Proper Fixed-Height Grid Cards) */
     .list-pane.view-cards {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
-      gap: 10px;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      grid-auto-rows: max-content;
+      align-items: start;
       align-content: start;
+      gap: 10px;
     }
     .list-pane.view-cards .card {
       flex-direction: column;
       padding: 0;
       overflow: hidden;
       gap: 0;
+      height: auto;
+      min-height: 225px;
+      border-left-width: 1px;
+      border-top: 3.5px solid var(--accent);
+    }
+    .list-pane.view-cards .card.watched,
+    .list-pane.view-cards .card.ignored {
+      border-top-color: #cbd5e1;
+    }
+    .list-pane.view-cards .card.bookmarked {
+      border-top-color: #f59e0b;
+    }
+    .list-pane.view-cards .card.selected {
+      border-top-color: #1d4ed8;
     }
     .list-pane.view-cards .thumb-wrap {
       width: 100%;
       min-width: 100%;
-      height: 128px;
+      height: 105px;
       border-radius: 0;
       border-bottom: 1px solid var(--border);
     }
     .list-pane.view-cards .info {
-      padding: 10px 11px;
+      padding: 9px 10px 10px;
       width: 100%;
+      flex: 1;
+      justify-content: space-between;
+    }
+    .list-pane.view-cards .title {
+      -webkit-line-clamp: 3;
+      font-size: 13px;
     }
     .list-pane.view-cards .snippet {
-      -webkit-line-clamp: 3;
+      -webkit-line-clamp: 2;
+      font-size: 11.5px;
     }
 
     /* 3. TITLE-ONLY COMPACT VIEW */
@@ -427,7 +450,7 @@
       font-size: 13px;
     }
 
-    .card-acts { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; margin-top: 2px; }
+    .card-acts { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; margin-top: 3px; }
     .w-btn, .ign-btn, .bm-btn {
       background: var(--surface-alt);
       border: 1px solid #cbd5e1;
@@ -463,7 +486,7 @@
     }
     .cat-chip.assigned { background: #eff6ff; border-color: #bfdbfe; color: #1d4ed8; font-weight: 500; }
 
-    /* Yellow Highlighted Roman Urdu Summary Box (Toggled via Button) */
+    /* Yellow Highlighted Roman Urdu Summary Box */
     .ru-summary-box {
       background: #fef9c3;
       border: 1px solid #fde047;
@@ -516,19 +539,35 @@
     .pv-main-title { font-size: 16.5px; font-weight: 700; line-height: 1.36; color: var(--text); margin-bottom: 5px; word-break: break-word; }
     .pv-meta { font-size: 11.5px; color: var(--muted); margin-bottom: 10px; }
     .pv-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
-    .pv-hero-img { width: 100%; max-height: 220px; object-fit: cover; border-radius: 10px; margin-bottom: 10px; border: 1px solid var(--border); }
-    .detail-body {
+    .pv-hero-img { width: 100%; max-height: 240px; object-fit: cover; border-radius: 10px; margin-bottom: 10px; border: 1px solid var(--border); }
+
+    /* Reader Mode Box for Sites That Block Iframes */
+    .reader-card {
       background: var(--surface-alt);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 12px 14px;
-      font-size: 13px;
-      line-height: 1.6;
+      padding: 14px 16px;
+      margin-bottom: 10px;
+    }
+    .reader-card-hdr {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding-bottom: 8px;
+      margin-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+    .reader-body {
+      font-size: 14px;
+      line-height: 1.72;
       color: #1e293b;
       white-space: pre-line;
       word-break: break-word;
-      margin-bottom: 10px;
     }
+
     .embed-wrap {
       display: flex;
       flex-direction: column;
@@ -543,7 +582,7 @@
       font-size: 11px;
       color: var(--muted);
       background: var(--surface-alt);
-      padding: 4px 10px;
+      padding: 5px 10px;
       border-radius: 8px;
       border: 1px solid var(--border);
     }
@@ -639,7 +678,7 @@
         <button class="toggle-btn active" id="postsToggle">Posts</button>
         <button class="toggle-btn active" id="pdfsToggle">PDFs</button>
         <button class="toggle-btn" id="todayToggle">Today</button>
-        <button class="toggle-btn active" id="autoPreviewToggle" title="Har article aur PDF ka inline preview automatic kholein">Auto Preview</button>
+        <button class="toggle-btn active" id="autoPreviewToggle" title="Click karte hi Reader / PDF preview kholein">Auto Preview</button>
         <button class="toggle-btn active" id="watchedToggle">Hide Read</button>
         <button class="toggle-btn active" id="ignoredToggle">Hide Ignored</button>
         <button class="toggle-btn mark-all" onclick="markCurrentViewRead()">✓ Mark All</button>
@@ -797,7 +836,7 @@
     let ruSummaryCache = JSON.parse(localStorage.getItem(SUM_CACHE_KEY) || "{}");
     let prefs = JSON.parse(localStorage.getItem(PREF_KEY) || "null") || { showPosts: true, showPdfs: true, autoPreview: true, hideRead: true, hideIgnored: true, viewMode: "magazine" };
 
-    let allItems = [], jsonSources = [], lastPostMap = {}, itemCatMap = {}, syncTimer = null, summarizingIds = new Set(), openSummaryIds = new Set();
+    let allItems = [], jsonSources = [], lastPostMap = {}, itemCatMap = {}, readerTextCache = {}, loadingReaderIds = new Set(), syncTimer = null, summarizingIds = new Set(), openSummaryIds = new Set();
     let selectedTab = "All", selectedSite = "ALL", showPosts = prefs.showPosts !== false, showPdfs = prefs.showPdfs !== false, autoPreview = prefs.autoPreview !== false, onlyToday = false, hideRead = prefs.hideRead !== false, hideIgnored = prefs.hideIgnored !== false, viewMode = prefs.viewMode || "magazine";
     let activeItemId = null, editingSite = null, matchedExisting = null, filterUncatOnly = false, filterZeroOnly = false, sortMode = "az";
 
@@ -955,6 +994,55 @@
       </div>`;
     }
 
+    /* ================= SMART READER & ARTICLE FETCHER ================= */
+    async function fetchArticleTextViaProxy(articleUrl) {
+      if (!articleUrl || /news\.google\.com/i.test(articleUrl)) return "";
+      try {
+        const res = await fetch(`https://r.jina.ai/${articleUrl}`, {
+          headers: { Accept: "text/plain" }
+        });
+        if (res.ok) {
+          const txt = await res.text();
+          if (txt && txt.length > 200) {
+            // Strip Jina metadata header lines if present
+            const cleaned = txt
+              .replace(/^Title:.*\n?/gm, "")
+              .replace(/^URL Source:.*\n?/gm, "")
+              .replace(/^Published Time:.*\n?/gm, "")
+              .replace(/^Markdown Content:\s*/gm, "")
+              .trim();
+            return cleaned.slice(0, 6000);
+          }
+        }
+      } catch (_) {}
+      return "";
+    }
+
+    async function loadReaderContentForItem(it) {
+      if (!it || isPdfItem(it)) return;
+      const key = itemKey(it);
+      if (readerTextCache[key] || loadingReaderIds.has(key)) return;
+      if (/news\.google\.com/i.test(it.link || "")) return;
+
+      loadingReaderIds.add(key);
+      if (activeItemId === it.id) renderPreviewPanel(it);
+
+      try {
+        const fetched = await fetchArticleTextViaProxy(it.link);
+        if (fetched) {
+          readerTextCache[key] = fetched;
+          if ((it.summary || "").length < 300) {
+            it.summary = fetched.slice(0, 1200);
+          }
+        } else {
+          readerTextCache[key] = "__NONE__";
+        }
+      } finally {
+        loadingReaderIds.delete(key);
+        if (activeItemId === it.id) renderPreviewPanel(it);
+      }
+    }
+
     /* ================= ROMAN URDU 3-5 LINE SUMMARY ENGINE ================= */
     function setupGeminiApiKey() {
       const cur = (localStorage.getItem(GEM_KEY) || "").trim();
@@ -993,20 +1081,6 @@
       return lines.join("\n");
     }
 
-    async function fetchArticleTextViaProxy(articleUrl) {
-      if (!articleUrl || /news\.google\.com/i.test(articleUrl)) return "";
-      try {
-        const res = await fetch(`https://r.jina.ai/${articleUrl}`, {
-          headers: { Accept: "text/plain" }
-        });
-        if (res.ok) {
-          const txt = await res.text();
-          if (txt && txt.length > 200) return txt.slice(0, 4500);
-        }
-      } catch (_) {}
-      return "";
-    }
-
     async function generateAiRomanUrduSummary(it, forceRefresh = false) {
       if (!it) return;
       const key = itemKey(it);
@@ -1022,11 +1096,15 @@
       if (activeItemId === it.id) renderPreviewPanel(it);
 
       try {
-        let richText = (it.summary || "").trim();
+        let richText = (readerTextCache[key] && readerTextCache[key] !== "__NONE__")
+          ? readerTextCache[key]
+          : (it.summary || "").trim();
+
         if (richText.length < 250) {
           const fetchedBody = await fetchArticleTextViaProxy(it.link);
           if (fetchedBody) {
             richText = fetchedBody;
+            readerTextCache[key] = fetchedBody;
             it.summary = fetchedBody.slice(0, 1200);
           }
         }
@@ -1037,7 +1115,7 @@
           `Category: ${getCategory(it.source, it.category)}\n` +
           `Title: ${cleanTitle(it.title)}\n` +
           `URL: ${it.link}\n` +
-          `Article Content: ${richText.slice(0, 4000)}`;
+          `Article Content: ${richText.slice(0, 4500)}`;
 
         const modelsToTry = ["gemini-3.5-flash-lite", "gemini-2.5-flash-lite", "gemini-2.5-flash"];
         let aiText = "";
@@ -1535,16 +1613,25 @@
       }).join("");
     }
 
+    function canIframeEmbedDirectly(url, isPdf) {
+      if (!url) return false;
+      if (isPdf) return true;
+      return /(?:wikipedia\.org|pubmed\.ncbi\.nlm\.nih\.gov|immunoact\.com|icmr\.gov\.in|cdsco\.gov\.in|dhr\.gov\.in|iscr\.org|fda\.gov)/i.test(url);
+    }
+
     function buildPreviewHTML(it, embedBoxId) {
       const cat = getCategory(it.source, it.category), ok = cat !== "Uncategorized";
       const r = isRead(it), ign = isIgnored(it), sv = isSaved(it), pdf = isPdfItem(it);
+      const thumb = validThumb(it.imageUrl);
       const safeLink = /^https?:\/\//i.test(it.link || "") ? it.link : "";
       const embedUrl = pdf && safeLink
         ? `https://docs.google.com/gview?url=${encodeURIComponent(safeLink)}&embedded=true`
         : safeLink;
 
-      const autoShowEmbed = Boolean(autoPreview && embedUrl);
       const key = itemKey(it);
+      const directEmbedAllowed = canIframeEmbedDirectly(safeLink, pdf);
+      const autoShowIframe = Boolean(autoPreview && directEmbedAllowed && embedUrl);
+
       const isSummaryOpen = openSummaryIds.has(key);
       const hasAiKey = Boolean((localStorage.getItem(GEM_KEY) || "").trim());
       const isLoadingAi = summarizingIds.has(key);
@@ -1554,6 +1641,11 @@
         : ruSummaryCache[key] && !ruSummaryCache[key].startsWith("⚠️")
         ? "✦ Roman Urdu Summary (AI)"
         : "✦ Roman Urdu Summary";
+
+      const isReaderLoading = loadingReaderIds.has(key);
+      const readerFullText = (readerTextCache[key] && readerTextCache[key] !== "__NONE__")
+        ? readerTextCache[key]
+        : (it.summary || "");
 
       return `
         <div class="pv-header">
@@ -1571,7 +1663,7 @@
         <div class="pv-actions">
           <button class="hdr-btn ai-btn ${isSummaryOpen ? 'active' : ''}" onclick="toggleRomanUrduBox('${esc(it.id)}')">✦ Roman Urdu</button>
           ${safeLink ? `<a class="hdr-btn primary" href="${esc(safeLink)}" target="_blank" rel="noopener">Open ${pdf ? 'PDF' : 'Portal'} ↗</a>` : ""}
-          ${embedUrl ? `<button class="hdr-btn ${autoShowEmbed ? 'ok' : ''}" onclick="toggleInlineEmbed('${esc(embedBoxId)}', '${esc(embedUrl)}')">${autoShowEmbed ? 'Hide Preview' : 'Inline Preview'}</button>` : ""}
+          ${embedUrl ? `<button class="hdr-btn ${autoShowIframe ? 'ok' : ''}" onclick="toggleInlineEmbed('${esc(embedBoxId)}', '${esc(embedUrl)}')">${autoShowIframe ? 'Hide Frame' : 'Raw Frame'}</button>` : ""}
           <button class="hdr-btn ${sv ? 'star-on' : ''}" onclick="toggleSaveById('${esc(it.id)}')">${sv ? '★ Saved' : '☆ Read Later'}</button>
           <button class="hdr-btn ${r ? 'ok' : ''}" onclick="toggleReadById('${esc(it.id)}')">${r ? '✓ Read' : 'Mark Read'}</button>
           <button class="hdr-btn ${ign ? 'del-btn' : ''}" onclick="toggleIgnoreById('${esc(it.id)}')">${ign ? '✕ Ignored' : 'Ignore'}</button>
@@ -1592,15 +1684,24 @@
         ` : ""}
 
         <div id="${esc(embedBoxId)}">
-          ${autoShowEmbed ? `
+          ${autoShowIframe ? `
             <div class="embed-wrap">
               <div class="embed-note">
-                <span>Live Inline Preview</span>
+                <span>Live ${pdf ? 'PDF Document' : 'Portal'} Preview</span>
                 <span>Agar blank dikhe toh upar <b>Open ${pdf ? 'PDF' : 'Portal'} ↗</b> dabayein</span>
               </div>
               <iframe class="embed-frame" src="${esc(embedUrl)}" loading="lazy" referrerpolicy="no-referrer"></iframe>
             </div>
-          ` : (it.summary ? `<div class="detail-body">${esc(it.summary)}</div>` : "")}
+          ` : `
+            ${thumb ? `<img class="pv-hero-img" src="${esc(thumb)}" alt="" onerror="this.remove()" />` : ""}
+            <div class="reader-card">
+              <div class="reader-card-hdr">
+                <span><b>Reader Preview</b> ${isReaderLoading ? "(Loading full article text...)" : ""}</span>
+                <span>Yeh website iframe embed block karti hai — poora page ke liye <b>Open Portal ↗</b> dabayein</span>
+              </div>
+              <div class="reader-body">${esc(readerFullText || "Full article dekhne ke liye upar Open Portal ↗ par click karein.")}</div>
+            </div>
+          `}
         </div>
       `;
     }
@@ -1628,6 +1729,7 @@
       renderTabs();
       renderPosts();
       renderPreviewPanel(it);
+      loadReaderContentForItem(it);
 
       if (window.innerWidth < 820) {
         document.getElementById("detailModal").classList.add("open");
@@ -1652,13 +1754,19 @@
       const box = document.getElementById(containerId);
       if (!box) return;
       if (box.querySelector("iframe")) {
-        box.innerHTML = "";
+        const it = getAllCombinedItems().find(x => x.id === activeItemId);
+        if (it) {
+          const prevAuto = autoPreview;
+          autoPreview = false;
+          renderPreviewPanel(it);
+          autoPreview = prevAuto;
+        }
         return;
       }
       box.innerHTML = `<div class="embed-wrap">
         <div class="embed-note">
-          <span>Live Inline Preview</span>
-          <span>Agar site block kare toh upar <b>Open Portal ↗</b> dabayein</span>
+          <span>Raw Website Frame (Agar site block kare toh blank dikhega)</span>
+          <span>Upar <b>Open Portal ↗</b> se naye tab me kholein</span>
         </div>
         <iframe class="embed-frame" src="${esc(url)}" loading="lazy" referrerpolicy="no-referrer"></iframe>
       </div>`;
