@@ -3,825 +3,124 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#ffffff" />
+  <meta name="theme-color" content="#0f0f0f" />
   <meta name="mobile-web-app-capable" content="yes" />
   <link rel="manifest" href="manifest.json" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='110' fill='%232563eb'/%3E%3Ccircle cx='256' cy='256' r='115' fill='none' stroke='%23ffffff' stroke-width='36'/%3E%3Ccircle cx='256' cy='256' r='36' fill='%23ffffff'/%3E%3C/svg%3E" />
-  <title>Site Feed Tracker</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='110' fill='%23ff0033'/%3E%3Cpolygon points='205,155 205,357 365,256' fill='%23ffffff'/%3E%3C/svg%3E" />
+  <title>My YouTube Categories</title>
   <style>
-    :root {
-      --bg: #f3f5f8;
-      --surface: #ffffff;
-      --surface-alt: #f8fafc;
-      --text: #0f172a;
-      --muted: #64748b;
-      --accent: #2563eb;
-      --accent-soft: #eff6ff;
-      --pill: #f1f5f9;
-      --border: #e2e8f0;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Segoe UI", system-ui, -apple-system, sans-serif; }
-    body { background: var(--bg); color: var(--text); overflow-x: hidden; }
+    :root { --bg:#0f0f0f; --card:#1c1c1c; --text:#f1f1f1; --muted:#aaa; --accent:#ff0033; --pill:#272727; --border:#303030; }
+    * { box-sizing:border-box; margin:0; padding:0; font-family:system-ui,-apple-system,sans-serif; }
+    body { background:var(--bg); color:var(--text); padding-bottom:60px; overflow-x:hidden; }
+    header { position:sticky; top:0; background:rgba(15,15,15,0.97); backdrop-filter:blur(8px); z-index:10; padding:10px 12px 8px; border-bottom:1px solid #262626; }
+    .top-bar { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; gap:8px; }
+    .title-area { min-width:0; flex:1; }
+    h1 { font-size:17px; font-weight:700; line-height:1.2; }
+    .meta-row { display:flex; align-items:center; gap:6px; margin-top:3px; flex-wrap:nowrap; }
+    .meta { font-size:11px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .upd-btn { background:#232323; border:1px solid #3c3c3c; color:#e2e2e2; padding:2px 8px; border-radius:12px; font-size:11px; font-weight:600; cursor:pointer; white-space:nowrap; flex-shrink:0; }
+    .upd-btn:disabled { opacity:0.65; cursor:wait; }
+    .hdr-btn { background:#262626; border:1px solid #3a3a3a; color:var(--text); padding:6px 10px; border-radius:16px; font-size:12px; font-weight:600; cursor:pointer; text-decoration:none; white-space:nowrap; }
+    .hdr-btn.primary { background:var(--accent); border-color:var(--accent); color:#fff; }
+    .hdr-btn.ok { border-color:#2e6f40; color:#7ee29a; }
+    .hdr-btn:disabled { opacity:0.5; cursor:default; }
+    .del-btn { background:#3a181c; border:1px solid #7a2832; color:#ff7b89; padding:6px 10px; border-radius:16px; font-size:12px; font-weight:600; cursor:pointer; white-space:nowrap; }
 
-    header {
-      position: sticky;
-      top: 0;
-      background: var(--surface);
-      z-index: 20;
-      padding: 10px 14px 8px;
-      border-bottom: 1px solid var(--border);
-    }
-    .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 8px; }
-    .title-area { min-width: 0; flex: 1; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
-    h1 { font-size: 17px; font-weight: 700; color: var(--text); line-height: 1.2; }
-    .meta-row { display: flex; align-items: center; gap: 6px; }
-    .meta { font-size: 11.5px; color: var(--muted); white-space: nowrap; }
+    .toolbar-row { display:flex; gap:6px; align-items:center; margin-bottom:8px; }
+    .search-wrap { flex:1.15; min-width:0; }
+    .ch-drop-wrap { flex:0.85; min-width:0; max-width:210px; }
+    input[type="search"], input[type="text"], select.cat-select { width:100%; background:var(--pill); border:1px solid var(--border); color:var(--text); padding:7px 11px; border-radius:18px; font-size:12.5px; outline:none; min-width:0; }
+    select.cat-select { appearance:auto; cursor:pointer; }
 
-    .upd-btn {
-      background: var(--pill);
-      border: 1px solid var(--border);
-      color: #334155;
-      padding: 3px 9px;
-      border-radius: 12px;
-      font-size: 11px;
-      font-weight: 600;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-    .upd-btn:hover { background: #e2e8f0; }
-    .upd-btn:disabled { opacity: 0.6; cursor: wait; }
+    .filter-row { display:flex; gap:6px; overflow-x:auto; padding-bottom:6px; scrollbar-width:none; }
+    .filter-row::-webkit-scrollbar, .tabs::-webkit-scrollbar, .sub-tabs::-webkit-scrollbar { display:none; }
+    .toggle-btn { background:var(--pill); border:1px solid var(--border); color:var(--text); padding:5px 10px; border-radius:16px; font-size:11.5px; white-space:nowrap; cursor:pointer; flex-shrink:0; }
+    .toggle-btn.active { background:#3a1d22; border-color:var(--accent); color:#ff6b81; font-weight:600; }
+    .toggle-btn.wl-btn-top.active { background:#33270d; border-color:#b48327; color:#ffd166; font-weight:600; }
+    .toggle-btn.mark-all { background:#1b2c22; border-color:#2e6f40; color:#7ee29a; font-weight:600; }
 
-    .hdr-btn {
-      background: var(--surface);
-      border: 1px solid #cbd5e1;
-      color: var(--text);
-      padding: 5px 11px;
-      border-radius: 16px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-      text-decoration: none;
-      white-space: nowrap;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-    }
-    .hdr-btn:hover { background: var(--surface-alt); }
-    .hdr-btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
-    .hdr-btn.primary:hover { background: #1d4ed8; }
-    .hdr-btn.ok { background: #ecfdf5; border-color: #6ee7b7; color: #047857; }
-    .hdr-btn.star-on { background: #fffbeb; border-color: #fcd34d; color: #b45309; }
-    .hdr-btn.ai-btn { background: #fef9c3; border-color: #facc15; color: #854d0e; }
-    .hdr-btn.ai-btn:hover { background: #fef08a; }
-    .hdr-btn.ai-btn.active { background: #fde047; border-color: #eab308; color: #422006; }
-    .hdr-btn:disabled { opacity: 0.5; cursor: default; }
-    .del-btn { background: #fef2f2; border: 1px solid #fecaca; color: #dc2626; padding: 5px 10px; border-radius: 16px; font-size: 12px; font-weight: 600; cursor: pointer; }
+    .tabs { display:flex; gap:7px; overflow-x:auto; padding-top:2px; padding-bottom:2px; scrollbar-width:none; }
+    .tab { background:var(--pill); color:var(--text); border:none; padding:6px 12px; border-radius:16px; font-size:12.5px; font-weight:500; white-space:nowrap; cursor:pointer; flex-shrink:0; }
+    .tab.active { background:var(--text); color:var(--bg); font-weight:600; }
+    .tab .cnt { opacity:0.72; font-size:11px; margin-left:2px; }
 
-    .toolbar-row { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; flex-wrap: wrap; }
-    .search-wrap { flex: 1.2; min-width: 150px; }
-    .site-drop-wrap { flex: 1; min-width: 145px; max-width: 220px; }
-    input[type="search"], input[type="text"], input[type="password"], select.cat-select {
-      width: 100%;
-      background: var(--surface-alt);
-      border: 1px solid #cbd5e1;
-      color: var(--text);
-      padding: 6px 11px;
-      border-radius: 18px;
-      font-size: 12.5px;
-      outline: none;
-      min-width: 0;
-    }
-    input[type="search"]:focus, input[type="text"]:focus, input[type="password"]:focus, select.cat-select:focus {
-      border-color: var(--accent);
-      background: #fff;
-    }
-    select.cat-select { appearance: auto; cursor: pointer; }
+    .sub-tabs { display:none; gap:6px; overflow-x:auto; padding-top:7px; margin-top:6px; border-top:1px dashed #2e2e2e; scrollbar-width:none; }
+    .sub-tab { background:#1e1e1e; color:#ccc; border:1px solid #363636; padding:4px 10px; border-radius:14px; font-size:11.5px; font-weight:500; white-space:nowrap; cursor:pointer; flex-shrink:0; }
+    .sub-tab.active { background:var(--accent); border-color:var(--accent); color:#fff; font-weight:600; }
 
-    .view-switch {
-      display: inline-flex;
-      background: var(--pill);
-      border: 1px solid #cbd5e1;
-      border-radius: 16px;
-      padding: 2px;
-      flex-shrink: 0;
-    }
-    .view-opt {
-      background: transparent;
-      border: none;
-      color: #475569;
-      font-size: 11px;
-      font-weight: 600;
-      padding: 3px 9px;
-      border-radius: 13px;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-    .view-opt.active {
-      background: var(--surface);
-      color: var(--accent);
-      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.1);
-    }
+    .grid { display:grid; grid-template-columns:1fr; gap:10px; padding:10px 12px; max-width:750px; margin:0 auto; }
 
-    .filter-row { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; align-items: center; }
-    .filter-row::-webkit-scrollbar, .tabs::-webkit-scrollbar, .sub-tabs::-webkit-scrollbar { display: none; }
-    .toggle-btn {
-      background: var(--surface);
-      border: 1px solid #cbd5e1;
-      color: #475569;
-      padding: 5px 10px;
-      border-radius: 16px;
-      font-size: 11.5px;
-      font-weight: 500;
-      white-space: nowrap;
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-    .toggle-btn.active { background: var(--accent-soft); border-color: #93c5fd; color: var(--accent); font-weight: 600; }
-    .toggle-btn.mark-all { background: #ecfdf5; border-color: #a7f3d0; color: #047857; font-weight: 600; }
+    /* Gmail-Style Swipe Wrapper */
+    .swipe-wrap { position:relative; border-radius:12px; overflow:hidden; background:#1c1c1c; touch-action:pan-y; }
+    .swipe-bg { position:absolute; inset:0; display:flex; align-items:center; justify-content:space-between; padding:0 18px; font-size:13px; font-weight:700; opacity:0; pointer-events:none; transition:opacity 0.12s; }
+    .swipe-bg.right-act { background:#b45309; color:#fff; opacity:1; }
+    .swipe-bg.left-act { background:#991b1b; color:#fff; opacity:1; }
+    .swipe-pill { display:inline-flex; align-items:center; gap:6px; background:rgba(0,0,0,0.28); padding:6px 12px; border-radius:20px; }
 
-    .tabs { display: flex; gap: 6px; overflow-x: auto; padding-top: 2px; scrollbar-width: none; }
-    .tab {
-      background: var(--pill);
-      color: #334155;
-      border: 1px solid transparent;
-      padding: 5px 12px;
-      border-radius: 16px;
-      font-size: 12.5px;
-      font-weight: 500;
-      white-space: nowrap;
-      cursor: pointer;
-      flex-shrink: 0;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
+    .card { position:relative; z-index:1; display:flex; gap:10px; background:var(--card); border-radius:12px; padding:8px; align-items:flex-start; overflow:hidden; transition:opacity 0.2s; will-change:transform; }
+    .card.watched, .card.ignored { opacity:0.52; }
+    .thumb-wrap { position:relative; width:114px; min-width:114px; aspect-ratio:16/9; border-radius:8px; overflow:hidden; background:#000; display:block; }
+    .thumb-wrap img { width:100%; height:100%; object-fit:cover; }
+    .w-badge { position:absolute; bottom:3px; left:3px; background:rgba(0,0,0,0.85); color:#7ee29a; font-size:9.5px; font-weight:600; padding:2px 5px; border-radius:4px; }
+    .w-badge.ign { color:#ff7b89; }
+    .w-badge.wl { color:#ffd166; }
+    .info { flex:1; min-width:0; display:flex; flex-direction:column; gap:5px; }
+    .title { font-size:13.5px; font-weight:600; line-height:1.28; color:var(--text); text-decoration:none; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; word-break:break-word; }
+    .sub { font-size:11.5px; color:var(--muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; display:block; }
+    .ch-link { cursor:pointer; color:#d4d4d4; }
+    .ch-link:hover { text-decoration:underline; color:#fff; }
+    .card-acts { display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-top:1px; }
+    .w-btn, .ign-btn, .wl-btn { background:#272727; border:1px solid #3a3a3a; color:#bbb; font-size:11px; padding:3px 8px; border-radius:10px; cursor:pointer; line-height:1.2; }
+    .w-btn.done { background:#1e3226; border-color:#2e6f40; color:#7ee29a; }
+    .ign-btn.done { background:#3a1d22; border-color:#7a2832; color:#ff7b89; }
+    .wl-btn.done { background:#33270d; border-color:#b48327; color:#ffd166; }
+    .cat-chip { background:#2c2c2c; border:1px solid #3f3f3f; color:#ddd; font-size:11px; padding:3px 9px; border-radius:10px; cursor:pointer; white-space:nowrap; max-width:140px; overflow:hidden; text-overflow:ellipsis; line-height:1.2; }
+    .cat-chip.assigned { background:#1e3226; border-color:#2e6f40; color:#7ee29a; }
+    @media (min-width:600px) {
+      .thumb-wrap { width:150px; min-width:150px; }
+      .title { font-size:14.5px; }
+      .card { gap:12px; padding:10px; }
+      .ch-drop-wrap { max-width:250px; }
     }
-    .tab:hover { background: #e2e8f0; }
-    .tab.active { background: var(--accent); color: #fff; font-weight: 600; }
-    .tab.saved-tab { background: #fffbeb; color: #92400e; border-color: #fde68a; }
-    .tab.saved-tab.active { background: #d97706; color: #fff; border-color: #d97706; }
-    .tab .cnt { opacity: 0.85; font-size: 11px; }
-    .tab-edit-icon {
-      background: rgba(255, 255, 255, 0.22);
-      border-radius: 50%;
-      padding: 1px 5px;
-      font-size: 10.5px;
-      margin-left: 2px;
-    }
-    .tab-edit-icon:hover { background: rgba(255, 255, 255, 0.38); }
+    .empty { text-align:center; padding:30px 16px; color:var(--muted); font-size:13px; }
+    .modal-bg { position:fixed; inset:0; background:rgba(0,0,0,0.78); z-index:50; display:none; align-items:flex-end; justify-content:center; }
+    .modal-bg.open { display:flex; }
+    .sheet { background:#181818; width:100%; max-width:600px; max-height:88vh; border-radius:18px 18px 0 0; padding:16px; display:flex; flex-direction:column; gap:11px; border-top:1px solid #333; overflow-y:auto; }
+    .sheet-hdr { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+    .sheet-title { font-size:15px; font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .hdr-actions { display:flex; align-items:center; gap:6px; flex-shrink:0; }
+    .close-btn { background:#2b2b2b; border:none; color:#fff; width:28px; height:28px; border-radius:50%; font-size:15px; cursor:pointer; flex-shrink:0; }
+    .cat-grid { display:flex; flex-wrap:wrap; gap:8px; max-height:170px; overflow-y:auto; }
+    .cat-option { background:#272727; border:1px solid #3c3c3c; color:#fff; padding:7px 13px; border-radius:18px; font-size:13px; cursor:pointer; }
+    .cat-option.selected { background:#fff; color:#000; font-weight:600; }
+    .row-flex { display:flex; gap:8px; align-items:center; }
+    .save-btn { background:var(--accent); color:#fff; border:none; padding:8px 14px; border-radius:20px; font-weight:600; font-size:12.5px; cursor:pointer; white-space:nowrap; }
+    .dup-warn { background:#33270d; border:1px solid #785a18; color:#ffd166; font-size:12px; padding:7px 11px; border-radius:10px; display:none; line-height:1.35; }
+    .ch-list { overflow-y:auto; display:flex; flex-direction:column; gap:8px; }
+    .ch-item { display:flex; justify-content:space-between; align-items:center; background:#222; padding:10px 12px; border-radius:10px; gap:10px; }
+    .ch-name-btn { flex:1; text-align:left; background:none; border:none; color:var(--text); cursor:pointer; min-width:0; }
+    .ch-title-txt { font-size:13px; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .ch-sub-txt { font-size:11px; color:var(--muted); margin-top:2px; }
+    .add-panel { background:#121212; border:1px solid #2d2d2d; border-radius:12px; padding:10px; display:none; flex-direction:column; gap:8px; }
+    .add-panel.open { display:flex; }
+    .suggest-list { display:flex; flex-direction:column; gap:5px; max-height:160px; overflow-y:auto; }
+    .suggest-row { display:flex; justify-content:space-between; align-items:center; background:#1c1c1c; padding:6px 10px; border-radius:8px; gap:8px; font-size:12px; }
+    .preview-box { background:#121212; border:1px solid #2a2a2a; border-radius:12px; padding:10px; display:flex; flex-direction:column; gap:8px; }
+    .pv-item { display:flex; gap:10px; align-items:center; text-decoration:none; color:var(--text); }
+    .pv-item img { width:92px; min-width:92px; aspect-ratio:16/9; border-radius:6px; object-fit:cover; background:#000; }
+    .pv-title { font-size:12px; line-height:1.3; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
 
-    .sub-tabs {
-      display: none;
-      gap: 6px;
-      overflow-x: auto;
-      padding-top: 7px;
-      margin-top: 6px;
-      border-top: 1px dashed var(--border);
-      scrollbar-width: none;
-    }
-    .sub-tab {
-      background: var(--surface-alt);
-      color: #475569;
-      border: 1px solid #cbd5e1;
-      padding: 3px 10px;
-      border-radius: 14px;
-      font-size: 11.5px;
-      font-weight: 500;
-      white-space: nowrap;
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-    .sub-tab:hover { background: #e2e8f0; }
-    .sub-tab.active { background: #0f172a; border-color: #0f172a; color: #fff; font-weight: 600; }
-
-    /* 2-Pane Split Workspace with Resizable Divider */
-    .workspace {
-      display: flex;
-      flex-direction: column;
-      padding: 10px 12px 50px;
-    }
-    .list-pane {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .split-divider {
-      display: none;
-    }
-    .preview-pane {
-      display: none;
-    }
-
-    @media (min-width: 820px) {
-      body { overflow: hidden; }
-      .workspace {
-        flex-direction: row;
-        padding: 0;
-        height: calc(100vh - 122px);
-        overflow: hidden;
-      }
-      .workspace.has-subtabs {
-        height: calc(100vh - 156px);
-      }
-      .list-pane {
-        width: 450px;
-        min-width: 280px;
-        max-width: 72%;
-        flex-shrink: 0;
-        height: 100%;
-        overflow-y: auto;
-        background: var(--surface-alt);
-        padding: 10px;
-        gap: 8px;
-      }
-      .split-divider {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        width: 8px;
-        flex-shrink: 0;
-        cursor: col-resize;
-        background: #eef2f6;
-        border-left: 1px solid var(--border);
-        border-right: 1px solid var(--border);
-        user-select: none;
-        transition: background 0.15s;
-      }
-      .split-divider:hover, .split-divider.dragging {
-        background: #dbeafe;
-      }
-      .split-divider::after {
-        content: "";
-        width: 2px;
-        height: 36px;
-        border-radius: 2px;
-        background: #94a3b8;
-      }
-      .split-divider:hover::after, .split-divider.dragging::after {
-        background: var(--accent);
-      }
-      .preview-pane {
-        display: flex;
-        flex-direction: column;
-        flex: 1;
-        min-width: 280px;
-        height: 100%;
-        overflow-y: auto;
-        background: var(--surface);
-        padding: 16px 22px;
-      }
-    }
-
-    /* ==================== GMAIL-STYLE SWIPE SHELL & PILL BADGES ==================== */
-    .swipe-shell {
-      position: relative;
-      border-radius: 12px;
-      overflow: hidden;
-      flex-shrink: 0;
-      background: #e2e8f0;
-    }
-    .swipe-bg {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0 12px;
-      pointer-events: none;
-      opacity: 0;
-      transition: opacity 0.12s ease, background-color 0.12s ease;
-    }
-    .swipe-pill {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      height: 48px;
-      min-width: 48px;
-      padding: 0 16px;
-      border-radius: 999px;
-      color: #ffffff;
-      font-size: 13px;
-      font-weight: 700;
-      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.16);
-      transform: scale(0.75);
-      opacity: 0;
-      transition: transform 0.14s ease, opacity 0.14s ease;
-    }
-    .swipe-pill .sp-ico {
-      font-size: 17px;
-      line-height: 1;
-    }
-    .swipe-pill.right-pill {
-      background: #ea580c; /* Gmail Snooze/Star Orange */
-    }
-    .swipe-pill.left-pill {
-      background: #b91c1c; /* Gmail Delete/Ignore Red */
-    }
-
-    .swipe-bg.swiping-right {
-      opacity: 1;
-      background: #ffedd5;
-    }
-    .swipe-bg.swiping-right .right-pill {
-      opacity: 1;
-      transform: scale(1);
-    }
-
-    .swipe-bg.swiping-left {
-      opacity: 1;
-      background: #fee2e2;
-    }
-    .swipe-bg.swiping-left .left-pill {
-      opacity: 1;
-      transform: scale(1);
-    }
-
-    .card {
-      position: relative;
-      z-index: 1;
-      display: flex;
-      flex-shrink: 0;
-      gap: 11px;
-      background: #ffffff;
-      border: 1px solid #cbd5e1;
-      border-left: 4px solid var(--accent);
-      border-radius: 12px;
-      padding: 10px 12px;
-      align-items: flex-start;
-      cursor: pointer;
-      touch-action: pan-y;
-      user-select: none;
-      will-change: transform;
-      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
-      transition: background 0.12s, border-color 0.12s, box-shadow 0.12s;
-    }
-    .card:hover { background: #f8fafc; box-shadow: 0 3px 8px rgba(15, 23, 42, 0.08); }
-    .card.watched, .card.ignored {
-      background: #e9eef5;
-      border-color: #dce3ec;
-      border-left: 4px solid #cbd5e1;
-      box-shadow: none;
-    }
-    .card.watched .title, .card.ignored .title {
-      font-weight: 500;
-      color: #64748b;
-    }
-    .card.watched .snippet, .card.ignored .snippet {
-      color: #94a3b8;
-    }
-    .card.watched .thumb-wrap, .card.ignored .thumb-wrap {
-      opacity: 0.65;
-    }
-    .card.bookmarked { border-left-color: #ea580c; }
-    .card.selected {
-      background: #dbeafe;
-      border-color: #60a5fa;
-      border-left: 4px solid #1d4ed8;
-      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.14);
-    }
-    .card.selected .title {
-      color: #0f172a;
-      font-weight: 700;
-    }
-
-    .unread-dot {
-      display: inline-block;
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--accent);
-      margin-right: 5px;
-      vertical-align: middle;
-    }
-
-    /* 1. MAGAZINE VIEW */
-    .thumb-wrap {
-      position: relative;
-      width: 96px;
-      min-width: 96px;
-      height: 70px;
-      border-radius: 8px;
-      overflow: hidden;
-      background: #e2e8f0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-    .thumb-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
-    .thumb-fallback {
-      width: 100%;
-      height: 100%;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 2px;
-      font-weight: 700;
-      text-align: center;
-      padding: 4px;
-      border: 1px solid rgba(15, 23, 42, 0.06);
-    }
-    .thumb-fallback .tf-code { font-size: 15px; letter-spacing: 0.4px; line-height: 1.1; }
-    .thumb-fallback .tf-type { font-size: 9px; font-weight: 700; text-transform: uppercase; opacity: 0.78; letter-spacing: 0.5px; }
-
-    .info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
-    .title {
-      font-size: 13.5px;
-      font-weight: 700;
-      line-height: 1.32;
-      color: var(--text);
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-      word-break: break-word;
-    }
-    .sub { font-size: 11.5px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block; }
-    .ch-link { cursor: pointer; color: #16a34a; font-weight: 600; }
-    .ch-link:hover { text-decoration: underline; }
-    .snippet {
-      font-size: 12px;
-      line-height: 1.42;
-      color: #475569;
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-      word-break: break-word;
-    }
-
-    /* 2. CARDS VIEW */
-    .list-pane.view-cards {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
-      grid-auto-rows: max-content;
-      align-items: start;
-      align-content: start;
-      gap: 10px;
-    }
-    .list-pane.view-cards .swipe-shell {
-      height: 100%;
-    }
-    .list-pane.view-cards .card {
-      flex-direction: column;
-      padding: 0;
-      overflow: hidden;
-      gap: 0;
-      height: 100%;
-      min-height: 225px;
-      border-left-width: 1px;
-      border-top: 3.5px solid var(--accent);
-    }
-    .list-pane.view-cards .card.watched,
-    .list-pane.view-cards .card.ignored { border-top-color: #cbd5e1; }
-    .list-pane.view-cards .card.bookmarked { border-top-color: #ea580c; }
-    .list-pane.view-cards .card.selected { border-top-color: #1d4ed8; }
-    .list-pane.view-cards .thumb-wrap {
-      width: 100%;
-      min-width: 100%;
-      height: 105px;
-      border-radius: 0;
-      border-bottom: 1px solid var(--border);
-    }
-    .list-pane.view-cards .info {
-      padding: 9px 10px 10px;
-      width: 100%;
-      flex: 1;
-      justify-content: space-between;
-    }
-    .list-pane.view-cards .title { -webkit-line-clamp: 3; font-size: 13px; }
-    .list-pane.view-cards .snippet { -webkit-line-clamp: 2; font-size: 11.5px; }
-
-    /* 3. TITLE-ONLY VIEW */
-    .list-pane.view-title { gap: 6px; }
-    .list-pane.view-title .card { padding: 8px 10px; }
-    .list-pane.view-title .thumb-wrap,
-    .list-pane.view-title .snippet { display: none !important; }
-    .list-pane.view-title .title { -webkit-line-clamp: 2; font-size: 13px; }
-
-    .card-acts { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; margin-top: 3px; }
-    .w-btn, .ign-btn, .bm-btn {
-      background: var(--surface-alt);
-      border: 1px solid #cbd5e1;
-      color: #64748b;
-      font-size: 11px;
-      padding: 2px 7px;
-      border-radius: 8px;
-      cursor: pointer;
-      line-height: 1.25;
-    }
-    .w-btn:hover, .ign-btn:hover, .bm-btn:hover { background: #e2e8f0; }
-    .w-btn.done { background: #ecfdf5; border-color: #6ee7b7; color: #047857; font-weight: 600; }
-    .ign-btn.done { background: #fef2f2; border-color: #fca5a5; color: #dc2626; font-weight: 600; }
-    .bm-btn.done { background: #ffedd5; border-color: #fdba74; color: #c2410c; font-weight: 700; }
-
-    .pdf-tag { background: #fee2e2; color: #b91c1c; font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 6px; }
-    .st-tag { background: #dce3ec; color: #475569; font-size: 10px; font-weight: 600; padding: 2px 6px; border-radius: 6px; }
-    .st-tag.ign { background: #fef2f2; color: #dc2626; }
-
-    .cat-chip {
-      background: var(--pill);
-      border: 1px solid #cbd5e1;
-      color: #334155;
-      font-size: 10.5px;
-      padding: 2px 8px;
-      border-radius: 8px;
-      cursor: pointer;
-      white-space: nowrap;
-      max-width: 135px;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      line-height: 1.25;
-    }
-    .cat-chip.assigned { background: #eff6ff; border-color: #bfdbfe; color: #1d4ed8; font-weight: 500; }
-
-    /* Yellow Highlighted Roman Urdu Summary & Interactive AI Chat Box */
-    .ru-summary-box {
-      background: #fef9c3;
-      border: 1px solid #fde047;
-      border-left: 4px solid #eab308;
-      border-radius: 10px;
-      padding: 11px 14px;
-      margin-bottom: 10px;
-      box-shadow: 0 1px 3px rgba(202, 138, 4, 0.08);
-    }
-    .ru-summary-hdr {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 6px;
-    }
-    .ru-summary-badge {
-      font-size: 11px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.4px;
-      color: #854d0e;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-    }
-    .ru-regen-btn {
-      background: #fef08a;
-      border: 1px solid #facc15;
-      color: #713f12;
-      font-size: 11px;
-      font-weight: 600;
-      padding: 2px 8px;
-      border-radius: 10px;
-      cursor: pointer;
-    }
-    .ru-regen-btn:hover { background: #fde047; }
-    .ru-summary-text {
-      font-size: 13.5px;
-      line-height: 1.6;
-      color: #422006;
-      font-weight: 500;
-      white-space: pre-line;
-      word-break: break-word;
-    }
-
-    /* Interactive AI Chat inside AI Section */
-    .ai-chat-wrap {
-      margin-top: 10px;
-      padding-top: 10px;
-      border-top: 1px dashed #eab308;
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
-    }
-    .ai-quick-row { display: flex; gap: 5px; flex-wrap: wrap; }
-    .ai-qchip {
-      background: #fef08a;
-      border: 1px solid #facc15;
-      color: #713f12;
-      font-size: 11px;
-      font-weight: 600;
-      padding: 3px 9px;
-      border-radius: 12px;
-      cursor: pointer;
-    }
-    .ai-qchip:hover { background: #fde047; }
-    .ai-chat-log {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      max-height: 220px;
-      overflow-y: auto;
-    }
-    .ai-msg {
-      padding: 7px 10px;
-      border-radius: 8px;
-      font-size: 12.5px;
-      line-height: 1.5;
-      white-space: pre-line;
-      word-break: break-word;
-    }
-    .ai-msg.user {
-      background: #fef08a;
-      color: #422006;
-      font-weight: 600;
-      align-self: flex-end;
-      max-width: 88%;
-    }
-    .ai-msg.bot {
-      background: #ffffff;
-      border: 1px solid #fde047;
-      color: #1e293b;
-      align-self: flex-start;
-      max-width: 96%;
-    }
-    .ai-chat-form { display: flex; gap: 6px; align-items: center; }
-    .ai-chat-input {
-      flex: 1;
-      background: #ffffff !important;
-      border: 1px solid #eab308 !important;
-      border-radius: 16px !important;
-      padding: 6px 11px !important;
-      font-size: 12.5px !important;
-      color: #0f172a !important;
-    }
-    .ai-send-btn {
-      background: #ca8a04;
-      color: #fff;
-      border: none;
-      border-radius: 16px;
-      padding: 6px 13px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-    .ai-send-btn:hover { background: #a16207; }
-    .ai-send-btn:disabled { opacity: 0.6; cursor: wait; }
-
-    .pv-header { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; padding-bottom: 8px; border-bottom: 1px solid var(--border); margin-bottom: 10px; }
-    .pv-source-badge { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; color: var(--accent); cursor: pointer; }
-    .pv-source-badge:hover { text-decoration: underline; }
-    .pv-main-title { font-size: 16.5px; font-weight: 700; line-height: 1.36; color: var(--text); margin-bottom: 5px; word-break: break-word; }
-    .pv-meta { font-size: 11.5px; color: var(--muted); margin-bottom: 10px; }
-    .pv-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
-    .pv-hero-img { width: 100%; max-height: 240px; object-fit: cover; border-radius: 10px; margin-bottom: 10px; border: 1px solid var(--border); }
-
-    .reader-card {
-      background: var(--surface-alt);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 14px 16px;
-      margin-bottom: 10px;
-    }
-    .reader-card-hdr {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-      padding-bottom: 8px;
-      margin-bottom: 10px;
-      border-bottom: 1px solid var(--border);
-      font-size: 11.5px;
-      color: var(--muted);
-    }
-    .reader-body {
-      font-size: 14px;
-      line-height: 1.72;
-      color: #1e293b;
-      white-space: pre-line;
-      word-break: break-word;
-    }
-
-    .embed-wrap {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      margin-top: 2px;
-      flex: 1;
-    }
-    .embed-note {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 11px;
-      color: var(--muted);
-      background: var(--surface-alt);
-      padding: 5px 10px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-    }
-    .embed-frame {
-      width: 100%;
-      min-height: 520px;
-      height: 64vh;
-      border: 1px solid #cbd5e1;
-      border-radius: 10px;
-      background: #ffffff;
-    }
-
-    .empty { text-align: center; padding: 36px 16px; color: var(--muted); font-size: 13px; grid-column: 1 / -1; }
-
-    /* Modals & Mobile Sheets with Sticky Header */
-    .modal-bg { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); z-index: 50; display: none; align-items: flex-end; justify-content: center; }
-    .modal-bg.open { display: flex; }
-    @media (min-width: 640px) {
-      .modal-bg { align-items: center; padding: 16px; }
-      .sheet { border-radius: 16px !important; max-height: 88vh !important; }
-    }
-    .sheet {
-      background: var(--surface);
-      width: 100%;
-      max-width: 620px;
-      max-height: 92dvh;
-      border-radius: 18px 18px 0 0;
-      padding: 0 16px 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      border: 1px solid var(--border);
-      box-shadow: 0 20px 35px rgba(15, 23, 42, 0.2);
-      overflow-y: auto;
-    }
-    .sheet-hdr {
-      position: sticky;
-      top: 0;
-      z-index: 15;
-      background: var(--surface);
-      padding: 12px 0 10px;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      flex-shrink: 0;
-    }
-    .sheet-title { font-size: 15px; font-weight: 700; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
-    .hdr-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
-    .close-btn {
-      background: #f1f5f9;
-      border: 1px solid #cbd5e1;
-      color: #0f172a;
-      width: 32px;
-      height: 32px;
-      border-radius: 50%;
-      font-size: 15px;
-      font-weight: 700;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-    .close-btn:hover { background: #e2e8f0; }
-
-    /* Mobile Swipe Action Toast */
-    .swipe-toast {
-      position: fixed;
-      bottom: 24px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: #0f172a;
-      color: #ffffff;
-      font-size: 12.5px;
-      font-weight: 600;
-      padding: 9px 18px;
-      border-radius: 999px;
-      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.28);
-      z-index: 90;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.18s ease;
-    }
-    .swipe-toast.show { opacity: 1; }
-
-    .field-lbl { font-size: 11px; font-weight: 600; color: var(--muted); margin-bottom: 3px; display: block; }
-    .cat-grid { display: flex; flex-wrap: wrap; gap: 7px; max-height: 150px; overflow-y: auto; }
-    .cat-option { background: var(--pill); border: 1px solid #cbd5e1; color: var(--text); padding: 5px 12px; border-radius: 18px; font-size: 12.5px; cursor: pointer; }
-    .cat-option.selected { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
-
-    .row-flex { display: flex; gap: 8px; align-items: center; }
-    .save-btn { background: var(--accent); color: #fff; border: none; padding: 8px 14px; border-radius: 20px; font-weight: 600; font-size: 12.5px; cursor: pointer; white-space: nowrap; }
-    .save-btn:hover { background: #1d4ed8; }
-
-    .dup-warn { background: #fffbeb; border: 1px solid #fcd34d; color: #92400e; font-size: 12px; padding: 7px 11px; border-radius: 10px; display: none; line-height: 1.35; }
-    .ch-list { overflow-y: auto; display: flex; flex-direction: column; gap: 7px; }
-    .ch-item { display: flex; justify-content: space-between; align-items: center; background: var(--surface-alt); border: 1px solid var(--border); padding: 9px 12px; border-radius: 10px; gap: 8px; }
-    .ch-name-btn { flex: 1; text-align: left; background: none; border: none; color: var(--text); cursor: pointer; min-width: 0; }
-    .ch-title-txt { font-size: 13px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .ch-sub-txt { font-size: 11px; color: var(--muted); margin-top: 2px; }
-    .add-panel { background: var(--surface-alt); border: 1px solid var(--border); border-radius: 12px; padding: 10px; display: none; flex-direction: column; gap: 8px; }
-    .add-panel.open { display: flex; }
-    .preview-box { background: var(--surface-alt); border: 1px solid var(--border); border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 6px; }
-    .pv-item { display: flex; flex-direction: column; gap: 2px; text-decoration: none; color: var(--text); padding: 5px 0; border-bottom: 1px solid var(--border); }
-    .pv-item:last-child { border-bottom: none; }
-    .pv-title { font-size: 12.5px; line-height: 1.32; }
+    /* Undo Toast */
+    .toast { position:fixed; bottom:18px; left:50%; transform:translateX(-50%); background:#262626; border:1px solid #444; color:#fff; padding:9px 14px; border-radius:22px; font-size:12.5px; display:none; align-items:center; gap:12px; z-index:90; box-shadow:0 8px 24px rgba(0,0,0,0.6); white-space:nowrap; }
+    .toast.show { display:flex; }
+    .toast-undo { background:none; border:none; color:#ffd166; font-weight:700; font-size:12.5px; cursor:pointer; }
   </style>
 </head>
 <body>
   <header>
     <div class="top-bar">
       <div class="title-area">
-        <h1>Site Feed</h1>
+        <h1>My Feed</h1>
         <div class="meta-row">
           <span class="meta" id="metaText">Loading...</span>
           <button class="upd-btn" id="manualUpdBtn" onclick="triggerUpdate()">↻ Update</button>
@@ -829,746 +128,171 @@
       </div>
       <div class="hdr-actions">
         <button class="hdr-btn" id="syncBtn" onclick="syncAll(false)">Sync</button>
-        <button class="hdr-btn" id="openManagerBtn">Sites</button>
+        <button class="hdr-btn" id="openManagerBtn">Channels</button>
       </div>
     </div>
 
     <div class="toolbar-row">
       <div class="search-wrap">
-        <input type="search" id="searchInput" placeholder="Search post, keyword, or website..." />
+        <input type="search" id="searchInput" placeholder="Search video or channel..." />
       </div>
-      <div class="site-drop-wrap">
-        <select id="siteFilterSelect" class="cat-select" title="Filter by specific website"></select>
+      <div class="ch-drop-wrap">
+        <select id="channelFilterSelect" class="cat-select" title="Filter by specific channel"></select>
       </div>
-      <div class="filter-row">
-        <div class="view-switch" title="Feedly Layout View">
-          <button type="button" class="view-opt active" data-vmode="magazine">☰ Magazine</button>
-          <button type="button" class="view-opt" data-vmode="cards">⊞ Cards</button>
-          <button type="button" class="view-opt" data-vmode="title">≡ Title</button>
-        </div>
-        <button class="toggle-btn active" id="postsToggle">Posts</button>
-        <button class="toggle-btn active" id="pdfsToggle">PDFs</button>
-        <button class="toggle-btn" id="todayToggle">Today</button>
-        <button class="toggle-btn active" id="autoPreviewToggle" title="PDFs aur Reader view automatic kholein">Auto Preview</button>
-        <button class="toggle-btn active" id="watchedToggle">Hide Read</button>
-        <button class="toggle-btn active" id="ignoredToggle">Hide Ignored</button>
-        <button class="toggle-btn mark-all" onclick="markCurrentViewRead()">✓ Mark All</button>
-      </div>
+    </div>
+
+    <div class="filter-row">
+      <button class="toggle-btn active" id="videosToggle">Videos</button>
+      <button class="toggle-btn" id="shortsToggle">Shorts</button>
+      <button class="toggle-btn wl-btn-top" id="watchLaterToggle">Watch Later (0)</button>
+      <button class="toggle-btn active" id="watchedToggle">Hide Watched</button>
+      <button class="toggle-btn active" id="ignoredToggle">Hide Ignored</button>
+      <button class="toggle-btn mark-all" id="markAllViewBtn" onclick="markCurrentViewWatched()">✓ Mark All</button>
     </div>
 
     <div class="tabs" id="categoryTabs"></div>
-    <div class="sub-tabs" id="siteSubTabs"></div>
+    <div class="sub-tabs" id="channelSubTabs"></div>
   </header>
+  <main class="grid" id="videoList"></main>
 
-  <!-- 2-Pane Split Workspace with Draggable Divider -->
-  <div class="workspace" id="mainWorkspace">
-    <aside class="list-pane view-magazine" id="postList"></aside>
-    <div class="split-divider" id="splitDivider" title="Drag karke panel ka size chhota-bada karein"></div>
-    <main class="preview-pane" id="desktopPreviewPane">
-      <div class="empty" style="margin:auto;">Left panel se kisi bhi post par click karke yahan padhein.</div>
-    </main>
+  <div class="toast" id="undoToast">
+    <span id="toastMsg">Done</span>
+    <button class="toast-undo" onclick="triggerUndo()">UNDO</button>
   </div>
 
-  <!-- Mobile Post Reading Sheet (< 820px) with Sticky Header -->
-  <div class="modal-bg" id="detailModal" style="z-index:65;" onclick="if(event.target===this)closeDetail()">
+  <!-- Channel Picker / Edit Modal -->
+  <div class="modal-bg" id="pickerModal" style="z-index:65;">
     <div class="sheet">
       <div class="sheet-hdr">
-        <button class="hdr-btn" onclick="closeDetail()" style="padding:4px 10px;">← Back</button>
-        <span class="sheet-title" id="detailSourceName" style="text-align:center;">Post Preview</span>
-        <button class="close-btn" onclick="closeDetail()" aria-label="Close">✕</button>
-      </div>
-      <div id="mobilePreviewBody"></div>
-    </div>
-  </div>
-
-  <!-- Edit Website Sheet -->
-  <div class="modal-bg" id="pickerModal" style="z-index:60;" onclick="if(event.target===this)closePicker()">
-    <div class="sheet">
-      <div class="sheet-hdr">
-        <span class="sheet-title" id="pickerSiteName">Edit Website</span>
+        <span class="sheet-title" id="pickerChannelName">Channel</span>
         <div class="hdr-actions">
-          <button class="hdr-btn" onclick="filterToEditingSite()">View Posts</button>
-          <a class="hdr-btn" id="siteExternalLink" href="#" target="_blank" rel="noopener">Visit ↗</a>
-          <button class="del-btn" id="deleteSiteBtn">Delete</button>
+          <button class="hdr-btn primary" onclick="filterToEditingChannel()">View Videos</button>
+          <a class="hdr-btn" id="ytExternalLink" href="#" target="_blank" rel="noopener">YouTube ↗</a>
+          <button class="del-btn" id="deleteChBtn">Delete</button>
           <button class="close-btn" onclick="closePicker()">✕</button>
         </div>
       </div>
-
-      <button class="hdr-btn ok" id="markSiteReadBtn" style="width:100%;justify-content:center;padding:7px;" onclick="markSiteRead()">✓ Mark All Read</button>
-
-      <div>
-        <span class="field-lbl">Website Name</span>
-        <input type="text" id="editSiteNameInput" placeholder="Website ka naam..." />
-      </div>
-
-      <div>
-        <span class="field-lbl">Website / RSS URL</span>
-        <input type="text" id="editSiteUrlInput" placeholder="https://..." />
-      </div>
-
       <div class="row-flex">
-        <div style="flex:1;">
-          <span class="field-lbl">Parser Type</span>
-          <select id="editSiteParserSelect" class="cat-select">
-            <option value="HTML">HTML (Webpage)</option>
-            <option value="RSS">RSS / XML / PubMed</option>
-          </select>
-        </div>
-        <div style="flex:1.3;">
-          <span class="field-lbl">Keyword Filter (optional)</span>
-          <input type="text" id="editSiteKeywordInput" placeholder="e.g. clinical|CAR-T" />
-        </div>
+        <input type="text" id="renameChInput" placeholder="Channel ka naya naam..." />
+        <button class="hdr-btn ok" onclick="saveRenamedChannel()">Rename</button>
       </div>
-
-      <div>
-        <span class="field-lbl">Category (select ya nayi likhein)</span>
-        <div class="row-flex" style="margin-bottom:7px;">
-          <input type="text" id="newCatInput" placeholder="Category name..." />
-          <button class="save-btn" onclick="saveEditedSite()">Save Changes</button>
-        </div>
-        <div class="cat-grid" id="pickerOptions"></div>
+      <button class="hdr-btn ok" id="markChReadBtn" style="width:100%;text-align:center;padding:8px;" onclick="markChannelWatched()">✓ Mark All Watched</button>
+      <div class="preview-box" id="previewVideosList"></div>
+      <div class="row-flex">
+        <input type="text" id="newCatInput" placeholder="Nayi category likhein (e.g. Islam, Tech)..." />
+        <button class="save-btn" onclick="saveNewCat()">Add</button>
       </div>
-
-      <div class="preview-box" id="previewPostsList"></div>
+      <div class="cat-grid" id="pickerOptions"></div>
     </div>
   </div>
 
-  <!-- Rename Category Modal -->
-  <div class="modal-bg" id="renameCatModal" style="z-index:70;" onclick="if(event.target===this)closeRenameCat()">
-    <div class="sheet" style="max-width:440px;">
-      <div class="sheet-hdr">
-        <span class="sheet-title">Rename Category</span>
-        <button class="close-btn" onclick="closeRenameCat()">✕</button>
-      </div>
-      <div>
-        <span class="field-lbl">Purani Category</span>
-        <select id="renameCatOldSelect" class="cat-select"></select>
-      </div>
-      <div>
-        <span class="field-lbl">Naya Category Name</span>
-        <input type="text" id="renameCatNewInput" placeholder="Naya naam likhein..." />
-      </div>
-      <button class="save-btn" style="width:100%;" onclick="applyCategoryRename()">Rename Category</button>
-    </div>
-  </div>
-
-  <!-- All Sites Manager Modal -->
-  <div class="modal-bg" id="managerModal" onclick="if(event.target===this)closeManager()">
+  <!-- Channels Manager Modal -->
+  <div class="modal-bg" id="managerModal">
     <div class="sheet" style="height:86vh;">
       <div class="sheet-hdr">
-        <span class="sheet-title" id="managerTitle">Sites</span>
+        <span class="sheet-title" id="managerTitle">Channels</span>
         <div class="hdr-actions">
-          <button class="hdr-btn ai-btn" onclick="setupGeminiApiKey()" title="Optional free Gemini key for AI Roman Urdu summaries & chat">✦ AI Key</button>
-          <button class="hdr-btn" onclick="openRenameCatModal()">✎ Rename Cat</button>
+          <button class="hdr-btn" onclick="openCatManager()">Categories</button>
           <button class="save-btn" onclick="toggleAddBox()">+ Add</button>
           <button class="close-btn" onclick="closeManager()">✕</button>
         </div>
       </div>
-      <div class="add-panel" id="addSiteBox">
-        <input type="text" id="addUrlInput" placeholder="Website ya RSS URL paste karein (https://...)..." />
+
+      <div class="add-panel" id="addChannelBox">
+        <input type="text" id="addUrlInput" placeholder="YouTube Channel Link ya @handle paste karein..." />
         <div class="dup-warn" id="dupWarnBox"></div>
         <div class="row-flex">
-          <input type="text" id="addNameInput" placeholder="Site Name (auto)" style="flex:1.15;" />
+          <input type="text" id="addNameInput" placeholder="Channel Name (auto)" style="flex:1.15;" />
           <select id="addCatSelect" class="cat-select" style="flex:1;"></select>
-        </div>
-        <div class="row-flex">
-          <select id="addParserSelect" class="cat-select" style="flex:1;">
-            <option value="HTML">HTML (Webpage)</option>
-            <option value="RSS">RSS / XML / PubMed</option>
-          </select>
-          <input type="text" id="addKeywordInput" placeholder="Keyword filter (optional)" style="flex:1.2;" />
         </div>
         <div class="row-flex" id="addNewCatRow" style="display:none;">
           <input type="text" id="addNewCatInput" placeholder="Nayi category ka naam likhein..." />
         </div>
-        <button class="save-btn" id="addSaveBtn" style="width:100%;" onclick="addNewSite()">Save Site</button>
+        <button class="save-btn" id="addSaveBtn" style="width:100%;" onclick="addNewChannel()">Save Channel</button>
       </div>
+
       <div class="row-flex">
-        <input type="search" id="siteSearchInput" placeholder="Search website..." />
-        <button class="toggle-btn" id="sortSiteBtn">Sort: A-Z</button>
+        <input type="search" id="chSearchInput" placeholder="Search channel..." />
+        <button class="toggle-btn" id="sortChBtn">Sort: A-Z</button>
         <button class="toggle-btn" id="onlyUncatBtn">Uncat</button>
-        <button class="toggle-btn" id="onlyZeroBtn">0 Posts</button>
       </div>
-      <div class="ch-list" id="allSitesList"></div>
+      <div class="ch-list" id="allChannelsList"></div>
     </div>
   </div>
 
-  <!-- Mobile Swipe Action Toast -->
-  <div class="swipe-toast" id="swipeToast"></div>
+  <!-- Simple Category Manager Modal -->
+  <div class="modal-bg" id="catManagerModal" style="z-index:60;">
+    <div class="sheet" style="height:86vh;">
+      <!-- View 1: All Categories List -->
+      <div id="catListView" style="display:flex;flex-direction:column;gap:11px;height:100%;">
+        <div class="sheet-hdr">
+          <span class="sheet-title">Manage Categories</span>
+          <button class="close-btn" onclick="closeCatManager()">✕</button>
+        </div>
+        <div class="row-flex">
+          <input type="text" id="createCatInput" placeholder="Nayi category banayein..." />
+          <button class="save-btn" onclick="createNewCategory()">+ Create</button>
+        </div>
+        <div class="ch-list" id="categoryManagerList"></div>
+      </div>
+
+      <!-- View 2: Single Category Details -->
+      <div id="catDetailView" style="display:none;flex-direction:column;gap:10px;height:100%;">
+        <div class="sheet-hdr">
+          <div class="row-flex" style="min-width:0;flex:1;">
+            <button class="hdr-btn" onclick="showCatListView()">← Back</button>
+            <span class="sheet-title" id="catDetailTitle">Category</span>
+          </div>
+          <div class="hdr-actions">
+            <button class="del-btn" onclick="deleteManagedCategory()">Delete</button>
+            <button class="close-btn" onclick="closeCatManager()">✕</button>
+          </div>
+        </div>
+
+        <div class="row-flex">
+          <input type="text" id="catDetailRenameInput" placeholder="Category ka naya naam..." />
+          <button class="hdr-btn ok" onclick="renameManagedCategory()">Rename</button>
+        </div>
+
+        <div class="add-panel open" style="gap:6px;">
+          <input type="search" id="addChToCatSearch" placeholder="+ Is category me channel add karne ke liye search karein..." />
+          <div class="suggest-list" id="addChToCatResults"></div>
+        </div>
+
+        <div class="row-flex">
+          <input type="search" id="catChFilterInput" placeholder="Is category ke channels filter karein..." />
+          <button class="toggle-btn" id="catDetailSortBtn">Sort: A-Z</button>
+        </div>
+
+        <div class="ch-list" id="catDetailChannelsList"></div>
+      </div>
+    </div>
+  </div>
 
   <script>
-    const CAT_KEY = "st_custom_categories_v1", ADD_KEY = "st_added_sources_v1", DEL_KEY = "st_deleted_sources_v1", READ_KEY = "st_read_v1", IGN_KEY = "st_ignored_v1", SAVED_KEY = "st_saved_v1", REN_SITE_KEY = "st_site_renames_v1", REN_CAT_KEY = "st_cat_renames_v1", TOK_KEY = "st_gh_token_v1", GEM_KEY = "st_gemini_api_key_v1", SUM_CACHE_KEY = "st_ru_summaries_v2", PREF_KEY = "st_prefs_v3", SPLIT_KEY = "st_split_width_v1";
-    const REPO_API = "https://api.github.com/repos/Ansaridata/Website-Track";
-
+    const CAT_KEY = "yt_custom_categories_v1", CAT_LIST_KEY = "yt_custom_cat_list_v1", NAME_KEY = "yt_custom_names_v1", ADD_KEY = "yt_added_channels_v1", DEL_KEY = "yt_deleted_channels_v1", WATCH_KEY = "yt_watched_v1", IGN_KEY = "yt_ignored_v1", WL_KEY = "yt_watch_later_v1", TOK_KEY = "yt_gh_token_v1", PREF_KEY = "yt_prefs_v1";
+    const REPO_API = "https://api.github.com/repos/Ansaridata/yt-feeds";
     let customCats = JSON.parse(localStorage.getItem(CAT_KEY) || "{}");
-    let addedSites = JSON.parse(localStorage.getItem(ADD_KEY) || "[]");
-    let deletedSites = JSON.parse(localStorage.getItem(DEL_KEY) || "{}");
-    let readMap = JSON.parse(localStorage.getItem(READ_KEY) || "{}");
+    let customCatList = JSON.parse(localStorage.getItem(CAT_LIST_KEY) || "[]");
+    let customNames = JSON.parse(localStorage.getItem(NAME_KEY) || "{}");
+    let addedChs = JSON.parse(localStorage.getItem(ADD_KEY) || "[]");
+    let deletedChs = JSON.parse(localStorage.getItem(DEL_KEY) || "{}");
+    let watchedMap = JSON.parse(localStorage.getItem(WATCH_KEY) || "{}");
     let ignoredMap = JSON.parse(localStorage.getItem(IGN_KEY) || "{}");
-    let savedMap = JSON.parse(localStorage.getItem(SAVED_KEY) || "{}");
-    let siteRenames = JSON.parse(localStorage.getItem(REN_SITE_KEY) || "{}");
-    let catRenames = JSON.parse(localStorage.getItem(REN_CAT_KEY) || "{}");
-    let ruSummaryCache = JSON.parse(localStorage.getItem(SUM_CACHE_KEY) || "{}");
-    let prefs = JSON.parse(localStorage.getItem(PREF_KEY) || "null") || { showPosts: true, showPdfs: true, autoPreview: true, hideRead: true, hideIgnored: true, viewMode: "magazine" };
-
-    let allItems = [], jsonSources = [], lastPostMap = {}, itemCatMap = {}, readerTextCache = {}, loadingReaderIds = new Set(), syncTimer = null, summarizingIds = new Set(), openSummaryIds = new Set(), aiChatHistory = {}, chattingIds = new Set();
-    let selectedTab = "All", selectedSite = "ALL", showPosts = prefs.showPosts !== false, showPdfs = prefs.showPdfs !== false, autoPreview = prefs.autoPreview !== false, onlyToday = false, hideRead = prefs.hideRead !== false, hideIgnored = prefs.hideIgnored !== false, viewMode = prefs.viewMode || "magazine";
-    let activeItemId = null, editingSite = null, matchedExisting = null, filterUncatOnly = false, filterZeroOnly = false, sortMode = "az", toastTimer = null;
-
-    function showSwipeToast(msg) {
-      const el = document.getElementById("swipeToast");
-      if (!el) return;
-      el.textContent = msg;
-      el.classList.add("show");
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.remove("show"), 1900);
-    }
+    let watchLaterMap = JSON.parse(localStorage.getItem(WL_KEY) || "{}");
+    let prefs = JSON.parse(localStorage.getItem(PREF_KEY) || "null") || { showVideos: true, showShorts: false, hideWatched: true, hideIgnored: true };
+    let allVideos = [], csvChannels = [], lastUploadMap = {}, videoCatMap = {}, syncTimer = null, nameLookupTimer = null, toastTimer = null, undoAction = null;
+    let selectedTab = "All", selectedChannel = "ALL", showVideos = prefs.showVideos !== false, showShorts = Boolean(prefs.showShorts), hideWatched = prefs.hideWatched !== false, hideIgnored = prefs.hideIgnored !== false, onlyWatchLater = false, editingChannel = null, matchedExisting = null, filterUncatOnly = false, sortMode = "az";
+    let managedCategory = null, catDetailSortMode = "az", justSwiped = false;
 
     function savePrefs() {
-      localStorage.setItem(PREF_KEY, JSON.stringify({ showPosts, showPdfs, autoPreview, hideRead, hideIgnored, viewMode }));
+      localStorage.setItem(PREF_KEY, JSON.stringify({ showVideos, showShorts, hideWatched, hideIgnored }));
     }
-
-    /* ================= FEEDLY VIEW MODE SWITCHER ================= */
-    const listPaneEl = document.getElementById("postList");
-    function applyViewMode(mode) {
-      viewMode = ["magazine", "cards", "title"].includes(mode) ? mode : "magazine";
-      listPaneEl.classList.remove("view-magazine", "view-cards", "view-title");
-      listPaneEl.classList.add("view-" + viewMode);
-      document.querySelectorAll(".view-opt").forEach(btn => {
-        btn.classList.toggle("active", btn.dataset.vmode === viewMode);
-      });
-      savePrefs();
-    }
-    applyViewMode(viewMode);
-
-    document.querySelectorAll(".view-opt").forEach(btn => {
-      btn.addEventListener("click", () => applyViewMode(btn.dataset.vmode));
-    });
-
-    /* ================= GMAIL-STYLE TOUCH SWIPE (LEFT = IGNORE, RIGHT = READ LATER) ================= */
-    let swipeState = null;
-
-    listPaneEl.addEventListener("touchstart", e => {
-      if (e.touches.length !== 1) return;
-      const card = e.target.closest(".card[data-id]");
-      if (!card) return;
-      const shell = card.closest(".swipe-shell");
-      swipeState = {
-        card,
-        shell,
-        bg: shell ? shell.querySelector(".swipe-bg") : null,
-        id: card.dataset.id,
-        startX: e.touches[0].clientX,
-        startY: e.touches[0].clientY,
-        dx: 0,
-        locked: false,
-        cancelled: false,
-        vibrated: false
-      };
-      card.style.transition = "none";
-    }, { passive: true });
-
-    listPaneEl.addEventListener("touchmove", e => {
-      if (!swipeState || swipeState.cancelled) return;
-      const dx = e.touches[0].clientX - swipeState.startX;
-      const dy = e.touches[0].clientY - swipeState.startY;
-
-      if (!swipeState.locked) {
-        if (Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx)) {
-          swipeState.cancelled = true;
-          return;
-        }
-        if (Math.abs(dx) > 12) {
-          swipeState.locked = true;
-        } else {
-          return;
-        }
-      }
-
-      if (e.cancelable) e.preventDefault();
-      swipeState.dx = Math.max(-150, Math.min(150, dx));
-      swipeState.card.style.transform = `translateX(${swipeState.dx}px)`;
-
-      if (!swipeState.vibrated && Math.abs(swipeState.dx) >= 72) {
-        swipeState.vibrated = true;
-        if (navigator.vibrate) navigator.vibrate(18);
-      }
-
-      if (swipeState.bg) {
-        swipeState.bg.classList.toggle("swiping-right", swipeState.dx > 18);
-        swipeState.bg.classList.toggle("swiping-left", swipeState.dx < -18);
-      }
-    }, { passive: false });
-
-    listPaneEl.addEventListener("touchend", () => {
-      if (!swipeState) return;
-      const { card, bg, id, dx, locked, cancelled } = swipeState;
-      swipeState = null;
-
-      if (cancelled || !locked) {
-        card.style.transition = "transform 0.18s ease";
-        card.style.transform = "";
-        if (bg) bg.classList.remove("swiping-right", "swiping-left");
-        return;
-      }
-
-      const it = getAllCombinedItems().find(x => x.id === id);
-      if (!it) {
-        card.style.transform = "";
-        return;
-      }
-
-      if (dx <= -72) {
-        // Left swipe -> Gmail-style slide out & Ignore
-        card.style.transition = "transform 0.18s ease-out";
-        card.style.transform = "translateX(-105%)";
-        setTimeout(() => {
-          toggleIgnored(it);
-          showSwipeToast(isIgnored(it) ? "✕ Ignored" : "Restored");
-        }, 160);
-      } else if (dx >= 72) {
-        // Right swipe -> Gmail-style bounce back & Read Later
-        card.style.transition = "transform 0.2s cubic-bezier(0.22, 1, 0.36, 1)";
-        card.style.transform = "";
-        if (bg) bg.classList.remove("swiping-right", "swiping-left");
-        toggleSaved(it);
-        showSwipeToast(isSaved(it) ? "★ Saved to Read Later" : "Removed from Read Later");
-      } else {
-        card.style.transition = "transform 0.18s ease";
-        card.style.transform = "";
-        if (bg) bg.classList.remove("swiping-right", "swiping-left");
-      }
-    });
-
-    /* ================= RESIZABLE SPLIT DIVIDER ================= */
-    const dividerEl = document.getElementById("splitDivider");
-    const workspaceEl = document.getElementById("mainWorkspace");
-
-    const savedSplitW = parseInt(localStorage.getItem(SPLIT_KEY) || "0", 10);
-    if (savedSplitW >= 260 && savedSplitW <= 900 && window.innerWidth >= 820) {
-      listPaneEl.style.width = savedSplitW + "px";
-    }
-
-    let isDraggingSplit = false;
-    dividerEl.addEventListener("mousedown", e => {
-      if (window.innerWidth < 820) return;
-      isDraggingSplit = true;
-      dividerEl.classList.add("dragging");
-      document.body.style.cursor = "col-resize";
-      document.querySelectorAll("iframe").forEach(f => { f.style.pointerEvents = "none"; });
-      e.preventDefault();
-    });
-
-    document.addEventListener("mousemove", e => {
-      if (!isDraggingSplit) return;
-      const rect = workspaceEl.getBoundingClientRect();
-      const maxW = Math.max(300, rect.width - 280);
-      const newW = Math.min(Math.max(260, e.clientX - rect.left), maxW);
-      listPaneEl.style.width = newW + "px";
-    });
-
-    document.addEventListener("mouseup", () => {
-      if (!isDraggingSplit) return;
-      isDraggingSplit = false;
-      dividerEl.classList.remove("dragging");
-      document.body.style.cursor = "";
-      document.querySelectorAll("iframe").forEach(f => { f.style.pointerEvents = ""; });
-      const w = parseInt(listPaneEl.style.width, 10);
-      if (w) localStorage.setItem(SPLIT_KEY, String(w));
-    });
 
     const esc = s => String(s || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
-    const cleanTitle = t => String(t || "").replace(/^\d{1,3}[.)]?\s+(?=Advertisement|Notice|Circular|Notification|Recruitment|Vacancy|Tender|Corrigendum|Result|Order)/i, "").trim();
-    const isPdfItem = it => /\.pdf(?:[?#].*)?$/i.test(it.link || "");
-    const itemKey = it => it.link || it.id;
-    const isRead = it => Boolean(readMap[it.link] || readMap[it.id]);
-    const isIgnored = it => Boolean(ignoredMap[it.link] || ignoredMap[it.id]);
-    const isSaved = it => Boolean(savedMap[it.link] || savedMap[it.id]);
-
-    function getCleanSnippet(it) {
-      const title = cleanTitle(it.title || "");
-      let raw = String(it.summary || "")
-        .replace(/^(Table Row Details:|Direct PDF notice detected on.*|Extracted from.*|Published on.*)\s*/i, "")
-        .replace(/\(Fetched via Google News index for.*?\)/gi, "")
-        .replace(/\s+/g, " ")
-        .trim();
-      if (!raw || raw.toLowerCase() === title.toLowerCase() || raw.length < 18) {
-        return `Latest ${isPdfItem(it) ? "PDF document" : "update"} published on ${it.source || "portal"} (${getCategory(it.source, it.category)}).`;
-      }
-      if (raw.toLowerCase().startsWith(title.toLowerCase())) {
-        raw = raw.slice(title.length).replace(/^[\s\-:|–—]+/, "").trim();
-      }
-      return raw || title;
-    }
-
-    function resolveSiteName(name) {
-      let cur = String(name || "").trim();
-      const seen = new Set();
-      while (cur && siteRenames[cur.toLowerCase()] && !seen.has(cur.toLowerCase())) {
-        seen.add(cur.toLowerCase());
-        cur = siteRenames[cur.toLowerCase()];
-      }
-      return cur;
-    }
-
-    function resolveCatName(cat) {
-      let cur = String(cat || "").trim();
-      const seen = new Set();
-      while (cur && catRenames[cur] && !seen.has(cur)) {
-        seen.add(cur);
-        cur = catRenames[cur];
-      }
-      return cur || "Uncategorized";
-    }
-
-    function getCategory(srcName, fb = "Uncategorized") {
-      const resolvedSrc = resolveSiteName(srcName);
-      const raw = customCats[resolvedSrc] || customCats[resolvedSrc.toLowerCase()] || fb || itemCatMap[resolvedSrc.toLowerCase()] || "Uncategorized";
-      return resolveCatName(raw);
-    }
-
-    const isDeleted = srcName => Boolean(deletedSites[(srcName || "").toLowerCase()]);
-
-    const ICON_RE = /(?:^|\/|_|-)(?:pdf|icon|logo|download|spacer|arrow|bullet|doc|file|new\.gif|gstatic|googleusercontent)(?:[_.-]|$)|\.ico(?:$|\?)|\.svg(?:$|\?)|pdf[_-]?icon/i;
-    function validThumb(url) {
-      const u = String(url || "").trim();
-      return /^https?:\/\//i.test(u) && !ICON_RE.test(u) ? u : "";
-    }
-
-    const PALETTES = [
-      { bg: "#eff6ff", fg: "#1d4ed8" },
-      { bg: "#f0fdf4", fg: "#15803d" },
-      { bg: "#fefce8", fg: "#a16207" },
-      { bg: "#fdf2f8", fg: "#be185d" },
-      { bg: "#f5f3ff", fg: "#6d28d9" },
-      { bg: "#ecfeff", fg: "#0e7490" }
-    ];
-
-    function buildCardThumbHTML(it) {
-      const thumb = validThumb(it.imageUrl);
-      const pdf = isPdfItem(it);
-      const words = String(it.source || "WEB").replace(/[^a-zA-Z0-9 ]/g, "").trim().split(/\s+/);
-      const initials = (words.length >= 2 ? words[0][0] + words[1][0] : (words[0] || "WB").slice(0, 3)).toUpperCase();
-      let hash = 0;
-      for (let i = 0; i < (it.source || "").length; i++) hash = ((hash << 5) - hash) + it.source.charCodeAt(i);
-      const pal = PALETTES[Math.abs(hash) % PALETTES.length];
-      const badgeBg = pdf ? "#fef2f2" : pal.bg;
-      const badgeFg = pdf ? "#b91c1c" : pal.fg;
-      const typeLabel = pdf ? "PDF" : "POST";
-
-      const fallback = `<div class="thumb-fallback" style="background:${badgeBg};color:${badgeFg};">
-        <span class="tf-code">${esc(initials)}</span>
-        <span class="tf-type">${typeLabel}</span>
-      </div>`;
-
-      if (!thumb) {
-        return `<div class="thumb-wrap">${fallback}</div>`;
-      }
-      return `<div class="thumb-wrap">
-        <img src="${esc(thumb)}" loading="lazy" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" />
-        <div class="thumb-fallback" style="display:none;background:${badgeBg};color:${badgeFg};">
-          <span class="tf-code">${esc(initials)}</span>
-          <span class="tf-type">${typeLabel}</span>
-        </div>
-      </div>`;
-    }
-
-    /* ================= SMART READER & ARTICLE FETCHER ================= */
-    async function fetchArticleTextViaProxy(articleUrl) {
-      if (!articleUrl || /news\.google\.com/i.test(articleUrl)) return "";
-      try {
-        const res = await fetch(`https://r.jina.ai/${articleUrl}`, {
-          headers: { Accept: "text/plain" }
-        });
-        if (res.ok) {
-          const txt = await res.text();
-          if (txt && txt.length > 180) {
-            const cleaned = txt
-              .replace(/^Title:.*\n?/gm, "")
-              .replace(/^URL Source:.*\n?/gm, "")
-              .replace(/^Published Time:.*\n?/gm, "")
-              .replace(/^Markdown Content:\s*/gm, "")
-              .trim();
-            return cleaned.slice(0, 6500);
-          }
-        }
-      } catch (_) {}
-      return "";
-    }
-
-    async function loadReaderContentForItem(it) {
-      if (!it || isPdfItem(it)) return;
-      const key = itemKey(it);
-      if (readerTextCache[key] || loadingReaderIds.has(key)) return;
-      if (/news\.google\.com/i.test(it.link || "")) return;
-
-      loadingReaderIds.add(key);
-      if (activeItemId === it.id) renderPreviewPanel(it);
-
-      try {
-        const fetched = await fetchArticleTextViaProxy(it.link);
-        if (fetched) {
-          readerTextCache[key] = fetched;
-          if ((it.summary || "").length < 300) {
-            it.summary = fetched.slice(0, 1400);
-          }
-        } else {
-          readerTextCache[key] = "__NONE__";
-        }
-      } finally {
-        loadingReaderIds.delete(key);
-        if (activeItemId === it.id) renderPreviewPanel(it);
-      }
-    }
-
-    /* ================= GEMINI API CALLER (SUMMARY & CHAT) ================= */
-    async function callGeminiWithFallback(apiKey, contentsArray, maxTokens = 450) {
-      const modelsToTry = ["gemini-3.5-flash-lite", "gemini-2.5-flash-lite", "gemini-2.5-flash"];
-      let lastErr = "Gemini API error";
-
-      for (const modelName of modelsToTry) {
-        const payload = {
-          contents: contentsArray,
-          tools: [{ google_search: {} }],
-          generationConfig: { temperature: 0.35, maxOutputTokens: maxTokens }
-        };
-
-        let res = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(apiKey)}`,
-          {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(payload)
-          }
-        );
-
-        if (!res.ok) {
-          delete payload.tools;
-          res = await fetch(
-            `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(apiKey)}`,
-            {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify(payload)
-            }
-          );
-        }
-
-        const data = await res.json();
-        if (res.ok) {
-          const text = (data?.candidates?.[0]?.content?.parts || [])
-            .map(p => p.text || "")
-            .join("")
-            .trim();
-          if (text) return text;
-        } else {
-          lastErr = data?.error?.message || `HTTP ${res.status}`;
-          if (/API key not valid|API_KEY_INVALID/i.test(lastErr)) break;
-        }
-      }
-      throw new Error(lastErr);
-    }
-
-    function setupGeminiApiKey() {
-      const cur = (localStorage.getItem(GEM_KEY) || "").trim();
-      const inp = prompt(
-        "Optional: Apna free Google Gemini API Key (aistudio.google.com/apikey) paste karein taaki AI Roman Urdu summary & chat kaam kare (khali chhod kar OK dabane par key hat jayegi):",
-        cur
-      );
-      if (inp === null) return;
-      if (inp.trim()) {
-        localStorage.setItem(GEM_KEY, inp.trim());
-        alert("Gemini API key save ho gaya!");
-        if (activeItemId) {
-          const it = getAllCombinedItems().find(x => x.id === activeItemId);
-          if (it) generateAiRomanUrduSummary(it, true);
-        }
-      } else {
-        localStorage.removeItem(GEM_KEY);
-        alert("Gemini API key hata diya gaya.");
-      }
-    }
-
-    function buildSmartFallbackRomanUrdu(it) {
-      const title = cleanTitle(it.title || "");
-      const src = it.source || "Portal";
-      const cat = getCategory(it.source, it.category);
-      const pdf = isPdfItem(it);
-      const snippet = getCleanSnippet(it);
-
-      const lines = [];
-      lines.push(`• Yeh ${pdf ? "official PDF notice" : "update"} "${src}" (${cat}) par publish hui hai.`);
-      lines.push(`• Mukhya vishay: ${title}.`);
-      if (snippet && snippet.toLowerCase() !== title.toLowerCase()) {
-        lines.push(`• Khaas jaankari: ${snippet.slice(0, 260)}`);
-      }
-      lines.push(`• Poora document aur original link dekhne ke liye "Open ${pdf ? "PDF" : "Portal"} ↗" par click karein.`);
-      return lines.join("\n");
-    }
-
-    async function generateAiRomanUrduSummary(it, forceRefresh = false) {
-      if (!it) return;
-      const key = itemKey(it);
-      const apiKey = (localStorage.getItem(GEM_KEY) || "").trim();
-      if (!apiKey) {
-        if (forceRefresh) setupGeminiApiKey();
-        return;
-      }
-      if (!forceRefresh && ruSummaryCache[key] && !ruSummaryCache[key].startsWith("⚠️")) return;
-      if (summarizingIds.has(key)) return;
-
-      summarizingIds.add(key);
-      if (activeItemId === it.id) renderPreviewPanel(it);
-
-      try {
-        let richText = (readerTextCache[key] && readerTextCache[key] !== "__NONE__")
-          ? readerTextCache[key]
-          : (it.summary || "").trim();
-
-        if (richText.length < 250) {
-          const fetchedBody = await fetchArticleTextViaProxy(it.link);
-          if (fetchedBody) {
-            richText = fetchedBody;
-            readerTextCache[key] = fetchedBody;
-            it.summary = fetchedBody.slice(0, 1400);
-          }
-        }
-
-        const promptText =
-          `Read and summarize this article/notice in clear, natural Roman Urdu (Hinglish/Urdu written in English script) in 4 to 5 informative bullet lines. Explain the actual findings, numbers, drugs, trial phase, or regulatory action clearly—do NOT just repeat the title. Keep technical terms (like CAR-T, mRNA, Glioblastoma, CDSCO, Phase I/II, GCP, PMP) in English. No intro or heading.\n\n` +
-          `Source: ${it.source}\n` +
-          `Category: ${getCategory(it.source, it.category)}\n` +
-          `Title: ${cleanTitle(it.title)}\n` +
-          `URL: ${it.link}\n` +
-          `Article Content: ${richText.slice(0, 4500)}`;
-
-        const aiText = await callGeminiWithFallback(
-          apiKey,
-          [{ role: "user", parts: [{ text: promptText }] }],
-          420
-        );
-
-        ruSummaryCache[key] = aiText;
-        ruSummaryCache = Object.fromEntries(Object.entries(ruSummaryCache).slice(-350));
-        localStorage.setItem(SUM_CACHE_KEY, JSON.stringify(ruSummaryCache));
-        saveLocalAndQueueSync();
-      } catch (err) {
-        ruSummaryCache[key] = `⚠️ AI Summary Error: ${err.message}\n(Check Gemini API key via Sites → ✦ AI Key)`;
-      } finally {
-        summarizingIds.delete(key);
-        if (activeItemId === it.id) renderPreviewPanel(it);
-      }
-    }
-
-    async function askAiAboutPost(id, presetQuestion = "") {
-      const it = getAllCombinedItems().find(x => x.id === id);
-      if (!it) return;
-      const key = itemKey(it);
-      const apiKey = (localStorage.getItem(GEM_KEY) || "").trim();
-      if (!apiKey) {
-        setupGeminiApiKey();
-        return;
-      }
-
-      const inputEl = document.querySelector(`[data-aichat-input="${CSS.escape(id)}"]`);
-      const question = (presetQuestion || (inputEl ? inputEl.value : "")).trim();
-      if (!question || chattingIds.has(key)) return;
-
-      if (inputEl) inputEl.value = "";
-      if (!aiChatHistory[key]) aiChatHistory[key] = [];
-      aiChatHistory[key].push({ role: "user", text: question });
-
-      chattingIds.add(key);
-      if (activeItemId === it.id) renderPreviewPanel(it);
-
-      try {
-        let richText = (readerTextCache[key] && readerTextCache[key] !== "__NONE__")
-          ? readerTextCache[key]
-          : (it.summary || "").trim();
-
-        if (richText.length < 250) {
-          const fetchedBody = await fetchArticleTextViaProxy(it.link);
-          if (fetchedBody) {
-            richText = fetchedBody;
-            readerTextCache[key] = fetchedBody;
-          }
-        }
-
-        const contextIntro =
-          `You are a helpful AI assistant for a Senior Clinical Research Project Manager in India. Answer the user's question about this article/notice in clear, natural Roman Urdu (keeping medical/regulatory/project terms like CAR-T, CDSCO, ICH-GCP, Phase I/II, PMP in English). Be concise, practical, and accurate.\n\n` +
-          `Article Source: ${it.source} (${getCategory(it.source, it.category)})\n` +
-          `Article Title: ${cleanTitle(it.title)}\n` +
-          `Article URL: ${it.link}\n` +
-          `Summary: ${ruSummaryCache[key] || ""}\n` +
-          `Article Content: ${richText.slice(0, 4500)}`;
-
-        const contents = [
-          { role: "user", parts: [{ text: contextIntro }] },
-          { role: "model", parts: [{ text: "Samajh gaya. Main is article ke baare me aapke sawalon ka jawab Roman Urdu me doonga." }] }
-        ];
-
-        aiChatHistory[key].slice(-6).forEach(msg => {
-          contents.push({
-            role: msg.role === "user" ? "user" : "model",
-            parts: [{ text: msg.text }]
-          });
-        });
-
-        const reply = await callGeminiWithFallback(apiKey, contents, 550);
-        aiChatHistory[key].push({ role: "bot", text: reply });
-      } catch (err) {
-        aiChatHistory[key].push({ role: "bot", text: `⚠️ Error: ${err.message}` });
-      } finally {
-        chattingIds.delete(key);
-        if (activeItemId === it.id) renderPreviewPanel(it);
-      }
-    }
-
-    function clearAiChat(id) {
-      const it = getAllCombinedItems().find(x => x.id === id);
-      if (!it) return;
-      delete aiChatHistory[itemKey(it)];
-      renderPreviewPanel(it);
-    }
-
-    function toggleRomanUrduBox(id) {
-      const it = getAllCombinedItems().find(x => x.id === id);
-      if (!it) return;
-      const key = itemKey(it);
-      if (openSummaryIds.has(key)) {
-        openSummaryIds.delete(key);
-        renderPreviewPanel(it);
-      } else {
-        openSummaryIds.add(key);
-        renderPreviewPanel(it);
-        generateAiRomanUrduSummary(it, false);
-      }
-    }
-
-    function regenActiveSummary(id) {
-      const it = getAllCombinedItems().find(x => x.id === id);
-      if (!it) return;
-      const apiKey = (localStorage.getItem(GEM_KEY) || "").trim();
-      if (!apiKey) {
-        setupGeminiApiKey();
-        return;
-      }
-      openSummaryIds.add(itemKey(it));
-      generateAiRomanUrduSummary(it, true);
-    }
-
-    function getTodayIstPrefix() {
-      const parts = new Intl.DateTimeFormat("en-GB", {
-        timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit"
-      }).formatToParts(new Date());
-      const g = t => parts.find(p => p.type === t)?.value || "";
-      return `${g("year")}-${g("month")}-${g("day")}`;
-    }
-
-    function isTodayItem(it) {
-      const today = getTodayIstPrefix();
-      return String(it.timestamp || "").startsWith(today) || String(it.pubDate || "").startsWith(today);
-    }
+    const getCategory = (cid, fb = "Uncategorized") => customCats[cid] || fb || videoCatMap[cid] || "Uncategorized";
+    const getChannelTitle = (cid, fb = "") => customNames[cid] || fb || cid;
+    const isDeleted = (cid, title) => Boolean(deletedChs[cid] || deletedChs[(title || "").toLowerCase()]);
 
     function getToken(askIfMissing) {
       let t = localStorage.getItem(TOK_KEY);
@@ -1581,214 +305,303 @@
 
     function saveLocalAndQueueSync() {
       localStorage.setItem(CAT_KEY, JSON.stringify(customCats));
-      localStorage.setItem(ADD_KEY, JSON.stringify(addedSites));
-      localStorage.setItem(DEL_KEY, JSON.stringify(deletedSites));
-      localStorage.setItem(READ_KEY, JSON.stringify(readMap));
+      localStorage.setItem(CAT_LIST_KEY, JSON.stringify(customCatList));
+      localStorage.setItem(NAME_KEY, JSON.stringify(customNames));
+      localStorage.setItem(ADD_KEY, JSON.stringify(addedChs));
+      localStorage.setItem(DEL_KEY, JSON.stringify(deletedChs));
+      localStorage.setItem(WATCH_KEY, JSON.stringify(watchedMap));
       localStorage.setItem(IGN_KEY, JSON.stringify(ignoredMap));
-      localStorage.setItem(SAVED_KEY, JSON.stringify(savedMap));
-      localStorage.setItem(REN_SITE_KEY, JSON.stringify(siteRenames));
-      localStorage.setItem(REN_CAT_KEY, JSON.stringify(catRenames));
+      localStorage.setItem(WL_KEY, JSON.stringify(watchLaterMap));
       if (getToken(false)) {
         clearTimeout(syncTimer);
         syncTimer = setTimeout(() => syncAll(true), 2500);
       }
     }
 
-    function getMergedSources() {
+    function showToast(msg, undoFn) {
+      const el = document.getElementById("undoToast");
+      document.getElementById("toastMsg").textContent = msg;
+      undoAction = undoFn || null;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { el.classList.remove("show"); undoAction = null; }, 3500);
+    }
+
+    function triggerUndo() {
+      if (undoAction) { undoAction(); undoAction = null; }
+      document.getElementById("undoToast").classList.remove("show");
+    }
+
+    function getMergedChannels() {
       const map = new Map();
-      jsonSources.forEach(s => {
-        const rName = resolveSiteName(s.sourceName);
-        if (!isDeleted(rName)) {
-          map.set(rName.toLowerCase(), { ...s, sourceName: rName, category: resolveCatName(s.category) });
-        }
+      csvChannels.forEach(c => {
+        if (!isDeleted(c.id, c.title)) map.set(c.id, { ...c, title: getChannelTitle(c.id, c.title) });
       });
-      addedSites.forEach(s => {
-        const rName = resolveSiteName(s.sourceName);
-        if (!isDeleted(rName)) {
-          map.set(rName.toLowerCase(), { ...s, sourceName: rName, category: resolveCatName(s.category) });
-        }
+      addedChs.forEach(c => {
+        if (!isDeleted(c.id, c.title)) map.set(c.id, { ...c, title: getChannelTitle(c.id, c.title) });
       });
       return Array.from(map.values());
     }
 
-    function getAllCombinedItems() {
-      const seen = new Set();
-      const combined = [];
-      allItems.forEach(it => {
-        const k = itemKey(it);
-        if (k) seen.add(k);
-        combined.push(it);
-      });
-      Object.values(savedMap).forEach(sv => {
-        const k = itemKey(sv);
-        if (k && !seen.has(k)) {
-          seen.add(k);
-          combined.push({ ...sv, source: resolveSiteName(sv.source), category: resolveCatName(sv.category) });
-        }
-      });
-      return combined;
+    function getWatchLaterList() {
+      const liveMap = new Map(allVideos.map(v => [v.id, v]));
+      return Object.values(watchLaterMap)
+        .filter(item => item && item.id && !isDeleted(item.channel_id, getChannelTitle(item.channel_id, item.channel)))
+        .map(item => {
+          const live = liveMap.get(item.id);
+          return live ? { ...item, ...live, savedAt: item.savedAt } : item;
+        })
+        .sort((a, b) => (b.savedAt || 0) - (a.savedAt || 0));
     }
 
-    function toggleRead(it, forceTrue = false) {
-      if (!it) return;
-      const k = itemKey(it);
-      if (forceTrue || !isRead(it)) {
-        readMap[k] = Math.floor(Date.now() / 1000);
-        delete ignoredMap[k]; delete ignoredMap[it.id];
+    function getActiveVideoPool() {
+      return onlyWatchLater ? getWatchLaterList() : allVideos;
+    }
+
+    function updateWatchLaterBtnCount() {
+      const btn = document.getElementById("watchLaterToggle");
+      if (!btn) return;
+      const cnt = getWatchLaterList().length;
+      btn.textContent = `Watch Later (${cnt})`;
+      btn.classList.toggle("active", onlyWatchLater);
+    }
+
+    function resolveChannelByIdOrTitle(cid, cname) {
+      const merged = getMergedChannels();
+      const low = (cname || "").toLowerCase();
+      return merged.find(c => c.id === cid || (low && (c.title || "").toLowerCase() === low)) || (cid ? { id: cid, title: getChannelTitle(cid, cname) } : null);
+    }
+
+    function videoMatchesSelectedChannel(v) {
+      if (selectedChannel === "ALL") return true;
+      const vTitle = getChannelTitle(v.channel_id, v.channel);
+      const target = getMergedChannels().find(c => c.id === selectedChannel);
+      if (!target) return v.channel_id === selectedChannel || vTitle.toLowerCase() === selectedChannel.toLowerCase();
+      return v.channel_id === target.id || vTitle.toLowerCase() === (target.title || "").toLowerCase();
+    }
+
+    function timeAgo(iso) {
+      if (!iso) return "";
+      const diff = (Date.now() - new Date(iso).getTime()) / 1000;
+      if (diff < 3600) return Math.max(1, Math.floor(diff / 60)) + "m ago";
+      if (diff < 86400) return Math.floor(diff / 3600) + "h ago";
+      const d = Math.floor(diff / 86400);
+      if (d < 30) return d + "d ago";
+      if (d < 365) return Math.floor(d / 30) + "mo ago";
+      return (d / 365).toFixed(1).replace(/\.0$/, "") + "y ago";
+    }
+
+    function setChannelCategory(cid, cat, skipRefresh = false) {
+      const clean = cat.trim();
+      if (!clean || clean === "Uncategorized") {
+        delete customCats[cid];
+        delete videoCatMap[cid];
+        csvChannels.forEach(c => { if (c.id === cid) c.csvCat = ""; });
+        addedChs.forEach(c => { if (c.id === cid) c.csvCat = ""; });
       } else {
-        delete readMap[k]; delete readMap[it.id];
+        customCats[cid] = clean;
+        if (!customCatList.includes(clean)) customCatList.push(clean);
       }
       saveLocalAndQueueSync();
-      renderTabs();
-      renderPosts();
-      if (activeItemId === it.id) renderPreviewPanel(it);
+      if (!skipRefresh) refreshUI();
     }
 
-    function toggleIgnored(it) {
-      if (!it) return;
-      const k = itemKey(it);
-      if (!isIgnored(it)) {
-        ignoredMap[k] = Math.floor(Date.now() / 1000);
-        delete readMap[k]; delete readMap[it.id];
-      } else {
-        delete ignoredMap[k]; delete ignoredMap[it.id];
-      }
+    function saveRenamedChannel() {
+      if (!editingChannel) return;
+      const newName = document.getElementById("renameChInput").value.trim();
+      if (!newName) return;
+      customNames[editingChannel.id] = newName;
+      editingChannel.title = newName;
+      document.getElementById("pickerChannelName").textContent = newName;
+      csvChannels.forEach(c => { if (c.id === editingChannel.id) c.title = newName; });
+      addedChs.forEach(c => { if (c.id === editingChannel.id) c.title = newName; });
       saveLocalAndQueueSync();
-      renderTabs();
-      renderPosts();
-      if (activeItemId === it.id) renderPreviewPanel(it);
+      refreshUI();
     }
 
-    function toggleSaved(it) {
-      if (!it) return;
-      const k = itemKey(it);
-      if (isSaved(it)) {
-        delete savedMap[k];
-        delete savedMap[it.id];
-      } else {
-        savedMap[k] = {
-          id: it.id,
-          title: it.title,
-          link: it.link,
-          source: resolveSiteName(it.source),
-          category: getCategory(it.source, it.category),
-          summary: it.summary || "",
-          pubDate: it.pubDate || "",
-          timestamp: it.timestamp || "",
-          imageUrl: it.imageUrl || "",
-          savedAt: Math.floor(Date.now() / 1000)
-        };
-      }
-      saveLocalAndQueueSync();
-      renderTabs();
-      renderPosts();
-      if (activeItemId === it.id) renderPreviewPanel(it);
-    }
-
-    function markManyRead(items) {
-      if (!items.length) return;
+    function markManyWatched(vids) {
+      if (!vids.length) return;
       const now = Math.floor(Date.now() / 1000);
-      items.forEach(it => {
-        const k = itemKey(it);
-        readMap[k] = now;
-        delete ignoredMap[k]; delete ignoredMap[it.id];
+      vids.forEach(v => {
+        watchedMap[v.id] = now;
+        delete ignoredMap[v.id];
+        delete watchLaterMap[v.id];
       });
       saveLocalAndQueueSync();
       refreshUI();
     }
 
-    function getFilteredItems(includeActive = false) {
+    function getUnwatchedInCurrentView() {
       const q = document.getElementById("searchInput").value.toLowerCase();
-      const isSavedView = selectedTab === "__SAVED__";
-      const pool = isSavedView ? getAllCombinedItems() : allItems;
-
-      return pool.filter(it => {
-        if (isDeleted(it.source)) return false;
-        if (isSavedView && !isSaved(it)) return false;
-        const pdf = isPdfItem(it);
-        if (pdf && !showPdfs) return false;
-        if (!pdf && !showPosts) return false;
-        if (onlyToday && !isTodayItem(it)) return false;
-        const keepSelected = includeActive && it.id === activeItemId;
-        if (!isSavedView && !keepSelected && hideRead && isRead(it)) return false;
-        if (!isSavedView && !keepSelected && hideIgnored && isIgnored(it)) return false;
-        const cat = getCategory(it.source, it.category);
-        if (!isSavedView && selectedTab !== "All" && cat !== selectedTab) return false;
-        if (selectedSite !== "ALL" && (it.source || "").toLowerCase() !== selectedSite.toLowerCase()) return false;
-        if (q && !it.title.toLowerCase().includes(q) && !it.source.toLowerCase().includes(q) && !(it.summary || "").toLowerCase().includes(q)) return false;
+      return getActiveVideoPool().filter(v => {
+        const chTitle = getChannelTitle(v.channel_id, v.channel);
+        if (isDeleted(v.channel_id, chTitle)) return false;
+        if (!onlyWatchLater && (watchedMap[v.id] || ignoredMap[v.id])) return false;
+        const cat = getCategory(v.channel_id, v.category);
+        if (v.is_short && !showShorts) return false;
+        if (!v.is_short && !showVideos) return false;
+        if (selectedTab !== "All" && cat !== selectedTab) return false;
+        if (!videoMatchesSelectedChannel(v)) return false;
+        if (q && !v.title.toLowerCase().includes(q) && !chTitle.toLowerCase().includes(q)) return false;
         return true;
       });
     }
 
-    function getUnreadInCurrentView() {
-      const q = document.getElementById("searchInput").value.toLowerCase();
-      const isSavedView = selectedTab === "__SAVED__";
-      const pool = isSavedView ? getAllCombinedItems() : allItems;
-      return pool.filter(it => {
-        if (isDeleted(it.source)) return false;
-        if (isSavedView && !isSaved(it)) return false;
-        if (isRead(it) || isIgnored(it)) return false;
-        const pdf = isPdfItem(it);
-        if (pdf && !showPdfs) return false;
-        if (!pdf && !showPosts) return false;
-        if (onlyToday && !isTodayItem(it)) return false;
-        const cat = getCategory(it.source, it.category);
-        if (!isSavedView && selectedTab !== "All" && cat !== selectedTab) return false;
-        if (selectedSite !== "ALL" && (it.source || "").toLowerCase() !== selectedSite.toLowerCase()) return false;
-        if (q && !it.title.toLowerCase().includes(q) && !it.source.toLowerCase().includes(q) && !(it.summary || "").toLowerCase().includes(q)) return false;
-        return true;
+    function markCurrentViewWatched() {
+      const targets = getUnwatchedInCurrentView();
+      if (!targets.length) {
+        alert("Is view me koi unwatched video nahi bacha hai.");
+        return;
+      }
+      const chObj = selectedChannel !== "ALL" ? getMergedChannels().find(c => c.id === selectedChannel) : null;
+      const prefix = onlyWatchLater ? "Watch Later • " : "";
+      const label = chObj ? `"${chObj.title}"` : selectedTab === "All" ? "All" : `"${selectedTab}" category`;
+      if (!confirm(`${prefix}${label} ke ${targets.length} videos ko Watched mark karein?`)) return;
+      markManyWatched(targets);
+    }
+
+    function getUnwatchedForChannel(cid, cname) {
+      const lowName = (cname || "").toLowerCase();
+      return allVideos.filter(v => {
+        const chTitle = getChannelTitle(v.channel_id, v.channel);
+        if (isDeleted(v.channel_id, chTitle)) return false;
+        if (watchedMap[v.id] || ignoredMap[v.id]) return false;
+        return v.channel_id === cid || (lowName && chTitle.toLowerCase() === lowName);
       });
     }
 
-    function markCurrentViewRead() {
-      const targets = getUnreadInCurrentView();
-      if (!targets.length) { alert("Is view me koi unread post nahi bacha hai."); return; }
-      const label = selectedSite !== "ALL" ? `"${selectedSite}"` : selectedTab === "__SAVED__" ? "Read Later" : selectedTab === "All" ? "All" : `"${selectedTab}" category`;
-      if (!confirm(`${label} ke ${targets.length} posts ko Read mark karein?`)) return;
-      markManyRead(targets);
+    function updateChannelMarkBtn(cid, cname) {
+      const btn = document.getElementById("markChReadBtn");
+      const count = getUnwatchedForChannel(cid, cname).length;
+      if (count > 0) {
+        btn.disabled = false;
+        btn.textContent = `✓ Mark All Watched (${count})`;
+      } else {
+        btn.disabled = true;
+        btn.textContent = "✓ All Watched";
+      }
     }
 
-    function getUnreadForSite(srcName) {
-      const low = (srcName || "").toLowerCase();
-      return allItems.filter(it => !isDeleted(it.source) && !isRead(it) && !isIgnored(it) && (it.source || "").toLowerCase() === low);
-    }
-
-    function updateSiteMarkBtn(srcName) {
-      const btn = document.getElementById("markSiteReadBtn");
-      const cnt = getUnreadForSite(srcName).length;
-      if (cnt > 0) { btn.disabled = false; btn.textContent = `✓ Mark All Read (${cnt})`; }
-      else { btn.disabled = true; btn.textContent = "✓ All Read"; }
-    }
-
-    function markSiteRead() {
-      if (!editingSite) return;
-      const targets = getUnreadForSite(editingSite.sourceName);
+    function markChannelWatched() {
+      if (!editingChannel) return;
+      const targets = getUnwatchedForChannel(editingChannel.id, editingChannel.title);
       if (!targets.length) return;
-      if (!confirm(`"${editingSite.sourceName}" ke ${targets.length} posts ko Read mark karein?`)) return;
-      markManyRead(targets);
-      updateSiteMarkBtn(editingSite.sourceName);
+      if (!confirm(`"${editingChannel.title}" ke ${targets.length} videos ko Watched mark karein?`)) return;
+      markManyWatched(targets);
+      updateChannelMarkBtn(editingChannel.id, editingChannel.title);
+    }
+
+    function filterByChannel(cid, cname = "") {
+      const chObj = resolveChannelByIdOrTitle(cid, cname);
+      selectedChannel = chObj ? chObj.id : cid;
+      if (selectedChannel !== "ALL" && selectedTab !== "All") {
+        const chCat = chObj ? getCategory(chObj.id, chObj.csvCat) : "";
+        if (chCat && chCat !== selectedTab) selectedTab = "All";
+      }
+      closePicker();
+      closeManager();
+      closeCatManager();
+      renderTabs();
+      renderVideos();
+    }
+
+    function filterToEditingChannel() {
+      if (editingChannel) filterByChannel(editingChannel.id, editingChannel.title);
+    }
+
+    function toggleWatchLater(vidId, viaSwipe = false) {
+      if (!vidId) return;
+      const wasWL = Boolean(watchLaterMap[vidId]);
+      if (wasWL) {
+        delete watchLaterMap[vidId];
+      } else {
+        const v = allVideos.find(x => x.id === vidId) || watchLaterMap[vidId];
+        if (!v) return;
+        watchLaterMap[vidId] = {
+          id: v.id,
+          title: v.title,
+          channel: v.channel,
+          channel_id: v.channel_id,
+          link: v.link,
+          thumb: v.thumb,
+          published: v.published,
+          category: v.category || "",
+          is_short: Boolean(v.is_short),
+          savedAt: Math.floor(Date.now() / 1000)
+        };
+        delete watchedMap[vidId];
+        delete ignoredMap[vidId];
+      }
+      saveLocalAndQueueSync();
+      updateWatchLaterBtnCount();
+      renderTabs();
+      renderVideos();
+      if (viaSwipe) {
+        showToast(wasWL ? "Watch Later se hataya" : "Watch Later me save hua", () => toggleWatchLater(vidId, false));
+      }
+    }
+
+    function toggleWatched(vidId, forceTrue = false) {
+      if (!vidId) return;
+      if (forceTrue || !watchedMap[vidId]) {
+        watchedMap[vidId] = Math.floor(Date.now() / 1000);
+        delete ignoredMap[vidId];
+        delete watchLaterMap[vidId];
+      } else {
+        delete watchedMap[vidId];
+      }
+      saveLocalAndQueueSync();
+      updateWatchLaterBtnCount();
+      renderTabs();
+      renderVideos();
+    }
+
+    function toggleIgnored(vidId, viaSwipe = false) {
+      if (!vidId) return;
+      const wasIgn = Boolean(ignoredMap[vidId]);
+      const prevWL = watchLaterMap[vidId] ? { ...watchLaterMap[vidId] } : null;
+      if (!wasIgn) {
+        ignoredMap[vidId] = Math.floor(Date.now() / 1000);
+        delete watchedMap[vidId];
+        delete watchLaterMap[vidId];
+      } else {
+        delete ignoredMap[vidId];
+      }
+      saveLocalAndQueueSync();
+      updateWatchLaterBtnCount();
+      renderTabs();
+      renderVideos();
+      if (viaSwipe) {
+        showToast(wasIgn ? "Ignore hataya" : "Video Ignored", () => {
+          if (wasIgn) ignoredMap[vidId] = Math.floor(Date.now() / 1000);
+          else delete ignoredMap[vidId];
+          if (prevWL) watchLaterMap[vidId] = prevWL;
+          saveLocalAndQueueSync();
+          updateWatchLaterBtnCount();
+          renderTabs();
+          renderVideos();
+        });
+      }
     }
 
     function refreshUI() {
+      updateWatchLaterBtnCount();
       renderTabs();
-      renderPosts();
+      renderVideos();
       populateAddCatDropdown();
-      if (activeItemId) {
-        const cur = getAllCombinedItems().find(x => x.id === activeItemId);
-        if (cur) renderPreviewPanel(cur);
-      }
       if (document.getElementById("managerModal").classList.contains("open")) renderManagerList();
+      if (document.getElementById("catManagerModal").classList.contains("open")) {
+        if (managedCategory) renderCatDetailView();
+        else renderCatListView();
+      }
     }
 
     function getAllKnownCategories() {
-      const set = new Set(["Research", "News", "CART", "Jobs", "Regulatory", "Industry", "Academic", "PMP & AI", "Finance"]);
-      Object.values(customCats).forEach(c => set.add(resolveCatName(c)));
-      Object.values(itemCatMap).forEach(c => set.add(resolveCatName(c)));
-      getMergedSources().forEach(s => {
-        const c = resolveCatName(s.category);
-        if (c && c !== "Uncategorized") set.add(c);
-      });
-      return Array.from(set).sort();
+      const set = new Set(["Islam", "Tech", "Study", "News", "Health", "Travel", "Finance", "Movie Explain", "Cooking", "Sports", "Gaming", ...customCatList]);
+      Object.values(customCats).forEach(c => set.add(c));
+      Object.values(videoCatMap).forEach(c => set.add(c));
+      getMergedChannels().forEach(ch => { if (ch.csvCat && ch.csvCat !== "Uncategorized") set.add(ch.csvCat); });
+      return Array.from(set).filter(c => c && c !== "Uncategorized").sort();
     }
 
     function populateAddCatDropdown() {
@@ -1796,177 +609,197 @@
       if (!sel) return;
       const prev = sel.value;
       const cats = getAllKnownCategories();
-      sel.innerHTML = cats.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join("") +
-        `<option value="Uncategorized">Uncategorized</option>` +
+      sel.innerHTML = `<option value="Uncategorized">Uncategorized</option>` +
+        cats.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join("") +
         `<option value="__NEW__">+ New Category...</option>`;
       if (prev && Array.from(sel.options).some(o => o.value === prev)) sel.value = prev;
     }
 
     function renderTabs() {
       const q = document.getElementById("searchInput").value.toLowerCase();
+      const pool = getActiveVideoPool();
       const cats = new Set();
       const counts = { All: 0 };
-      const siteCounts = {};
+      const merged = getMergedChannels();
+      const byId = new Map();
+      const byTitle = new Map();
+      const chCounts = new Map();
 
-      getMergedSources().forEach(s => {
-        cats.add(getCategory(s.sourceName, s.category));
+      merged.forEach(c => {
+        byId.set(c.id, c);
+        byTitle.set((c.title || "").toLowerCase(), c);
+        chCounts.set(c.id, 0);
+        if (!onlyWatchLater) cats.add(getCategory(c.id, c.csvCat));
       });
+      if (!onlyWatchLater) customCatList.forEach(c => cats.add(c));
 
-      allItems.forEach(it => {
-        if (isDeleted(it.source)) return;
-        const cat = getCategory(it.source, it.category);
+      pool.forEach(v => {
+        const chTitle = getChannelTitle(v.channel_id, v.channel);
+        if (isDeleted(v.channel_id, chTitle)) return;
+        const cat = getCategory(v.channel_id, v.category);
         cats.add(cat);
-        const pdf = isPdfItem(it);
-        if (pdf && !showPdfs) return;
-        if (!pdf && !showPosts) return;
-        if (onlyToday && !isTodayItem(it)) return;
-        if (isRead(it) || isIgnored(it)) return;
-        if (q && !it.title.toLowerCase().includes(q) && !it.source.toLowerCase().includes(q) && !(it.summary || "").toLowerCase().includes(q)) return;
+        if (v.is_short && !showShorts) return;
+        if (!v.is_short && !showVideos) return;
+        if (!onlyWatchLater && (watchedMap[v.id] || ignoredMap[v.id])) return;
+        if (q && !v.title.toLowerCase().includes(q) && !chTitle.toLowerCase().includes(q)) return;
         counts.All = (counts.All || 0) + 1;
         counts[cat] = (counts[cat] || 0) + 1;
-        const sLow = (it.source || "").toLowerCase();
-        siteCounts[sLow] = (siteCounts[sLow] || 0) + 1;
-      });
 
-      const savedCount = getAllCombinedItems().filter(it => !isDeleted(it.source) && isSaved(it)).length;
-      const sorted = Array.from(cats).filter(c => c !== "Uncategorized").sort();
+        const chObj = byId.get(v.channel_id) || byTitle.get(chTitle.toLowerCase());
+        const key = chObj ? chObj.id : v.channel_id;
+        if (key) chCounts.set(key, (chCounts.get(key) || 0) + 1);
+      });
+      if (!onlyWatchLater) Object.values(customCats).forEach(c => cats.add(c));
+      if (selectedTab !== "All") cats.add(selectedTab);
+
+      const sorted = ["All", ...Array.from(cats).filter(c => c && c !== "Uncategorized").sort()];
       if (cats.has("Uncategorized")) sorted.push("Uncategorized");
 
-      let html = `<button class="tab ${selectedTab === 'All' ? 'active' : ''}" data-cat="All">All <span class="cnt">(${counts.All || 0})</span></button>`;
-      html += `<button class="tab saved-tab ${selectedTab === '__SAVED__' ? 'active' : ''}" data-cat="__SAVED__">★ Read Later <span class="cnt">(${savedCount})</span></button>`;
-      html += sorted.map(c => {
-        const active = c === selectedTab;
-        const editBadge = active && c !== "Uncategorized" ? `<span class="tab-edit-icon" data-rename-cat="${esc(c)}" title="Category ka naam badlein">✎</span>` : "";
-        return `<button class="tab ${active ? 'active' : ''}" data-cat="${esc(c)}">${esc(c)} <span class="cnt">(${counts[c] || 0})</span>${editBadge}</button>`;
-      }).join("");
+      document.getElementById("categoryTabs").innerHTML = sorted.map(c =>
+        `<button class="tab ${c === selectedTab ? 'active' : ''}" data-cat="${esc(c)}">${esc(c)} <span class="cnt">(${counts[c] || 0})</span></button>`
+      ).join("");
 
-      document.getElementById("categoryTabs").innerHTML = html;
-      populateSiteFilterDropdown(siteCounts);
-      renderSiteSubTabs(siteCounts, counts[selectedTab] || 0);
+      populateChannelFilterDropdown(merged, chCounts);
+      renderChannelSubTabs(merged, chCounts, counts[selectedTab] || 0);
     }
 
-    function populateSiteFilterDropdown(siteCounts) {
-      const sel = document.getElementById("siteFilterSelect");
+    function populateChannelFilterDropdown(merged, chCounts) {
+      const sel = document.getElementById("channelFilterSelect");
       if (!sel) return;
-      const merged = getMergedSources().slice().sort((a, b) => {
-        const ca = siteCounts[a.sourceName.toLowerCase()] || 0;
-        const cb = siteCounts[b.sourceName.toLowerCase()] || 0;
+      let listToUse = merged;
+      if (onlyWatchLater) {
+        listToUse = merged.filter(c => (chCounts.get(c.id) || 0) > 0 || c.id === selectedChannel);
+      }
+      const sortedChs = listToUse.slice().sort((a, b) => {
+        const ca = chCounts.get(a.id) || 0;
+        const cb = chCounts.get(b.id) || 0;
         if (cb !== ca) return cb - ca;
-        return a.sourceName.localeCompare(b.sourceName);
+        return (a.title || "").localeCompare(b.title || "");
       });
 
-      sel.innerHTML = `<option value="ALL">All Sites (${merged.length})</option>` +
-        merged.map(s => {
-          const c = siteCounts[s.sourceName.toLowerCase()] || 0;
-          return `<option value="${esc(s.sourceName)}">${esc(s.sourceName)} (${c})</option>`;
+      sel.innerHTML = `<option value="ALL">All Channels (${listToUse.length})</option>` +
+        sortedChs.map(c => {
+          const cnt = chCounts.get(c.id) || 0;
+          return `<option value="${esc(c.id)}">${esc(c.title)} (${cnt})</option>`;
         }).join("");
 
-      const matchOpt = Array.from(sel.options).find(o => o.value.toLowerCase() === selectedSite.toLowerCase());
-      sel.value = matchOpt ? matchOpt.value : "ALL";
+      sel.value = Array.from(sel.options).some(o => o.value === selectedChannel) ? selectedChannel : "ALL";
     }
 
-    function renderSiteSubTabs(siteCounts, catTotal) {
-      const subBar = document.getElementById("siteSubTabs");
-      const ws = document.getElementById("mainWorkspace");
-      if (selectedTab === "All" || selectedTab === "__SAVED__") {
+    function renderChannelSubTabs(merged, chCounts, catTotal) {
+      const subBar = document.getElementById("channelSubTabs");
+      if (!subBar) return;
+      if (selectedTab === "All") {
         subBar.style.display = "none";
-        ws.classList.remove("has-subtabs");
         return;
       }
 
-      const sitesInCat = getMergedSources().filter(s => getCategory(s.sourceName, s.category) === selectedTab);
-      if (!sitesInCat.length) {
+      let chsInCat = merged.filter(c => getCategory(c.id, c.csvCat) === selectedTab);
+      if (onlyWatchLater) {
+        chsInCat = chsInCat.filter(c => (chCounts.get(c.id) || 0) > 0 || c.id === selectedChannel);
+      }
+      if (!chsInCat.length) {
         subBar.style.display = "none";
-        ws.classList.remove("has-subtabs");
         return;
       }
 
-      sitesInCat.sort((a, b) => (siteCounts[b.sourceName.toLowerCase()] || 0) - (siteCounts[a.sourceName.toLowerCase()] || 0));
+      chsInCat.sort((a, b) => {
+        const ca = chCounts.get(a.id) || 0;
+        const cb = chCounts.get(b.id) || 0;
+        if (cb !== ca) return cb - ca;
+        return (a.title || "").localeCompare(b.title || "");
+      });
+
+      const visibleChs = chsInCat.slice(0, 200);
+      if (selectedChannel !== "ALL" && !visibleChs.some(c => c.id === selectedChannel)) {
+        const activeObj = chsInCat.find(c => c.id === selectedChannel);
+        if (activeObj) visibleChs.unshift(activeObj);
+      }
 
       subBar.style.display = "flex";
-      ws.classList.add("has-subtabs");
-      subBar.innerHTML = `<button class="sub-tab ${selectedSite === 'ALL' ? 'active' : ''}" data-site="ALL">All ${esc(selectedTab)} (${catTotal})</button>` +
-        sitesInCat.map(s => {
-          const cnt = siteCounts[s.sourceName.toLowerCase()] || 0;
-          const act = selectedSite.toLowerCase() === s.sourceName.toLowerCase();
-          return `<button class="sub-tab ${act ? 'active' : ''}" data-site="${esc(s.sourceName)}">${esc(s.sourceName)} (${cnt})</button>`;
+      subBar.innerHTML = `<button class="sub-tab ${selectedChannel === 'ALL' ? 'active' : ''}" data-chid="ALL">All ${esc(selectedTab)} (${catTotal})</button>` +
+        visibleChs.map(c => {
+          const cnt = chCounts.get(c.id) || 0;
+          return `<button class="sub-tab ${selectedChannel === c.id ? 'active' : ''}" data-chid="${esc(c.id)}">${esc(c.title)} (${cnt})</button>`;
         }).join("");
     }
 
     document.getElementById("categoryTabs").addEventListener("click", e => {
-      const renBtn = e.target.closest("[data-rename-cat]");
-      if (renBtn) {
-        e.stopPropagation();
-        openRenameCatModal(renBtn.dataset.renameCat);
-        return;
-      }
       const btn = e.target.closest(".tab");
       if (btn) {
         selectedTab = btn.dataset.cat;
-        selectedSite = "ALL";
+        selectedChannel = "ALL";
         renderTabs();
-        renderPosts();
+        renderVideos();
       }
     });
 
-    document.getElementById("siteSubTabs").addEventListener("click", e => {
+    document.getElementById("channelSubTabs").addEventListener("click", e => {
       const btn = e.target.closest(".sub-tab");
       if (btn) {
-        selectedSite = btn.dataset.site;
+        selectedChannel = btn.dataset.chid;
         renderTabs();
-        renderPosts();
+        renderVideos();
       }
     });
 
-    document.getElementById("siteFilterSelect").addEventListener("change", e => {
-      selectedSite = e.target.value;
-      if (selectedSite !== "ALL" && selectedTab !== "All" && selectedTab !== "__SAVED__") {
-        const sObj = getMergedSources().find(s => s.sourceName.toLowerCase() === selectedSite.toLowerCase());
-        if (sObj && getCategory(sObj.sourceName, sObj.category) !== selectedTab) {
+    document.getElementById("channelFilterSelect").addEventListener("change", e => {
+      selectedChannel = e.target.value;
+      if (selectedChannel !== "ALL" && selectedTab !== "All") {
+        const chObj = getMergedChannels().find(c => c.id === selectedChannel);
+        if (chObj && getCategory(chObj.id, chObj.csvCat) !== selectedTab) {
           selectedTab = "All";
         }
       }
       renderTabs();
-      renderPosts();
+      renderVideos();
     });
 
-    function renderPosts() {
-      const filtered = getFilteredItems(true);
-      const list = document.getElementById("postList");
-      if (!filtered.length) {
-        list.innerHTML = `<div class="empty">${selectedTab === "__SAVED__" ? "Read Later me abhi koi post save nahi hai. Kisi bhi post ko Right Swipe ya ☆ se save karein." : "Is filter me koi post nahi mila."}</div>`;
-        if (!activeItemId) {
-          document.getElementById("desktopPreviewPane").innerHTML = `<div class="empty" style="margin:auto;">Is view me koi post nahi hai.</div>`;
+    function renderVideos() {
+      const q = document.getElementById("searchInput").value.toLowerCase();
+      const pool = getActiveVideoPool();
+      const filtered = pool.filter(v => {
+        const chTitle = getChannelTitle(v.channel_id, v.channel);
+        if (isDeleted(v.channel_id, chTitle)) return false;
+        const cat = getCategory(v.channel_id, v.category);
+        if (v.is_short && !showShorts) return false;
+        if (!v.is_short && !showVideos) return false;
+        if (!onlyWatchLater) {
+          if (hideWatched && watchedMap[v.id]) return false;
+          if (hideIgnored && ignoredMap[v.id]) return false;
         }
+        if (selectedTab !== "All" && cat !== selectedTab) return false;
+        if (!videoMatchesSelectedChannel(v)) return false;
+        if (q && !v.title.toLowerCase().includes(q) && !chTitle.toLowerCase().includes(q)) return false;
+        return true;
+      });
+      const list = document.getElementById("videoList");
+      if (!filtered.length) {
+        list.innerHTML = `<div class="empty">${onlyWatchLater ? "Watch Later me koi video nahi hai." : "Koi video nahi mila."}</div>`;
         return;
       }
-
-      list.innerHTML = filtered.slice(0, 150).map(it => {
-        const cat = getCategory(it.source, it.category), ok = cat !== "Uncategorized";
-        const r = isRead(it), ign = isIgnored(it), sv = isSaved(it), pdf = isPdfItem(it);
-        const sel = it.id === activeItemId;
-        const statusBadge = ign ? `<span class="st-tag ign">Ignored</span>` : r ? `<span class="st-tag">Read</span>` : "";
-        const unreadDot = (!r && !ign) ? `<span class="unread-dot" title="Unread"></span>` : "";
-        const snippet = getCleanSnippet(it);
-
-        return `<div class="swipe-shell">
-          <div class="swipe-bg">
-            <span class="swipe-pill right-pill"><span class="sp-ico">★</span> Read Later</span>
-            <span class="swipe-pill left-pill"><span class="sp-ico">✕</span> Ignore</span>
-          </div>
-          <div class="card ${r ? 'watched' : ''} ${ign ? 'ignored' : ''} ${sv ? 'bookmarked' : ''} ${sel ? 'selected' : ''}" data-id="${esc(it.id)}">
-            ${buildCardThumbHTML(it)}
+      list.innerHTML = filtered.slice(0, 150).map(v => {
+        const chTitle = getChannelTitle(v.channel_id, v.channel);
+        const cat = getCategory(v.channel_id, v.category), ok = cat !== "Uncategorized";
+        const w = Boolean(watchedMap[v.id]), ign = Boolean(ignoredMap[v.id]), wl = Boolean(watchLaterMap[v.id]);
+        const badge = ign ? '<span class="w-badge ign">Ignored</span>'
+          : w ? '<span class="w-badge">Watched</span>'
+          : wl ? '<span class="w-badge wl">Watch Later</span>' : '';
+        return `<div class="swipe-wrap" data-svid="${esc(v.id)}">
+          <div class="swipe-bg"><span class="swipe-pill">🕒 Watch Later</span><span class="swipe-pill">✕ Ignore</span></div>
+          <div class="card ${w ? 'watched' : ''} ${ign ? 'ignored' : ''}">
+            <a class="thumb-wrap" data-vid="${esc(v.id)}" href="${esc(v.link)}" target="_blank" rel="noopener">
+              <img src="${esc(v.thumb)}" loading="lazy" alt="" />
+              ${badge}
+            </a>
             <div class="info">
-              <div class="title">${unreadDot}${esc(cleanTitle(it.title))}</div>
-              <span class="sub"><span class="ch-link" data-sname="${esc(it.source)}">${esc(it.source)}</span> • ${esc(it.pubDate || it.timestamp)}</span>
-              <div class="snippet">${esc(snippet)}</div>
+              <a class="title" data-vid="${esc(v.id)}" href="${esc(v.link)}" target="_blank" rel="noopener">${esc(v.title)}</a>
+              <span class="sub"><span class="ch-link" data-cid="${esc(v.channel_id)}" data-cname="${esc(chTitle)}" title="Is channel ke saare videos dekhein">${esc(chTitle)}</span> • ${timeAgo(v.published)}</span>
               <div class="card-acts">
-                ${pdf ? `<span class="pdf-tag">PDF</span>` : ""}
-                ${statusBadge}
-                <button class="bm-btn ${sv ? 'done' : ''}" data-sid="${esc(it.id)}" title="${sv ? 'Remove from Read Later' : 'Save for Read Later'}">${sv ? '★ Saved' : '☆'}</button>
-                <button class="w-btn ${r ? 'done' : ''}" data-rid="${esc(it.id)}" title="Mark read">✓</button>
-                <button class="ign-btn ${ign ? 'done' : ''}" data-iid="${esc(it.id)}" title="Ignore post">✕</button>
-                <button class="cat-chip ${ok ? 'assigned' : ''}" data-edit-site="${esc(it.source)}">${ok ? esc(cat) : '+ Cat'}</button>
+                <button class="w-btn ${w ? 'done' : ''}" data-wvid="${esc(v.id)}" title="Mark watched">✓</button>
+                <button class="ign-btn ${ign ? 'done' : ''}" data-ivid="${esc(v.id)}" title="Ignore video">✕</button>
+                <button class="wl-btn ${wl ? 'done' : ''}" data-wlvid="${esc(v.id)}" title="Watch Later">🕒</button>
+                <button class="cat-chip ${ok ? 'assigned' : ''}" data-cid="${esc(v.channel_id)}" data-cname="${esc(chTitle)}">${ok ? esc(cat) : '+ Cat'}</button>
               </div>
             </div>
           </div>
@@ -1974,490 +807,362 @@
       }).join("");
     }
 
-    function buildPreviewHTML(it, embedBoxId) {
-      const cat = getCategory(it.source, it.category), ok = cat !== "Uncategorized";
-      const r = isRead(it), ign = isIgnored(it), sv = isSaved(it), pdf = isPdfItem(it);
-      const thumb = validThumb(it.imageUrl);
-      const safeLink = /^https?:\/\//i.test(it.link || "") ? it.link : "";
-      const embedUrl = pdf && safeLink
-        ? `https://docs.google.com/gview?url=${encodeURIComponent(safeLink)}&embedded=true`
-        : safeLink;
+    // Gmail-Style Touch Swipe Handler
+    (() => {
+      const listEl = document.getElementById("videoList");
+      let activeWrap = null, activeCard = null, activeBg = null, startX = 0, startY = 0, curDx = 0, axisLocked = false, isHoriz = false;
 
-      const key = itemKey(it);
-      const autoShowPdfIframe = Boolean(autoPreview && pdf && embedUrl);
+      listEl.addEventListener("touchstart", e => {
+        if (e.touches.length !== 1) return;
+        const wrap = e.target.closest(".swipe-wrap");
+        if (!wrap) return;
+        activeWrap = wrap;
+        activeCard = wrap.querySelector(".card");
+        activeBg = wrap.querySelector(".swipe-bg");
+        startX = e.touches[0].clientX;
+        startY = e.touches[0].clientY;
+        curDx = 0;
+        axisLocked = false;
+        isHoriz = false;
+        if (activeCard) activeCard.style.transition = "none";
+      }, { passive: true });
 
-      const isSummaryOpen = openSummaryIds.has(key);
-      const hasAiKey = Boolean((localStorage.getItem(GEM_KEY) || "").trim());
-      const isLoadingAi = summarizingIds.has(key);
-      const ruSummaryText = ruSummaryCache[key] || buildSmartFallbackRomanUrdu(it);
-      const ruLabel = isLoadingAi
-        ? "✦ Roman Urdu Summary & AI Chat (Generating...)"
-        : "✦ Roman Urdu Summary & AI Chat";
+      listEl.addEventListener("touchmove", e => {
+        if (!activeCard || e.touches.length !== 1) return;
+        const dx = e.touches[0].clientX - startX;
+        const dy = e.touches[0].clientY - startY;
 
-      const msgs = aiChatHistory[key] || [];
-      const isChatting = chattingIds.has(key);
-
-      const isReaderLoading = loadingReaderIds.has(key);
-      const readerFullText = (readerTextCache[key] && readerTextCache[key] !== "__NONE__")
-        ? readerTextCache[key]
-        : (it.summary || "");
-
-      return `
-        <div class="pv-header">
-          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-            <span class="pv-source-badge" data-filter-site="${esc(it.source)}" title="Is website ke saare posts dekhein">${esc(it.source)}</span>
-            <button class="cat-chip ${ok ? 'assigned' : ''}" data-edit-site="${esc(it.source)}">${ok ? esc(cat) : '+ Cat'}</button>
-            ${pdf ? `<span class="pdf-tag">PDF</span>` : ""}
-          </div>
-          <span class="meta">${esc(it.pubDate || it.timestamp)}</span>
-        </div>
-
-        <div class="pv-main-title">${esc(cleanTitle(it.title))}</div>
-        <div class="pv-meta">Website: <b>${esc(it.source)}</b> • Category: <b>${esc(cat)}</b> • Fetched: ${esc(it.timestamp || it.pubDate || "Recent")}</div>
-
-        <div class="pv-actions">
-          <button class="hdr-btn ai-btn ${isSummaryOpen ? 'active' : ''}" onclick="toggleRomanUrduBox('${esc(it.id)}')">✦ Roman Urdu & AI</button>
-          ${safeLink ? `<a class="hdr-btn primary" href="${esc(safeLink)}" target="_blank" rel="noopener">Open ${pdf ? 'PDF' : 'Portal'} ↗</a>` : ""}
-          ${embedUrl ? `<button class="hdr-btn ${autoShowPdfIframe ? 'ok' : ''}" onclick="toggleInlineEmbed('${esc(embedBoxId)}', '${esc(embedUrl)}')">${autoShowPdfIframe ? 'Hide PDF' : 'Raw Frame'}</button>` : ""}
-          <button class="hdr-btn ${sv ? 'star-on' : ''}" onclick="toggleSaveById('${esc(it.id)}')">${sv ? '★ Saved' : '☆ Read Later'}</button>
-          <button class="hdr-btn ${r ? 'ok' : ''}" onclick="toggleReadById('${esc(it.id)}')">${r ? '✓ Read' : 'Mark Read'}</button>
-          <button class="hdr-btn ${ign ? 'del-btn' : ''}" onclick="toggleIgnoreById('${esc(it.id)}')">${ign ? '✕ Ignored' : 'Ignore'}</button>
-          ${safeLink ? `<button class="hdr-btn" onclick="copyPostLink('${esc(it.id)}')">Copy Link</button>` : ""}
-        </div>
-
-        ${isSummaryOpen ? `
-          <div class="ru-summary-box">
-            <div class="ru-summary-hdr">
-              <span class="ru-summary-badge">${ruLabel}</span>
-              <div style="display:flex;gap:6px;align-items:center;">
-                ${msgs.length ? `<button class="ru-regen-btn" onclick="clearAiChat('${esc(it.id)}')">Clear Chat</button>` : ""}
-                <button class="ru-regen-btn" onclick="regenActiveSummary('${esc(it.id)}')">${hasAiKey ? "↻ Refresh AI" : "+ Enable AI"}</button>
-                <button class="ru-regen-btn" onclick="toggleRomanUrduBox('${esc(it.id)}')">✕</button>
-              </div>
-            </div>
-            <div class="ru-summary-text">${esc(ruSummaryText)}</div>
-
-            <!-- Interactive AI Chat inside AI Section -->
-            <div class="ai-chat-wrap">
-              <div class="ai-quick-row">
-                <button type="button" class="ai-qchip" onclick="askAiAboutPost('${esc(it.id)}', 'Is post ke 3 sabse important points Roman Urdu me batao')">Key Points</button>
-                <button type="button" class="ai-qchip" onclick="askAiAboutPost('${esc(it.id)}', 'Is update ka clinical research ya career par kya asar hai?')">Clinical / Career Impact</button>
-                <button type="button" class="ai-qchip" onclick="askAiAboutPost('${esc(it.id)}', 'Isme koi eligibility, deadline, ya action item hai toh batao')">Action / Deadlines</button>
-              </div>
-
-              ${msgs.length ? `
-                <div class="ai-chat-log">
-                  ${msgs.map(m => `<div class="ai-msg ${m.role === 'user' ? 'user' : 'bot'}">${esc(m.text)}</div>`).join("")}
-                </div>
-              ` : ""}
-
-              <form class="ai-chat-form" onsubmit="event.preventDefault(); askAiAboutPost('${esc(it.id)}');">
-                <input
-                  type="text"
-                  class="ai-chat-input"
-                  data-aichat-input="${esc(it.id)}"
-                  placeholder="${hasAiKey ? 'Is article ke baare me AI se sawal poochein...' : 'Pehle + Enable AI par free Gemini key save karein...'}"
-                  ${isChatting ? "disabled" : ""} />
-                <button type="submit" class="ai-send-btn" ${isChatting ? "disabled" : ""}>${isChatting ? "Thinking..." : "Ask AI"}</button>
-              </form>
-            </div>
-          </div>
-        ` : ""}
-
-        <div id="${esc(embedBoxId)}">
-          ${autoShowPdfIframe ? `
-            <div class="embed-wrap">
-              <div class="embed-note">
-                <span>Live PDF Document Viewer</span>
-                <span>Agar load na ho toh upar <b>Open PDF ↗</b> dabayein</span>
-              </div>
-              <iframe class="embed-frame" src="${esc(embedUrl)}" loading="lazy" referrerpolicy="no-referrer"></iframe>
-            </div>
-          ` : `
-            ${thumb ? `<img class="pv-hero-img" src="${esc(thumb)}" alt="" onerror="this.remove()" />` : ""}
-            <div class="reader-card">
-              <div class="reader-card-hdr">
-                <span><b>Article Reader View</b> ${isReaderLoading ? "• Fetching full article text..." : ""}</span>
-                <span>Full website page ke liye upar <b>Open ${pdf ? 'PDF' : 'Portal'} ↗</b> dabayein</span>
-              </div>
-              <div class="reader-body">${esc(readerFullText || "Full article dekhne ke liye upar Open Portal ↗ par click karein.")}</div>
-            </div>
-          `}
-        </div>
-      `;
-    }
-
-    function renderPreviewPanel(it) {
-      if (!it) return;
-      document.getElementById("desktopPreviewPane").innerHTML = buildPreviewHTML(it, "desktopEmbedContainer");
-      if (window.innerWidth < 820) {
-        document.getElementById("detailSourceName").textContent = it.source;
-        document.getElementById("mobilePreviewBody").innerHTML = buildPreviewHTML(it, "mobileEmbedContainer");
-      }
-    }
-
-    function selectPost(id, autoMarkRead = true) {
-      const it = getAllCombinedItems().find(x => x.id === id);
-      if (!it) return;
-      activeItemId = it.id;
-
-      if (autoMarkRead && !isRead(it) && !isIgnored(it)) {
-        const k = itemKey(it);
-        readMap[k] = Math.floor(Date.now() / 1000);
-        saveLocalAndQueueSync();
-      }
-
-      renderTabs();
-      renderPosts();
-      renderPreviewPanel(it);
-      loadReaderContentForItem(it);
-
-      if (window.innerWidth < 820) {
-        const modal = document.getElementById("detailModal");
-        modal.classList.add("open");
-        const sheet = modal.querySelector(".sheet");
-        if (sheet) sheet.scrollTop = 0;
-        if (!history.state || !history.state.previewOpen) {
-          history.pushState({ previewOpen: true }, "");
+        if (!axisLocked) {
+          if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) {
+            axisLocked = true;
+            isHoriz = false;
+            return;
+          }
+          if (Math.abs(dx) > 12) {
+            axisLocked = true;
+            isHoriz = true;
+          } else {
+            return;
+          }
         }
-      }
-    }
 
-    window.addEventListener("popstate", () => {
-      const modal = document.getElementById("detailModal");
-      if (modal && modal.classList.contains("open")) {
-        modal.classList.remove("open");
-      }
-    });
-
-    function closeDetail() {
-      const modal = document.getElementById("detailModal");
-      if (modal) modal.classList.remove("open");
-      if (history.state && history.state.previewOpen) {
-        history.back();
-      }
-    }
-
-    function filterBySiteName(srcName) {
-      selectedTab = "All";
-      selectedSite = srcName;
-      document.getElementById("detailModal").classList.remove("open");
-      closePicker();
-      closeManager();
-      renderTabs();
-      renderPosts();
-    }
-
-    function filterToEditingSite() {
-      if (editingSite) filterBySiteName(editingSite.sourceName);
-    }
-
-    function toggleInlineEmbed(containerId, url) {
-      const box = document.getElementById(containerId);
-      if (!box) return;
-      if (box.querySelector("iframe")) {
-        const it = getAllCombinedItems().find(x => x.id === activeItemId);
-        if (it) {
-          const prevAuto = autoPreview;
-          autoPreview = false;
-          renderPreviewPanel(it);
-          autoPreview = prevAuto;
+        if (!isHoriz) return;
+        e.preventDefault();
+        curDx = Math.max(-135, Math.min(135, dx));
+        activeCard.style.transform = `translateX(${curDx}px)`;
+        if (activeBg) {
+          activeBg.classList.toggle("right-act", curDx > 15);
+          activeBg.classList.toggle("left-act", curDx < -15);
         }
-        return;
+      }, { passive: false });
+
+      function endSwipe() {
+        if (!activeCard) return;
+        const vidId = activeWrap ? activeWrap.dataset.svid : "";
+        const cardRef = activeCard;
+        const bgRef = activeBg;
+        const finalDx = curDx;
+        const didSwipe = isHoriz && Math.abs(finalDx) > 15;
+
+        cardRef.style.transition = "transform 0.2s ease";
+        if (didSwipe) {
+          justSwiped = true;
+          setTimeout(() => { justSwiped = false; }, 280);
+        }
+
+        if (isHoriz && finalDx >= 85 && vidId) {
+          cardRef.style.transform = "translateX(100%)";
+          setTimeout(() => toggleWatchLater(vidId, true), 140);
+        } else if (isHoriz && finalDx <= -85 && vidId) {
+          cardRef.style.transform = "translateX(-100%)";
+          setTimeout(() => toggleIgnored(vidId, true), 140);
+        } else {
+          cardRef.style.transform = "translateX(0)";
+          if (bgRef) setTimeout(() => { bgRef.classList.remove("right-act", "left-act"); }, 200);
+        }
+
+        activeWrap = null; activeCard = null; activeBg = null; curDx = 0; axisLocked = false; isHoriz = false;
       }
-      box.innerHTML = `<div class="embed-wrap">
-        <div class="embed-note">
-          <span>Raw Website Frame (Agar site block kare toh blank dikhega)</span>
-          <span>Upar <b>Open Portal ↗</b> se naye tab me kholein</span>
-        </div>
-        <iframe class="embed-frame" src="${esc(url)}" loading="lazy" referrerpolicy="no-referrer"></iframe>
-      </div>`;
-    }
 
-    function toggleSaveById(id) {
-      const it = getAllCombinedItems().find(x => x.id === id);
-      if (it) toggleSaved(it);
-    }
+      listEl.addEventListener("touchend", endSwipe);
+      listEl.addEventListener("touchcancel", endSwipe);
+    })();
 
-    function toggleReadById(id) {
-      const it = getAllCombinedItems().find(x => x.id === id);
-      if (it) toggleRead(it, false);
-    }
-
-    function toggleIgnoreById(id) {
-      const it = getAllCombinedItems().find(x => x.id === id);
-      if (it) toggleIgnored(it);
-    }
-
-    async function copyPostLink(id) {
-      const it = getAllCombinedItems().find(x => x.id === id);
-      if (!it) return;
-      try {
-        await navigator.clipboard.writeText(`${cleanTitle(it.title)}\n${it.link}`);
-        showSwipeToast("Link copy ho gaya!");
-      } catch (_) {}
-    }
-
-    document.getElementById("postList").addEventListener("click", e => {
-      const editBtn = e.target.closest("[data-edit-site]");
-      if (editBtn) { e.stopPropagation(); openPicker(editBtn.dataset.editSite); return; }
+    document.getElementById("videoList").addEventListener("click", e => {
+      if (justSwiped) { e.preventDefault(); return; }
+      const chip = e.target.closest(".cat-chip");
+      if (chip) { openPicker(chip.dataset.cid, chip.dataset.cname); return; }
       const chLink = e.target.closest(".ch-link");
-      if (chLink) { e.stopPropagation(); filterBySiteName(chLink.dataset.sname); return; }
-      const sBtn = e.target.closest("[data-sid]");
-      if (sBtn) { e.stopPropagation(); const it = getAllCombinedItems().find(x => x.id === sBtn.dataset.sid); toggleSaved(it); return; }
-      const rBtn = e.target.closest("[data-rid]");
-      if (rBtn) { e.stopPropagation(); const it = getAllCombinedItems().find(x => x.id === rBtn.dataset.rid); toggleRead(it, false); return; }
-      const iBtn = e.target.closest("[data-iid]");
-      if (iBtn) { e.stopPropagation(); const it = getAllCombinedItems().find(x => x.id === iBtn.dataset.iid); toggleIgnored(it); return; }
-      const card = e.target.closest(".card[data-id]");
-      if (card) selectPost(card.dataset.id, true);
+      if (chLink) { filterByChannel(chLink.dataset.cid, chLink.dataset.cname); return; }
+      const wBtn = e.target.closest("[data-wvid]");
+      if (wBtn) { toggleWatched(wBtn.dataset.wvid, false); return; }
+      const iBtn = e.target.closest("[data-ivid]");
+      if (iBtn) { toggleIgnored(iBtn.dataset.ivid, false); return; }
+      const wlBtn = e.target.closest("[data-wlvid]");
+      if (wlBtn) { toggleWatchLater(wlBtn.dataset.wlvid, false); return; }
+      const link = e.target.closest("a[data-vid]");
+      if (link) toggleWatched(link.dataset.vid, true);
     });
 
-    document.getElementById("desktopPreviewPane").addEventListener("click", e => {
-      const fSite = e.target.closest("[data-filter-site]");
-      if (fSite) { filterBySiteName(fSite.dataset.filterSite); return; }
-      const sBadge = e.target.closest("[data-edit-site]");
-      if (sBadge) openPicker(sBadge.dataset.editSite);
-    });
-    document.getElementById("mobilePreviewBody").addEventListener("click", e => {
-      const fSite = e.target.closest("[data-filter-site]");
-      if (fSite) { filterBySiteName(fSite.dataset.filterSite); return; }
-      const sBadge = e.target.closest("[data-edit-site]");
-      if (sBadge) openPicker(sBadge.dataset.editSite);
-    });
+    function openPicker(cid, cname) {
+      const resolvedTitle = getChannelTitle(cid, cname);
+      editingChannel = { id: cid, title: resolvedTitle };
+      document.getElementById("pickerChannelName").textContent = resolvedTitle;
+      document.getElementById("renameChInput").value = resolvedTitle;
+      document.getElementById("newCatInput").value = "";
+      document.getElementById("ytExternalLink").href = cid.startsWith("UC")
+        ? `https://www.youtube.com/channel/${cid}/videos`
+        : cid.startsWith("@") ? `https://www.youtube.com/${cid}/videos`
+        : `https://www.youtube.com/results?search_query=${encodeURIComponent(resolvedTitle)}`;
 
-    document.addEventListener("keydown", e => {
-      if (["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement?.tagName)) return;
-      if (document.querySelector(".modal-bg.open")) return;
-      const list = getFilteredItems(true);
-      if (!list.length) return;
-      if (e.key === "j" || e.key === "ArrowDown") {
-        e.preventDefault();
-        const idx = list.findIndex(x => x.id === activeItemId);
-        const next = list[Math.min(idx + 1, list.length - 1)] || list[0];
-        if (next) selectPost(next.id, true);
-      } else if (e.key === "k" || e.key === "ArrowUp") {
-        e.preventDefault();
-        const idx = list.findIndex(x => x.id === activeItemId);
-        const prev = list[Math.max(idx - 1, 0)] || list[0];
-        if (prev) selectPost(prev.id, true);
-      } else if (e.key === "s" && activeItemId) {
-        e.preventDefault();
-        toggleSaveById(activeItemId);
-      } else if (e.key === "m" && activeItemId) {
-        e.preventDefault();
-        toggleReadById(activeItemId);
-      } else if (e.key === "r" && activeItemId) {
-        e.preventDefault();
-        toggleRomanUrduBox(activeItemId);
-      }
-    });
+      updateChannelMarkBtn(cid, resolvedTitle);
 
-    /* ================= EDIT WEBSITE ================= */
-    function openPicker(srcName) {
-      const resolvedName = resolveSiteName(srcName);
-      const srcObj = getMergedSources().find(s => s.sourceName.toLowerCase() === resolvedName.toLowerCase()) || {
-        sourceName: resolvedName,
-        url: "",
-        parserType: "HTML",
-        keywordFilter: "",
-        category: "Uncategorized"
-      };
-      editingSite = { ...srcObj };
+      const chVids = allVideos.filter(v => v.channel_id === cid || getChannelTitle(v.channel_id, v.channel).toLowerCase() === resolvedTitle.toLowerCase()).slice(0, 3);
+      document.getElementById("previewVideosList").innerHTML = chVids.length
+        ? chVids.map(v => `<a class="pv-item" href="${esc(v.link)}" target="_blank" rel="noopener">
+            <img src="${esc(v.thumb)}" loading="lazy" alt="" />
+            <div><div class="pv-title">${esc(v.title)}</div><div class="sub">${timeAgo(v.published)}</div></div>
+          </a>`).join("")
+        : `<div class="sub">Preview available nahi — upar <b>YouTube ↗</b> dekhein.</div>`;
 
-      document.getElementById("pickerSiteName").textContent = srcObj.sourceName;
-      document.getElementById("editSiteNameInput").value = srcObj.sourceName;
-      document.getElementById("editSiteUrlInput").value = srcObj.url || "";
-      document.getElementById("editSiteParserSelect").value = (srcObj.parserType || "HTML").toUpperCase() === "RSS" ? "RSS" : "HTML";
-      document.getElementById("editSiteKeywordInput").value = srcObj.keywordFilter || "";
-      document.getElementById("siteExternalLink").href = srcObj.url || `https://www.google.com/search?q=${encodeURIComponent(srcObj.sourceName)}`;
-
-      updateSiteMarkBtn(srcObj.sourceName);
-
-      const cur = getCategory(srcObj.sourceName, srcObj.category);
-      document.getElementById("newCatInput").value = cur;
+      const chObj = getMergedChannels().find(c => c.id === cid);
+      const cur = getCategory(cid, chObj ? chObj.csvCat : "");
       const cats = ["Uncategorized", ...getAllKnownCategories()];
       document.getElementById("pickerOptions").innerHTML = cats.map(c =>
         `<button class="cat-option ${c === cur ? 'selected' : ''}" data-val="${esc(c)}">${esc(c)}</button>`
       ).join("");
-
-      const sitePosts = allItems.filter(it => (it.source || "").toLowerCase() === srcObj.sourceName.toLowerCase()).slice(0, 3);
-      document.getElementById("previewPostsList").innerHTML = sitePosts.length
-        ? sitePosts.map(it => `<a class="pv-item" href="${esc(it.link)}" target="_blank" rel="noopener">
-            <div class="pv-title">${esc(cleanTitle(it.title))}</div><div class="sub">${esc(it.pubDate || it.timestamp)}</div>
-          </a>`).join("")
-        : `<div class="sub">Abhi koi post fetch nahi hua — upar URL check karein ya <b>Visit ↗</b> dekhein.</div>`;
-
       document.getElementById("pickerModal").classList.add("open");
     }
 
+    document.getElementById("deleteChBtn").addEventListener("click", () => {
+      if (!editingChannel || !confirm(`"${editingChannel.title}" ko delete karein?`)) return;
+      deletedChs[editingChannel.id] = 1;
+      deletedChs[editingChannel.title.toLowerCase()] = 1;
+      addedChs = addedChs.filter(c => c.id !== editingChannel.id);
+      if (selectedChannel === editingChannel.id) selectedChannel = "ALL";
+      saveLocalAndQueueSync();
+      closePicker();
+      refreshUI();
+    });
+
     document.getElementById("pickerOptions").addEventListener("click", e => {
       const opt = e.target.closest(".cat-option");
-      if (opt) {
-        document.getElementById("newCatInput").value = opt.dataset.val;
-        document.querySelectorAll("#pickerOptions .cat-option").forEach(b => b.classList.toggle("selected", b === opt));
-      }
+      if (opt && editingChannel) { setChannelCategory(editingChannel.id, opt.dataset.val); closePicker(); }
     });
 
-    function saveEditedSite() {
-      if (!editingSite) return;
-      const oldName = editingSite.sourceName;
-      const newName = document.getElementById("editSiteNameInput").value.trim() || oldName;
-      let newUrl = document.getElementById("editSiteUrlInput").value.trim();
-      if (newUrl && !/^https?:\/\//i.test(newUrl)) newUrl = "https://" + newUrl;
-      let baseUrl = newUrl;
-      try { if (newUrl) baseUrl = new URL(newUrl).origin; } catch (_) {}
-
-      const parserType = document.getElementById("editSiteParserSelect").value || "HTML";
-      const keywordFilter = document.getElementById("editSiteKeywordInput").value.trim();
-      const rawCat = document.getElementById("newCatInput").value.trim();
-      const finalCat = !rawCat || rawCat === "Uncategorized" ? "Uncategorized" : resolveCatName(rawCat);
-
-      const oldLow = oldName.toLowerCase();
-      const newLow = newName.toLowerCase();
-
-      if (oldLow !== newLow) {
-        deletedSites[oldLow] = 1;
-        delete deletedSites[newLow];
-        siteRenames[oldLow] = newName;
-        Object.keys(siteRenames).forEach(k => {
-          if (siteRenames[k].toLowerCase() === oldLow) siteRenames[k] = newName;
-        });
-        delete customCats[oldName];
-        delete customCats[oldLow];
-        if (lastPostMap[oldLow]) {
-          lastPostMap[newLow] = lastPostMap[oldLow];
-          delete lastPostMap[oldLow];
-        }
-        allItems.forEach(it => {
-          if ((it.source || "").toLowerCase() === oldLow) it.source = newName;
-        });
-        Object.values(savedMap).forEach(sv => {
-          if ((sv.source || "").toLowerCase() === oldLow) sv.source = newName;
-        });
-        if (selectedSite.toLowerCase() === oldLow) selectedSite = newName;
-      }
-
-      if (finalCat === "Uncategorized") {
-        delete customCats[newName];
-        delete customCats[newLow];
-        delete itemCatMap[newLow];
-      } else {
-        customCats[newName] = finalCat;
-      }
-
-      Object.values(savedMap).forEach(sv => {
-        if ((sv.source || "").toLowerCase() === newLow) sv.category = finalCat;
-      });
-
-      const updatedObj = {
-        active: true,
-        category: finalCat,
-        sourceName: newName,
-        parserType,
-        url: newUrl || editingSite.url || "",
-        baseUrl: baseUrl || editingSite.baseUrl || "",
-        keywordFilter
-      };
-
-      addedSites = addedSites.filter(s => s.sourceName.toLowerCase() !== oldLow && s.sourceName.toLowerCase() !== newLow);
-      addedSites.unshift(updatedObj);
-
-      saveLocalAndQueueSync();
-      closePicker();
-      refreshUI();
+    function saveNewCat() {
+      const val = document.getElementById("newCatInput").value.trim();
+      if (val && editingChannel) { setChannelCategory(editingChannel.id, val); closePicker(); }
     }
-
-    document.getElementById("deleteSiteBtn").addEventListener("click", () => {
-      if (!editingSite || !confirm(`"${editingSite.sourceName}" ko delete karein?`)) return;
-      const low = editingSite.sourceName.toLowerCase();
-      deletedSites[low] = 1;
-      addedSites = addedSites.filter(s => s.sourceName.toLowerCase() !== low);
-      saveLocalAndQueueSync();
-      closePicker();
-      refreshUI();
-    });
-
-    const closePicker = () => { document.getElementById("pickerModal").classList.remove("open"); editingSite = null; };
+    const closePicker = () => { document.getElementById("pickerModal").classList.remove("open"); editingChannel = null; };
     const closeManager = () => document.getElementById("managerModal").classList.remove("open");
 
-    /* ================= RENAME CATEGORY ================= */
-    function openRenameCatModal(preselectCat = "") {
-      const cats = getAllKnownCategories();
-      const sel = document.getElementById("renameCatOldSelect");
-      sel.innerHTML = cats.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join("");
-      if (preselectCat && cats.includes(preselectCat)) sel.value = preselectCat;
-      document.getElementById("renameCatNewInput").value = sel.value || "";
-      document.getElementById("renameCatModal").classList.add("open");
+    // Simple Category Manager Logic
+    function openCatManager() {
+      managedCategory = null;
+      showCatListView();
+      document.getElementById("catManagerModal").classList.add("open");
     }
-    const closeRenameCat = () => document.getElementById("renameCatModal").classList.remove("open");
+    const closeCatManager = () => { document.getElementById("catManagerModal").classList.remove("open"); managedCategory = null; };
 
-    document.getElementById("renameCatOldSelect").addEventListener("change", e => {
-      document.getElementById("renameCatNewInput").value = e.target.value;
+    function showCatListView() {
+      managedCategory = null;
+      document.getElementById("catListView").style.display = "flex";
+      document.getElementById("catDetailView").style.display = "none";
+      renderCatListView();
+    }
+
+    function renderCatListView() {
+      const merged = getMergedChannels();
+      const catNames = new Set(getAllKnownCategories());
+      merged.forEach(ch => {
+        const c = getCategory(ch.id, ch.csvCat);
+        if (c && c !== "Uncategorized") catNames.add(c);
+      });
+
+      const list = Array.from(catNames).sort();
+      document.getElementById("categoryManagerList").innerHTML = list.map(cat => {
+        const chs = merged.filter(ch => getCategory(ch.id, ch.csvCat) === cat);
+        const unw = chs.reduce((acc, ch) => acc + getUnwatchedForChannel(ch.id, ch.title).length, 0);
+        return `<div class="ch-item">
+          <button class="ch-name-btn" data-open-cat="${esc(cat)}">
+            <div class="ch-title-txt">${esc(cat)}</div>
+            <div class="ch-sub-txt">${chs.length} channels • ${unw} unread</div>
+          </button>
+          <button class="cat-chip assigned" data-open-cat="${esc(cat)}">Manage →</button>
+        </div>`;
+      }).join("") || `<div class="empty">Abhi koi category nahi hai.</div>`;
+    }
+
+    document.getElementById("categoryManagerList").addEventListener("click", e => {
+      const btn = e.target.closest("[data-open-cat]");
+      if (btn) openCatDetail(btn.dataset.openCat);
     });
 
-    function applyCategoryRename() {
-      const oldCat = document.getElementById("renameCatOldSelect").value;
-      const newCat = document.getElementById("renameCatNewInput").value.trim();
-      if (!oldCat || !newCat || oldCat === newCat) { closeRenameCat(); return; }
+    function createNewCategory() {
+      const inp = document.getElementById("createCatInput");
+      const name = inp.value.trim();
+      if (!name || name === "Uncategorized") return;
+      if (!customCatList.includes(name)) customCatList.push(name);
+      inp.value = "";
+      saveLocalAndQueueSync();
+      openCatDetail(name);
+    }
 
-      catRenames[oldCat] = newCat;
-      Object.keys(catRenames).forEach(k => {
-        if (catRenames[k] === oldCat) catRenames[k] = newCat;
-      });
+    function openCatDetail(catName) {
+      managedCategory = catName;
+      document.getElementById("catListView").style.display = "none";
+      document.getElementById("catDetailView").style.display = "flex";
+      document.getElementById("catDetailRenameInput").value = catName;
+      document.getElementById("addChToCatSearch").value = "";
+      document.getElementById("catChFilterInput").value = "";
+      renderCatDetailView();
+    }
 
-      Object.keys(customCats).forEach(k => {
-        if (customCats[k] === oldCat) customCats[k] = newCat;
+    function renderCatDetailView() {
+      if (!managedCategory) return;
+      const merged = getMergedChannels();
+      const inCat = merged.filter(ch => getCategory(ch.id, ch.csvCat) === managedCategory);
+      document.getElementById("catDetailTitle").textContent = `${managedCategory} (${inCat.length})`;
+
+      // Add Channel Suggestions
+      const addQ = document.getElementById("addChToCatSearch").value.trim().toLowerCase();
+      const resBox = document.getElementById("addChToCatResults");
+      if (!addQ) {
+        resBox.innerHTML = "";
+      } else {
+        const matches = merged.filter(ch => getCategory(ch.id, ch.csvCat) !== managedCategory && (ch.title || "").toLowerCase().includes(addQ)).slice(0, 6);
+        resBox.innerHTML = matches.length
+          ? matches.map(ch => `<div class="suggest-row">
+              <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(ch.title)} <span style="color:#888;">(${esc(getCategory(ch.id, ch.csvCat))})</span></span>
+              <button class="cat-chip assigned" data-add-cid="${esc(ch.id)}">+ Add</button>
+            </div>`).join("")
+          : `<div class="sub">Koi matching channel nahi mila.</div>`;
+      }
+
+      // Channels inside this category
+      const filterQ = document.getElementById("catChFilterInput").value.trim().toLowerCase();
+      let list = inCat.filter(ch => !filterQ || (ch.title || "").toLowerCase().includes(filterQ));
+      if (catDetailSortMode === "az") list.sort((a, b) => (a.title || "").localeCompare(b.title || ""));
+      else if (catDetailSortMode === "latest") list.sort((a, b) => (lastUploadMap[b.id] || "").localeCompare(lastUploadMap[a.id] || ""));
+      else if (catDetailSortMode === "oldest") list.sort((a, b) => (lastUploadMap[a.id] || "9999").localeCompare(lastUploadMap[b.id] || "9999"));
+
+      document.getElementById("catDetailChannelsList").innerHTML = list.map(ch => {
+        const unw = getUnwatchedForChannel(ch.id, ch.title).length;
+        const sub = `${lastUploadMap[ch.id] ? "Last: " + timeAgo(lastUploadMap[ch.id]) : "No recent video"} • ${unw} unread`;
+        return `<div class="ch-item">
+          <button class="ch-name-btn" data-view-cid="${esc(ch.id)}" data-view-cname="${esc(ch.title)}">
+            <div class="ch-title-txt">${esc(ch.title)}</div>
+            <div class="ch-sub-txt">${sub}</div>
+          </button>
+          <button class="del-btn" data-rem-cid="${esc(ch.id)}" title="Is category se hatayein">Remove</button>
+        </div>`;
+      }).join("") || `<div class="empty">Is category me abhi koi channel nahi hai.</div>`;
+    }
+
+    document.getElementById("addChToCatSearch").addEventListener("input", renderCatDetailView);
+    document.getElementById("catChFilterInput").addEventListener("input", renderCatDetailView);
+    document.getElementById("catDetailSortBtn").addEventListener("click", e => {
+      catDetailSortMode = catDetailSortMode === "az" ? "latest" : catDetailSortMode === "latest" ? "oldest" : "az";
+      e.target.textContent = catDetailSortMode === "az" ? "Sort: A-Z" : catDetailSortMode === "latest" ? "Sort: Latest" : "Sort: Oldest";
+      renderCatDetailView();
+    });
+
+    document.getElementById("addChToCatResults").addEventListener("click", e => {
+      const btn = e.target.closest("[data-add-cid]");
+      if (btn && managedCategory) setChannelCategory(btn.dataset.addCid, managedCategory);
+    });
+
+    document.getElementById("catDetailChannelsList").addEventListener("click", e => {
+      const remBtn = e.target.closest("[data-rem-cid]");
+      if (remBtn) { setChannelCategory(remBtn.dataset.remCid, "Uncategorized"); return; }
+      const viewBtn = e.target.closest("[data-view-cid]");
+      if (viewBtn) filterByChannel(viewBtn.dataset.viewCid, viewBtn.dataset.viewCname);
+    });
+
+    function renameManagedCategory() {
+      if (!managedCategory) return;
+      const oldCat = managedCategory;
+      const newCat = document.getElementById("catDetailRenameInput").value.trim();
+      if (!newCat || oldCat === newCat) return;
+      if (!confirm(`"${oldCat}" ka naam badal kar "${newCat}" karein?`)) return;
+
+      const isUncat = newCat === "Uncategorized";
+      customCatList = customCatList.filter(c => c !== oldCat);
+      if (!isUncat && !customCatList.includes(newCat)) customCatList.push(newCat);
+
+      getMergedChannels().forEach(ch => {
+        if (getCategory(ch.id, ch.csvCat) === oldCat) setChannelCategory(ch.id, newCat, true);
       });
-      Object.keys(itemCatMap).forEach(k => {
-        if (itemCatMap[k] === oldCat) itemCatMap[k] = newCat;
+      allVideos.forEach(v => {
+        if (v.channel_id && getCategory(v.channel_id, v.category) === oldCat) {
+          if (isUncat) delete customCats[v.channel_id];
+          else customCats[v.channel_id] = newCat;
+        }
       });
-      jsonSources.forEach(s => { if (s.category === oldCat) s.category = newCat; });
-      addedSites.forEach(s => { if (s.category === oldCat) s.category = newCat; });
-      allItems.forEach(it => { if (it.category === oldCat) it.category = newCat; });
-      Object.values(savedMap).forEach(sv => { if (sv.category === oldCat) sv.category = newCat; });
 
       if (selectedTab === oldCat) selectedTab = newCat;
-
+      managedCategory = isUncat ? null : newCat;
       saveLocalAndQueueSync();
-      closeRenameCat();
+      refreshUI();
+      if (!managedCategory) showCatListView();
+    }
+
+    function deleteManagedCategory() {
+      if (!managedCategory) return;
+      const targetCat = managedCategory;
+      const chs = getMergedChannels().filter(ch => getCategory(ch.id, ch.csvCat) === targetCat);
+      if (!confirm(`"${targetCat}" category delete karein? Iske ${chs.length} channels "Uncategorized" ho jayenge.`)) return;
+
+      customCatList = customCatList.filter(c => c !== targetCat);
+      chs.forEach(ch => setChannelCategory(ch.id, "Uncategorized", true));
+      allVideos.forEach(v => {
+        if (v.channel_id && getCategory(v.channel_id, v.category) === targetCat) delete customCats[v.channel_id];
+      });
+
+      if (selectedTab === targetCat) selectedTab = "All";
+      saveLocalAndQueueSync();
+      showCatListView();
       refreshUI();
     }
 
-    /* ================= ADD NEW WEBSITE ================= */
     const addNameEl = document.getElementById("addNameInput");
     const addCatEl = document.getElementById("addCatSelect");
-    const addParserEl = document.getElementById("addParserSelect");
     const dupWarnEl = document.getElementById("dupWarnBox");
     const addSaveBtnEl = document.getElementById("addSaveBtn");
 
     function updateDuplicateState(found) {
       matchedExisting = found;
       if (found) {
-        const curCat = getCategory(found.sourceName, found.category);
-        dupWarnEl.innerHTML = `⚠️ Pehle se list me hai: <b>${esc(found.sourceName)}</b> (${esc(curCat)})`;
+        const curCat = getCategory(found.id, found.csvCat);
+        dupWarnEl.innerHTML = `⚠️ Pehle se list me hai: <b>${esc(found.title)}</b> (${esc(curCat)})`;
         dupWarnEl.style.display = "block";
         addSaveBtnEl.textContent = "Update Existing";
-        if (!addNameEl.dataset.manual) addNameEl.value = found.sourceName;
-        if (!addCatEl.dataset.manual && Array.from(addCatEl.options).some(o => o.value === curCat)) addCatEl.value = curCat;
+        if (!addNameEl.dataset.manual) addNameEl.value = found.title;
+        if (!addCatEl.dataset.manual && Array.from(addCatEl.options).some(o => o.value === curCat)) {
+          addCatEl.value = curCat;
+        }
       } else {
         dupWarnEl.style.display = "none";
-        addSaveBtnEl.textContent = "Save Site";
+        addSaveBtnEl.textContent = "Save Channel";
       }
     }
 
-    function findExistingSite({ url, name }) {
-      const cleanUrl = (url || "").trim().toLowerCase().replace(/\/+$/, "");
-      const cleanName = (name || "").trim().toLowerCase();
-      return getMergedSources().find(s => {
-        if (cleanUrl && (s.url || "").toLowerCase().replace(/\/+$/, "") === cleanUrl) return true;
-        if (cleanName && s.sourceName.trim().toLowerCase() === cleanName) return true;
+    function findExistingChannel({ ucId, handle, url, title }) {
+      const all = getMergedChannels();
+      const cleanTitle = (title || "").trim().toLowerCase();
+      const cleanHandle = (handle || "").trim().toLowerCase();
+      return all.find(c => {
+        if (ucId && c.id === ucId) return true;
+        if (cleanHandle && (c.id.toLowerCase() === cleanHandle || (c.url || "").toLowerCase().includes(cleanHandle))) return true;
+        if (url && (c.url || "").toLowerCase() === url.toLowerCase()) return true;
+        if (cleanTitle && c.title.trim().toLowerCase() === cleanTitle) return true;
         return false;
       }) || null;
     }
 
     function toggleAddBox() {
-      const box = document.getElementById("addSiteBox");
+      const box = document.getElementById("addChannelBox");
       box.classList.toggle("open");
       if (box.classList.contains("open")) {
         populateAddCatDropdown();
@@ -2467,10 +1172,26 @@
       }
     }
 
+    function guessCategoryFromText(txt) {
+      const s = txt.toLowerCase();
+      if (/(islam|quran|hadith|bayan|mufti|surah|deen)/.test(s)) return "Islam";
+      if (/(tech|coding|software|gadget|ai|linux|android|iphone)/.test(s)) return "Tech";
+      if (/(finance|stock|trading|business|money|invest|tax)/.test(s)) return "Finance";
+      if (/(cook|recipe|kitchen|food|biryani|chef)/.test(s)) return "Cooking";
+      if (/(study|learn|academy|upsc|neet|jee|lecture|course)/.test(s)) return "Study";
+      if (/(news|headline|politics|geopolitics)/.test(s)) return "News";
+      if (/(health|doctor|fitness|yoga|diet|medical)/.test(s)) return "Health";
+      if (/(travel|vlog|tour|trip|motovlog)/.test(s)) return "Travel";
+      if (/(cricket|ipl|football|sports)/.test(s)) return "Sports";
+      if (/(gaming|gamer|bgmi|pubg|minecraft|gta)/.test(s)) return "Gaming";
+      if (/(movie|explain|recap|film|cinema)/.test(s)) return "Movie Explain";
+      return "";
+    }
+
     addNameEl.addEventListener("input", () => {
       addNameEl.dataset.manual = addNameEl.value.trim() ? "1" : "";
       if (!matchedExisting && addNameEl.value.trim()) {
-        const byName = findExistingSite({ name: addNameEl.value });
+        const byName = findExistingChannel({ title: addNameEl.value });
         if (byName) updateDuplicateState(byName);
       }
     });
@@ -2483,132 +1204,147 @@
     document.getElementById("addUrlInput").addEventListener("input", e => {
       const raw = e.target.value.trim();
       if (!raw) { updateDuplicateState(null); return; }
-      const existing = findExistingSite({ url: raw });
+      const clean = raw.split("?")[0].replace(/\/+$/, "");
+      const ucMatch = clean.match(/(UC[a-zA-Z0-9_-]{22})/);
+      const hMatch = clean.match(/(@[a-zA-Z0-9._-]+)/);
+      const slugMatch = clean.match(/youtube\.com\/(?:c\/|user\/)?([^\/]+)/i);
+
+      const existing = findExistingChannel({
+        ucId: ucMatch ? ucMatch[1] : "",
+        handle: hMatch ? hMatch[1] : "",
+        url: clean
+      });
       updateDuplicateState(existing);
 
-      if (/(\/rss|\/feed|\.xml|alerts\/feeds|pubmed\.ncbi)/i.test(raw)) addParserEl.value = "RSS";
-      else addParserEl.value = "HTML";
+      let fallbackName = "";
+      if (existing) fallbackName = existing.title;
+      else if (hMatch) fallbackName = hMatch[1].replace(/^@/, "").replace(/[-_.]+/g, " ");
+      else if (slugMatch && !["channel", "watch", "shorts"].includes(slugMatch[1].toLowerCase())) fallbackName = slugMatch[1].replace(/^@/, "").replace(/[-_.]+/g, " ");
 
-      if (!existing && !addNameEl.dataset.manual) {
-        try {
-          const u = new URL(raw.startsWith("http") ? raw : "https://" + raw);
-          const host = u.hostname.replace(/^www\./, "").split(".")[0];
-          const pathPart = u.pathname.split("/").filter(Boolean).pop() || "";
-          const nice = (host.toUpperCase() + (pathPart ? " " + pathPart.replace(/[-_]+/g, " ") : "")).trim();
-          if (nice) addNameEl.value = nice.slice(0, 40);
-        } catch (_) {}
+      if (!addNameEl.dataset.manual && fallbackName) addNameEl.value = fallbackName;
+      if (!existing && !addCatEl.dataset.manual && fallbackName) {
+        const guessed = guessCategoryFromText(fallbackName);
+        if (guessed && Array.from(addCatEl.options).some(o => o.value === guessed)) addCatEl.value = guessed;
+      }
+
+      clearTimeout(nameLookupTimer);
+      if (!existing && (hMatch || ucMatch || clean.includes("youtube.com"))) {
+        const targetUrl = ucMatch ? `https://www.youtube.com/channel/${ucMatch[1]}` : hMatch ? `https://www.youtube.com/${hMatch[1]}` : clean;
+        nameLookupTimer = setTimeout(async () => {
+          try {
+            const info = await fetch(`https://noembed.com/embed?url=${encodeURIComponent(targetUrl)}`).then(r => r.json());
+            const fetchedTitle = (info.author_name || info.title || "").replace(/\s*-\s*YouTube$/i, "").trim();
+            if (fetchedTitle) {
+              const dupByTitle = findExistingChannel({ title: fetchedTitle });
+              if (dupByTitle) {
+                updateDuplicateState(dupByTitle);
+                return;
+              }
+              if (!addNameEl.dataset.manual) addNameEl.value = fetchedTitle;
+              if (!addCatEl.dataset.manual) {
+                const g = guessCategoryFromText(fetchedTitle);
+                if (g && Array.from(addCatEl.options).some(o => o.value === g)) addCatEl.value = g;
+              }
+            }
+          } catch (_) {}
+        }, 450);
       }
     });
 
-    function addNewSite() {
-      let raw = document.getElementById("addUrlInput").value.trim();
+    function addNewChannel() {
+      const raw = document.getElementById("addUrlInput").value.trim();
       if (!raw) return;
-      if (!/^https?:\/\//i.test(raw)) raw = "https://" + raw;
-      let baseUrl = raw;
-      try { baseUrl = new URL(raw).origin; } catch (_) {}
+      const clean = raw.split("?")[0].replace(/\/+$/, "");
+      let id = clean, url = clean;
+      const ucMatch = clean.match(/(UC[a-zA-Z0-9_-]{22})/), hMatch = clean.match(/(@[a-zA-Z0-9._-]+)/);
+      if (ucMatch) { id = ucMatch[1]; url = `http://www.youtube.com/channel/${id}`; }
+      else if (hMatch) { id = hMatch[1]; url = `https://www.youtube.com/${id}`; }
+      else if (!clean.startsWith("http")) { id = "@" + clean; url = `https://www.youtube.com/${id}`; }
 
-      const name = addNameEl.value.trim() || baseUrl.replace(/^https?:\/\/(www\.)?/, "");
+      const name = addNameEl.value.trim() || id;
       let cat = addCatEl.value === "__NEW__" ? document.getElementById("addNewCatInput").value.trim() : addCatEl.value;
-      if (!cat) cat = "Uncategorized";
-      const parserType = addParserEl.value || "HTML";
-      const keywordFilter = document.getElementById("addKeywordInput").value.trim();
+      if (cat === "Uncategorized") cat = "";
 
-      const targetExisting = matchedExisting || findExistingSite({ url: raw, name });
-      const finalName = targetExisting ? targetExisting.sourceName : name;
-      const low = finalName.toLowerCase();
-
-      delete deletedSites[low];
-      if (cat === "Uncategorized") {
-        delete customCats[finalName];
-        delete customCats[low];
+      const targetExisting = matchedExisting || findExistingChannel({ ucId: ucMatch ? ucMatch[1] : "", handle: hMatch ? hMatch[1] : "", url, title: name });
+      if (targetExisting) {
+        if (name && name !== id) {
+          customNames[targetExisting.id] = name;
+          targetExisting.title = name;
+        }
+        setChannelCategory(targetExisting.id, cat || "Uncategorized");
       } else {
-        customCats[finalName] = cat;
+        delete deletedChs[id]; delete deletedChs[name.toLowerCase()];
+        addedChs = addedChs.filter(c => c.id !== id);
+        addedChs.unshift({ id, url, title: name, csvCat: cat });
+        if (cat) {
+          customCats[id] = cat;
+          if (!customCatList.includes(cat)) customCatList.push(cat);
+        }
+        customNames[id] = name;
+        saveLocalAndQueueSync();
+        refreshUI();
       }
 
-      addedSites = addedSites.filter(s => s.sourceName.toLowerCase() !== low);
-      addedSites.unshift({ active: true, category: cat, sourceName: finalName, parserType, url: raw, baseUrl, keywordFilter });
-
-      saveLocalAndQueueSync();
-      refreshUI();
-
       document.getElementById("addUrlInput").value = "";
-      document.getElementById("addKeywordInput").value = "";
       addNameEl.value = ""; addNameEl.dataset.manual = "";
-      addCatEl.dataset.manual = "";
+      addCatEl.value = "Uncategorized"; addCatEl.dataset.manual = "";
       document.getElementById("addNewCatInput").value = "";
       document.getElementById("addNewCatRow").style.display = "none";
       updateDuplicateState(null);
-      document.getElementById("addSiteBox").classList.remove("open");
+      document.getElementById("addChannelBox").classList.remove("open");
     }
 
-    /* ================= SITES MANAGER ================= */
     document.getElementById("openManagerBtn").addEventListener("click", () => { renderManagerList(); document.getElementById("managerModal").classList.add("open"); });
-    document.getElementById("siteSearchInput").addEventListener("input", renderManagerList);
-    document.getElementById("onlyUncatBtn").addEventListener("click", e => {
-      filterUncatOnly = !filterUncatOnly;
-      e.target.classList.toggle("active", filterUncatOnly);
-      renderManagerList();
-    });
-    document.getElementById("onlyZeroBtn").addEventListener("click", e => {
-      filterZeroOnly = !filterZeroOnly;
-      e.target.classList.toggle("active", filterZeroOnly);
-      renderManagerList();
-    });
-    document.getElementById("sortSiteBtn").addEventListener("click", e => {
+    document.getElementById("chSearchInput").addEventListener("input", renderManagerList);
+    document.getElementById("onlyUncatBtn").addEventListener("click", e => { filterUncatOnly = !filterUncatOnly; e.target.classList.toggle("active", filterUncatOnly); renderManagerList(); });
+    document.getElementById("sortChBtn").addEventListener("click", e => {
       sortMode = sortMode === "az" ? "latest" : sortMode === "latest" ? "oldest" : "az";
       e.target.textContent = sortMode === "az" ? "Sort: A-Z" : sortMode === "latest" ? "Sort: Latest" : "Sort: Oldest";
       renderManagerList();
     });
 
     function renderManagerList() {
-      const merged = getMergedSources();
-      document.getElementById("managerTitle").textContent = `Sites (${merged.length})`;
-      const q = document.getElementById("siteSearchInput").value.toLowerCase();
-      let filtered = merged.filter(s => {
-        const cat = getCategory(s.sourceName, s.category);
-        const low = s.sourceName.toLowerCase();
+      const merged = getMergedChannels();
+      document.getElementById("managerTitle").textContent = `Channels (${merged.length})`;
+      const q = document.getElementById("chSearchInput").value.toLowerCase();
+      let filtered = merged.filter(ch => {
+        const cat = getCategory(ch.id, ch.csvCat);
         if (filterUncatOnly && cat !== "Uncategorized") return false;
-        if (filterZeroOnly && lastPostMap[low]) return false;
-        if (q && !low.includes(q) && !(s.url || "").toLowerCase().includes(q)) return false;
+        if (q && !ch.title.toLowerCase().includes(q)) return false;
         return true;
       });
-      if (sortMode === "latest") filtered.sort((a, b) => (lastPostMap[b.sourceName.toLowerCase()] || "").localeCompare(lastPostMap[a.sourceName.toLowerCase()] || ""));
-      else if (sortMode === "oldest") filtered.sort((a, b) => (lastPostMap[a.sourceName.toLowerCase()] || "9999").localeCompare(lastPostMap[b.sourceName.toLowerCase()] || "9999"));
+      if (sortMode === "latest") filtered.sort((a, b) => (lastUploadMap[b.id] || "").localeCompare(lastUploadMap[a.id] || ""));
+      else if (sortMode === "oldest") filtered.sort((a, b) => (lastUploadMap[a.id] || "9999").localeCompare(lastUploadMap[b.id] || "9999"));
 
-      document.getElementById("allSitesList").innerHTML = filtered.map(s => {
-        const cat = getCategory(s.sourceName, s.category), ok = cat !== "Uncategorized";
-        const unw = getUnreadForSite(s.sourceName).length;
-        const lastTs = lastPostMap[s.sourceName.toLowerCase()];
-        const baseSub = lastTs ? `Last: ${lastTs}` : "No posts yet";
+      document.getElementById("allChannelsList").innerHTML = filtered.slice(0, 300).map(ch => {
+        const cat = getCategory(ch.id, ch.csvCat), ok = cat !== "Uncategorized";
+        const unw = getUnwatchedForChannel(ch.id, ch.title).length;
+        const baseSub = lastUploadMap[ch.id] ? `Last: ${timeAgo(lastUploadMap[ch.id])}` : "Tap to view videos";
         const subInfo = unw > 0 ? `${baseSub} • ${unw} unread` : baseSub;
         return `<div class="ch-item">
-          <button class="ch-name-btn" data-view-site="${esc(s.sourceName)}" title="Is website ke posts dekhein">
-            <div class="ch-title-txt">${esc(s.sourceName)}</div><div class="ch-sub-txt">${esc(subInfo)}</div>
+          <button class="ch-name-btn" data-view-cid="${esc(ch.id)}" data-view-cname="${esc(ch.title)}" title="Is channel ke videos dekhein">
+            <div class="ch-title-txt">${esc(ch.title)}</div><div class="ch-sub-txt">${subInfo}</div>
           </button>
-          <button class="cat-chip ${ok ? 'assigned' : ''}" data-edit-site="${esc(s.sourceName)}" title="Name, URL ya Category edit karein">${ok ? esc(cat) : '+ Cat'} ✎</button>
+          <button class="cat-chip ${ok ? 'assigned' : ''}" data-edit-cid="${esc(ch.id)}" data-edit-cname="${esc(ch.title)}">${ok ? esc(cat) : '+ Cat'}</button>
         </div>`;
-      }).join("") || `<div class="empty">Koi website nahi mili.</div>`;
+      }).join("") || `<div class="empty">Koi channel nahi mila.</div>`;
     }
 
-    document.getElementById("allSitesList").addEventListener("click", e => {
-      const viewBtn = e.target.closest("[data-view-site]");
-      if (viewBtn) { filterBySiteName(viewBtn.dataset.viewSite); return; }
-      const editBtn = e.target.closest("[data-edit-site]");
-      if (editBtn) openPicker(editBtn.dataset.editSite);
+    document.getElementById("allChannelsList").addEventListener("click", e => {
+      const viewBtn = e.target.closest("[data-view-cid]");
+      if (viewBtn) { filterByChannel(viewBtn.dataset.viewCid, viewBtn.dataset.viewCname); return; }
+      const editBtn = e.target.closest("[data-edit-cid]");
+      if (editBtn) openPicker(editBtn.dataset.editCid, editBtn.dataset.editCname);
     });
 
-    /* ================= GITHUB SYNC & SCRAPER TRIGGER ================= */
-    function buildSourcesJSON() {
-      const arr = getMergedSources().map(s => ({
-        active: s.active !== false,
-        category: getCategory(s.sourceName, s.category),
-        sourceName: s.sourceName,
-        parserType: s.parserType || "HTML",
-        url: s.url,
-        baseUrl: s.baseUrl || s.url,
-        keywordFilter: s.keywordFilter || ""
-      }));
-      return JSON.stringify(arr, null, 2) + "\n";
+    function buildCSVText() {
+      const lines = ["Channel Id,Channel Url,Channel Title,Category"];
+      getMergedChannels().forEach(ch => {
+        const cat = getCategory(ch.id, ch.csvCat);
+        const safe = ch.title.includes(",") ? `"${ch.title.replace(/"/g, '""')}"` : ch.title;
+        lines.push(`${ch.id},${ch.url},${safe},${cat === "Uncategorized" ? "" : cat}`);
+      });
+      return lines.join("\n");
     }
 
     async function putRepoFile(path, textContent, headers, msg) {
@@ -2628,22 +1364,12 @@
       btn.textContent = "Syncing..."; btn.classList.remove("ok");
       try {
         const headers = { Authorization: `Bearer ${tok}`, Accept: "application/vnd.github+json" };
-        const trimmedRead = Object.fromEntries(Object.entries(readMap).sort((a,b) => b[1]-a[1]).slice(0, 4000));
+        const trimmedWatch = Object.fromEntries(Object.entries(watchedMap).sort((a,b) => b[1]-a[1]).slice(0, 4000));
         const trimmedIgnore = Object.fromEntries(Object.entries(ignoredMap).sort((a,b) => b[1]-a[1]).slice(0, 4000));
-        const trimmedSummaries = Object.fromEntries(Object.entries(ruSummaryCache).slice(-350));
-        const statePayload = JSON.stringify({
-          cats: customCats,
-          added: addedSites,
-          deleted: deletedSites,
-          read: trimmedRead,
-          ignored: trimmedIgnore,
-          saved: savedMap,
-          siteRenames,
-          catRenames,
-          summaries: trimmedSummaries
-        });
-        await putRepoFile("state.json", statePayload, headers, "Sync site feed state");
-        await putRepoFile("sources.json", buildSourcesJSON(), headers, "Sync sources");
+        const trimmedWL = Object.fromEntries(Object.entries(watchLaterMap).sort((a,b) => (b[1].savedAt || 0) - (a[1].savedAt || 0)).slice(0, 1000));
+        const statePayload = JSON.stringify({ cats: customCats, catList: customCatList, names: customNames, added: addedChs, deleted: deletedChs, watched: trimmedWatch, ignored: trimmedIgnore, watchLater: trimmedWL });
+        await putRepoFile("state.json", statePayload, headers, "Sync feed state");
+        await putRepoFile("subscriptions.csv", buildCSVText(), headers, "Sync subscriptions");
         btn.textContent = "Synced ✓"; btn.classList.add("ok");
       } catch (e) {
         if (!silent) { localStorage.removeItem(TOK_KEY); alert("Token galat hai ya permission missing hai (Contents + Actions: Read & Write chahiye)."); }
@@ -2658,25 +1384,25 @@
       btn.disabled = true; btn.textContent = "Starting...";
       try {
         const headers = { Authorization: `Bearer ${tok}`, Accept: "application/vnd.github+json" };
-        const res = await fetch(`${REPO_API}/actions/workflows/update-feeds.yml/dispatches`, {
+        const res = await fetch(`${REPO_API}/actions/workflows/update.yml/dispatches`, {
           method: "POST", headers, body: JSON.stringify({ ref: "main" })
         });
         if (!res.ok && res.status !== 204) throw new Error("Dispatch failed");
         let sec = 0;
         const timer = setInterval(async () => {
-          sec += 5;
+          sec += 6;
           btn.textContent = `Updating ${sec}s...`;
-          if (sec < 10) return;
+          if (sec < 12) return;
           try {
-            const runs = await fetch(`${REPO_API}/actions/workflows/update-feeds.yml/runs?per_page=1&t=${Date.now()}`, { headers }).then(r => r.json());
+            const runs = await fetch(`${REPO_API}/actions/workflows/update.yml/runs?per_page=1&t=${Date.now()}`, { headers }).then(r => r.json());
             const latest = (runs.workflow_runs || [])[0];
-            if ((latest && latest.status === "completed") || sec >= 80) {
+            if ((latest && latest.status === "completed") || sec >= 90) {
               clearInterval(timer);
               await loadFeedData();
               btn.disabled = false; btn.textContent = "↻ Update";
             }
           } catch (_) {}
-        }, 5000);
+        }, 6000);
       } catch (e) {
         btn.disabled = false; btn.textContent = "↻ Update";
         localStorage.removeItem(TOK_KEY);
@@ -2684,96 +1410,104 @@
       }
     }
 
-    const postBtn = document.getElementById("postsToggle");
-    const pdfBtn = document.getElementById("pdfsToggle");
-    const todayBtn = document.getElementById("todayToggle");
-    const autoPvBtn = document.getElementById("autoPreviewToggle");
-    const rTogBtn = document.getElementById("watchedToggle");
+    function parseCSVLine(line) {
+      const res = []; let cur = "", inQ = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') inQ = !inQ;
+        else if (ch === ',' && !inQ) { res.push(cur); cur = ""; }
+        else cur += ch;
+      }
+      res.push(cur);
+      return res;
+    }
+
+    const vidBtn = document.getElementById("videosToggle");
+    const shBtn = document.getElementById("shortsToggle");
+    const wlTogBtn = document.getElementById("watchLaterToggle");
+    const wTogBtn = document.getElementById("watchedToggle");
     const iTogBtn = document.getElementById("ignoredToggle");
 
     function syncFilterBtns() {
-      postBtn.classList.toggle("active", showPosts);
-      pdfBtn.classList.toggle("active", showPdfs);
-      todayBtn.classList.toggle("active", onlyToday);
-      autoPvBtn.classList.toggle("active", autoPreview);
-      rTogBtn.classList.toggle("active", hideRead);
+      vidBtn.classList.toggle("active", showVideos);
+      shBtn.classList.toggle("active", showShorts);
+      wlTogBtn.classList.toggle("active", onlyWatchLater);
+      wTogBtn.classList.toggle("active", hideWatched);
       iTogBtn.classList.toggle("active", hideIgnored);
     }
     syncFilterBtns();
 
-    postBtn.addEventListener("click", () => {
-      if (showPosts && !showPdfs) { showPosts = false; showPdfs = true; }
-      else { showPosts = !showPosts; }
-      savePrefs(); syncFilterBtns(); renderTabs(); renderPosts();
+    vidBtn.addEventListener("click", () => {
+      if (showVideos && !showShorts) { showVideos = false; showShorts = true; }
+      else { showVideos = !showVideos; }
+      savePrefs(); syncFilterBtns(); renderTabs(); renderVideos();
     });
-    pdfBtn.addEventListener("click", () => {
-      if (showPdfs && !showPosts) { showPdfs = false; showPosts = true; }
-      else { showPdfs = !showPdfs; }
-      savePrefs(); syncFilterBtns(); renderTabs(); renderPosts();
+    shBtn.addEventListener("click", () => {
+      if (showShorts && !showVideos) { showShorts = false; showVideos = true; }
+      else { showShorts = !showShorts; }
+      savePrefs(); syncFilterBtns(); renderTabs(); renderVideos();
     });
-    todayBtn.addEventListener("click", () => {
-      onlyToday = !onlyToday;
-      syncFilterBtns(); renderTabs(); renderPosts();
-    });
-    autoPvBtn.addEventListener("click", () => {
-      autoPreview = !autoPreview;
-      savePrefs(); syncFilterBtns();
-      if (activeItemId) {
-        const cur = getAllCombinedItems().find(x => x.id === activeItemId);
-        if (cur) renderPreviewPanel(cur);
-      }
+    wlTogBtn.addEventListener("click", () => {
+      onlyWatchLater = !onlyWatchLater;
+      syncFilterBtns(); renderTabs(); renderVideos();
     });
 
-    document.getElementById("searchInput").addEventListener("input", () => { renderTabs(); renderPosts(); });
-    rTogBtn.addEventListener("click", () => { hideRead = !hideRead; savePrefs(); syncFilterBtns(); renderPosts(); });
-    iTogBtn.addEventListener("click", () => { hideIgnored = !hideIgnored; savePrefs(); syncFilterBtns(); renderPosts(); });
+    document.getElementById("searchInput").addEventListener("input", () => { renderTabs(); renderVideos(); });
+    wTogBtn.addEventListener("click", () => {
+      hideWatched = !hideWatched;
+      savePrefs(); syncFilterBtns(); renderVideos();
+    });
+    iTogBtn.addEventListener("click", () => {
+      hideIgnored = !hideIgnored;
+      savePrefs(); syncFilterBtns(); renderVideos();
+    });
 
     async function loadFeedData() {
-      const [data, srcData, remoteState] = await Promise.all([
-        fetch("data/updates.json?t=" + Date.now()).then(r => r.json()),
-        fetch("sources.json?t=" + Date.now()).then(r => r.ok ? r.json() : []).catch(() => []),
+      const [data, csvText, remoteState] = await Promise.all([
+        fetch("videos.json?t=" + Date.now()).then(r => r.json()),
+        fetch("subscriptions.csv?t=" + Date.now()).then(r => r.text()).catch(() => ""),
         fetch("state.json?t=" + Date.now()).then(r => r.ok ? r.json() : null).catch(() => null)
       ]);
       if (remoteState) {
         customCats = { ...remoteState.cats, ...customCats };
-        deletedSites = { ...remoteState.deleted, ...deletedSites };
-        readMap = { ...remoteState.read, ...readMap };
+        customCatList = Array.from(new Set([...(remoteState.catList || []), ...customCatList]));
+        customNames = { ...remoteState.names, ...customNames };
+        deletedChs = { ...remoteState.deleted, ...deletedChs };
+        watchedMap = { ...remoteState.watched, ...watchedMap };
         ignoredMap = { ...remoteState.ignored, ...ignoredMap };
-        savedMap = { ...remoteState.saved, ...savedMap };
-        siteRenames = { ...remoteState.siteRenames, ...siteRenames };
-        catRenames = { ...remoteState.catRenames, ...catRenames };
-        ruSummaryCache = { ...remoteState.summaries, ...ruSummaryCache };
-        const seen = new Set(addedSites.map(s => s.sourceName.toLowerCase()));
-        (remoteState.added || []).forEach(s => { if (!seen.has(s.sourceName.toLowerCase())) addedSites.push(s); });
+        watchLaterMap = { ...remoteState.watchLater, ...watchLaterMap };
+        const seen = new Set(addedChs.map(c => c.id));
+        (remoteState.added || []).forEach(c => { if (!seen.has(c.id)) addedChs.push(c); });
       }
-
-      allItems = (data.items || []).map(it => ({
-        ...it,
-        source: resolveSiteName(it.source),
-        category: resolveCatName(it.category)
-      }));
-
-      jsonSources = Array.isArray(srcData) ? srcData : [];
-      lastPostMap = {}; itemCatMap = {};
-
-      allItems.forEach(it => {
-        const sLow = (it.source || "").toLowerCase();
-        if (sLow && it.category && it.category !== "Uncategorized") itemCatMap[sLow] = it.category;
-        if (sLow && it.timestamp && (!lastPostMap[sLow] || it.timestamp > lastPostMap[sLow])) {
-          lastPostMap[sLow] = it.timestamp;
+      allVideos = data.videos || [];
+      csvChannels = []; lastUploadMap = {}; videoCatMap = {};
+      const titleToId = {};
+      csvText.split(/\r?\n/).forEach(line => {
+        if (!line.trim()) return;
+        const cols = parseCSVLine(line), cid = (cols[0] || "").trim();
+        if (!cid || cid.toLowerCase() === "channel id") return;
+        const url = (cols[1] || `http://www.youtube.com/channel/${cid}`).trim();
+        const title = (cols[2] || cid).trim(), csvCat = (cols[3] || "").trim();
+        csvChannels.push({ id: cid, url, title, csvCat });
+        titleToId[title.toLowerCase()] = cid;
+      });
+      allVideos.forEach(v => {
+        if (!v.channel_id) v.channel_id = titleToId[(v.channel || "").toLowerCase()] || v.channel;
+        if (v.channel_id && v.category && v.category !== "Uncategorized") {
+          videoCatMap[v.channel_id] = v.category;
+        }
+        if (v.channel_id && v.published && (!lastUploadMap[v.channel_id] || v.published > lastUploadMap[v.channel_id])) {
+          lastUploadMap[v.channel_id] = v.published;
         }
       });
-
-      document.getElementById("metaText").textContent = `${getMergedSources().length} sites • ${data.lastUpdated || "Ready"}`;
+      csvChannels.forEach(ch => {
+        if (!ch.csvCat && videoCatMap[ch.id]) ch.csvCat = videoCatMap[ch.id];
+      });
+      document.getElementById("metaText").textContent = `${getMergedChannels().length} ch • Updated ${timeAgo(data.updated_at)}`;
       refreshUI();
-
-      if (window.innerWidth >= 820 && !activeItemId) {
-        const firstList = getFilteredItems(true);
-        if (firstList.length > 0) selectPost(firstList[0].id, false);
-      }
     }
 
-    loadFeedData().catch(() => { document.getElementById("postList").innerHTML = `<div class="empty">Data load nahi ho paya.</div>`; });
+    loadFeedData().catch(() => { document.getElementById("videoList").innerHTML = `<div class="empty">Data load nahi ho paya.</div>`; });
   </script>
 </body>
 </html>
