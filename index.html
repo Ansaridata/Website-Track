@@ -97,7 +97,6 @@
     }
     select.cat-select { appearance: auto; cursor: pointer; }
 
-    /* Feedly View Mode Segmented Switcher */
     .view-switch {
       display: inline-flex;
       background: var(--pill);
@@ -272,18 +271,87 @@
       }
     }
 
-    /* ==================== FEEDLY MULTIPLE VIEWS ==================== */
+    /* ==================== GMAIL-STYLE SWIPE SHELL & PILL BADGES ==================== */
+    .swipe-shell {
+      position: relative;
+      border-radius: 12px;
+      overflow: hidden;
+      flex-shrink: 0;
+      background: #e2e8f0;
+    }
+    .swipe-bg {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 12px;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.12s ease, background-color 0.12s ease;
+    }
+    .swipe-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 48px;
+      min-width: 48px;
+      padding: 0 16px;
+      border-radius: 999px;
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.16);
+      transform: scale(0.75);
+      opacity: 0;
+      transition: transform 0.14s ease, opacity 0.14s ease;
+    }
+    .swipe-pill .sp-ico {
+      font-size: 17px;
+      line-height: 1;
+    }
+    .swipe-pill.right-pill {
+      background: #ea580c; /* Gmail Snooze/Star Orange */
+    }
+    .swipe-pill.left-pill {
+      background: #b91c1c; /* Gmail Delete/Ignore Red */
+    }
+
+    .swipe-bg.swiping-right {
+      opacity: 1;
+      background: #ffedd5;
+    }
+    .swipe-bg.swiping-right .right-pill {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .swipe-bg.swiping-left {
+      opacity: 1;
+      background: #fee2e2;
+    }
+    .swipe-bg.swiping-left .left-pill {
+      opacity: 1;
+      transform: scale(1);
+    }
+
     .card {
+      position: relative;
+      z-index: 1;
       display: flex;
       flex-shrink: 0;
       gap: 11px;
       background: #ffffff;
       border: 1px solid #cbd5e1;
       border-left: 4px solid var(--accent);
-      border-radius: 10px;
+      border-radius: 12px;
       padding: 10px 12px;
       align-items: flex-start;
       cursor: pointer;
+      touch-action: pan-y;
+      user-select: none;
+      will-change: transform;
       box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
       transition: background 0.12s, border-color 0.12s, box-shadow 0.12s;
     }
@@ -304,7 +372,7 @@
     .card.watched .thumb-wrap, .card.ignored .thumb-wrap {
       opacity: 0.65;
     }
-    .card.bookmarked { border-left-color: #f59e0b; }
+    .card.bookmarked { border-left-color: #ea580c; }
     .card.selected {
       background: #dbeafe;
       border-color: #60a5fa;
@@ -329,9 +397,9 @@
     /* 1. MAGAZINE VIEW */
     .thumb-wrap {
       position: relative;
-      width: 104px;
-      min-width: 104px;
-      height: 74px;
+      width: 96px;
+      min-width: 96px;
+      height: 70px;
       border-radius: 8px;
       overflow: hidden;
       background: #e2e8f0;
@@ -340,7 +408,7 @@
       justify-content: center;
       flex-shrink: 0;
     }
-    .thumb-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .thumb-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
     .thumb-fallback {
       width: 100%;
       height: 100%;
@@ -392,19 +460,22 @@
       align-content: start;
       gap: 10px;
     }
+    .list-pane.view-cards .swipe-shell {
+      height: 100%;
+    }
     .list-pane.view-cards .card {
       flex-direction: column;
       padding: 0;
       overflow: hidden;
       gap: 0;
-      height: auto;
+      height: 100%;
       min-height: 225px;
       border-left-width: 1px;
       border-top: 3.5px solid var(--accent);
     }
     .list-pane.view-cards .card.watched,
     .list-pane.view-cards .card.ignored { border-top-color: #cbd5e1; }
-    .list-pane.view-cards .card.bookmarked { border-top-color: #f59e0b; }
+    .list-pane.view-cards .card.bookmarked { border-top-color: #ea580c; }
     .list-pane.view-cards .card.selected { border-top-color: #1d4ed8; }
     .list-pane.view-cards .thumb-wrap {
       width: 100%;
@@ -423,8 +494,8 @@
     .list-pane.view-cards .snippet { -webkit-line-clamp: 2; font-size: 11.5px; }
 
     /* 3. TITLE-ONLY VIEW */
-    .list-pane.view-title { gap: 5px; }
-    .list-pane.view-title .card { padding: 7px 10px; }
+    .list-pane.view-title { gap: 6px; }
+    .list-pane.view-title .card { padding: 8px 10px; }
     .list-pane.view-title .thumb-wrap,
     .list-pane.view-title .snippet { display: none !important; }
     .list-pane.view-title .title { -webkit-line-clamp: 2; font-size: 13px; }
@@ -443,7 +514,7 @@
     .w-btn:hover, .ign-btn:hover, .bm-btn:hover { background: #e2e8f0; }
     .w-btn.done { background: #ecfdf5; border-color: #6ee7b7; color: #047857; font-weight: 600; }
     .ign-btn.done { background: #fef2f2; border-color: #fca5a5; color: #dc2626; font-weight: 600; }
-    .bm-btn.done { background: #fffbeb; border-color: #fcd34d; color: #b45309; font-weight: 700; }
+    .bm-btn.done { background: #ffedd5; border-color: #fdba74; color: #c2410c; font-weight: 700; }
 
     .pdf-tag { background: #fee2e2; color: #b91c1c; font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 6px; }
     .st-tag { background: #dce3ec; color: #475569; font-size: 10px; font-weight: 600; padding: 2px 6px; border-radius: 6px; }
@@ -521,11 +592,7 @@
       flex-direction: column;
       gap: 7px;
     }
-    .ai-quick-row {
-      display: flex;
-      gap: 5px;
-      flex-wrap: wrap;
-    }
+    .ai-quick-row { display: flex; gap: 5px; flex-wrap: wrap; }
     .ai-qchip {
       background: #fef08a;
       border: 1px solid #facc15;
@@ -566,11 +633,7 @@
       align-self: flex-start;
       max-width: 96%;
     }
-    .ai-chat-form {
-      display: flex;
-      gap: 6px;
-      align-items: center;
-    }
+    .ai-chat-form { display: flex; gap: 6px; align-items: center; }
     .ai-chat-input {
       flex: 1;
       background: #ffffff !important;
@@ -602,7 +665,6 @@
     .pv-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
     .pv-hero-img { width: 100%; max-height: 240px; object-fit: cover; border-radius: 10px; margin-bottom: 10px; border: 1px solid var(--border); }
 
-    /* Reader Mode Box */
     .reader-card {
       background: var(--surface-alt);
       border: 1px solid var(--border);
@@ -650,8 +712,8 @@
     }
     .embed-frame {
       width: 100%;
-      min-height: 560px;
-      height: 66vh;
+      min-height: 520px;
+      height: 64vh;
       border: 1px solid #cbd5e1;
       border-radius: 10px;
       background: #ffffff;
@@ -659,7 +721,8 @@
 
     .empty { text-align: center; padding: 36px 16px; color: var(--muted); font-size: 13px; grid-column: 1 / -1; }
 
-    .modal-bg { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.5); z-index: 50; display: none; align-items: flex-end; justify-content: center; }
+    /* Modals & Mobile Sheets with Sticky Header */
+    .modal-bg { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); z-index: 50; display: none; align-items: flex-end; justify-content: center; }
     .modal-bg.open { display: flex; }
     @media (min-width: 640px) {
       .modal-bg { align-items: center; padding: 16px; }
@@ -669,21 +732,67 @@
       background: var(--surface);
       width: 100%;
       max-width: 620px;
-      max-height: 92vh;
+      max-height: 92dvh;
       border-radius: 18px 18px 0 0;
-      padding: 16px;
+      padding: 0 16px 20px;
       display: flex;
       flex-direction: column;
       gap: 10px;
       border: 1px solid var(--border);
-      box-shadow: 0 20px 35px rgba(15, 23, 42, 0.16);
+      box-shadow: 0 20px 35px rgba(15, 23, 42, 0.2);
       overflow-y: auto;
     }
-    .sheet-hdr { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .sheet-title { font-size: 15px; font-weight: 700; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .sheet-hdr {
+      position: sticky;
+      top: 0;
+      z-index: 15;
+      background: var(--surface);
+      padding: 12px 0 10px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .sheet-title { font-size: 15px; font-weight: 700; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
     .hdr-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
-    .close-btn { background: var(--pill); border: 1px solid var(--border); color: #334155; width: 28px; height: 28px; border-radius: 50%; font-size: 14px; cursor: pointer; }
+    .close-btn {
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      color: #0f172a;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
     .close-btn:hover { background: #e2e8f0; }
+
+    /* Mobile Swipe Action Toast */
+    .swipe-toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #ffffff;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 9px 18px;
+      border-radius: 999px;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.28);
+      z-index: 90;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s ease;
+    }
+    .swipe-toast.show { opacity: 1; }
 
     .field-lbl { font-size: 11px; font-weight: 600; color: var(--muted); margin-bottom: 3px; display: block; }
     .cat-grid { display: flex; flex-wrap: wrap; gap: 7px; max-height: 150px; overflow-y: auto; }
@@ -760,19 +869,20 @@
     </main>
   </div>
 
-  <!-- Mobile Post Reading Sheet (< 820px) -->
-  <div class="modal-bg" id="detailModal" style="z-index:65;">
+  <!-- Mobile Post Reading Sheet (< 820px) with Sticky Header -->
+  <div class="modal-bg" id="detailModal" style="z-index:65;" onclick="if(event.target===this)closeDetail()">
     <div class="sheet">
       <div class="sheet-hdr">
-        <span class="sheet-title" id="detailSourceName">Post Preview</span>
-        <button class="close-btn" onclick="closeDetail()">✕</button>
+        <button class="hdr-btn" onclick="closeDetail()" style="padding:4px 10px;">← Back</button>
+        <span class="sheet-title" id="detailSourceName" style="text-align:center;">Post Preview</span>
+        <button class="close-btn" onclick="closeDetail()" aria-label="Close">✕</button>
       </div>
       <div id="mobilePreviewBody"></div>
     </div>
   </div>
 
   <!-- Edit Website Sheet -->
-  <div class="modal-bg" id="pickerModal" style="z-index:60;">
+  <div class="modal-bg" id="pickerModal" style="z-index:60;" onclick="if(event.target===this)closePicker()">
     <div class="sheet">
       <div class="sheet-hdr">
         <span class="sheet-title" id="pickerSiteName">Edit Website</span>
@@ -824,7 +934,7 @@
   </div>
 
   <!-- Rename Category Modal -->
-  <div class="modal-bg" id="renameCatModal" style="z-index:70;">
+  <div class="modal-bg" id="renameCatModal" style="z-index:70;" onclick="if(event.target===this)closeRenameCat()">
     <div class="sheet" style="max-width:440px;">
       <div class="sheet-hdr">
         <span class="sheet-title">Rename Category</span>
@@ -843,7 +953,7 @@
   </div>
 
   <!-- All Sites Manager Modal -->
-  <div class="modal-bg" id="managerModal">
+  <div class="modal-bg" id="managerModal" onclick="if(event.target===this)closeManager()">
     <div class="sheet" style="height:86vh;">
       <div class="sheet-hdr">
         <span class="sheet-title" id="managerTitle">Sites</span>
@@ -883,6 +993,9 @@
     </div>
   </div>
 
+  <!-- Mobile Swipe Action Toast -->
+  <div class="swipe-toast" id="swipeToast"></div>
+
   <script>
     const CAT_KEY = "st_custom_categories_v1", ADD_KEY = "st_added_sources_v1", DEL_KEY = "st_deleted_sources_v1", READ_KEY = "st_read_v1", IGN_KEY = "st_ignored_v1", SAVED_KEY = "st_saved_v1", REN_SITE_KEY = "st_site_renames_v1", REN_CAT_KEY = "st_cat_renames_v1", TOK_KEY = "st_gh_token_v1", GEM_KEY = "st_gemini_api_key_v1", SUM_CACHE_KEY = "st_ru_summaries_v2", PREF_KEY = "st_prefs_v3", SPLIT_KEY = "st_split_width_v1";
     const REPO_API = "https://api.github.com/repos/Ansaridata/Website-Track";
@@ -900,7 +1013,16 @@
 
     let allItems = [], jsonSources = [], lastPostMap = {}, itemCatMap = {}, readerTextCache = {}, loadingReaderIds = new Set(), syncTimer = null, summarizingIds = new Set(), openSummaryIds = new Set(), aiChatHistory = {}, chattingIds = new Set();
     let selectedTab = "All", selectedSite = "ALL", showPosts = prefs.showPosts !== false, showPdfs = prefs.showPdfs !== false, autoPreview = prefs.autoPreview !== false, onlyToday = false, hideRead = prefs.hideRead !== false, hideIgnored = prefs.hideIgnored !== false, viewMode = prefs.viewMode || "magazine";
-    let activeItemId = null, editingSite = null, matchedExisting = null, filterUncatOnly = false, filterZeroOnly = false, sortMode = "az";
+    let activeItemId = null, editingSite = null, matchedExisting = null, filterUncatOnly = false, filterZeroOnly = false, sortMode = "az", toastTimer = null;
+
+    function showSwipeToast(msg) {
+      const el = document.getElementById("swipeToast");
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 1900);
+    }
 
     function savePrefs() {
       localStorage.setItem(PREF_KEY, JSON.stringify({ showPosts, showPdfs, autoPreview, hideRead, hideIgnored, viewMode }));
@@ -921,6 +1043,101 @@
 
     document.querySelectorAll(".view-opt").forEach(btn => {
       btn.addEventListener("click", () => applyViewMode(btn.dataset.vmode));
+    });
+
+    /* ================= GMAIL-STYLE TOUCH SWIPE (LEFT = IGNORE, RIGHT = READ LATER) ================= */
+    let swipeState = null;
+
+    listPaneEl.addEventListener("touchstart", e => {
+      if (e.touches.length !== 1) return;
+      const card = e.target.closest(".card[data-id]");
+      if (!card) return;
+      const shell = card.closest(".swipe-shell");
+      swipeState = {
+        card,
+        shell,
+        bg: shell ? shell.querySelector(".swipe-bg") : null,
+        id: card.dataset.id,
+        startX: e.touches[0].clientX,
+        startY: e.touches[0].clientY,
+        dx: 0,
+        locked: false,
+        cancelled: false,
+        vibrated: false
+      };
+      card.style.transition = "none";
+    }, { passive: true });
+
+    listPaneEl.addEventListener("touchmove", e => {
+      if (!swipeState || swipeState.cancelled) return;
+      const dx = e.touches[0].clientX - swipeState.startX;
+      const dy = e.touches[0].clientY - swipeState.startY;
+
+      if (!swipeState.locked) {
+        if (Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx)) {
+          swipeState.cancelled = true;
+          return;
+        }
+        if (Math.abs(dx) > 12) {
+          swipeState.locked = true;
+        } else {
+          return;
+        }
+      }
+
+      if (e.cancelable) e.preventDefault();
+      swipeState.dx = Math.max(-150, Math.min(150, dx));
+      swipeState.card.style.transform = `translateX(${swipeState.dx}px)`;
+
+      if (!swipeState.vibrated && Math.abs(swipeState.dx) >= 72) {
+        swipeState.vibrated = true;
+        if (navigator.vibrate) navigator.vibrate(18);
+      }
+
+      if (swipeState.bg) {
+        swipeState.bg.classList.toggle("swiping-right", swipeState.dx > 18);
+        swipeState.bg.classList.toggle("swiping-left", swipeState.dx < -18);
+      }
+    }, { passive: false });
+
+    listPaneEl.addEventListener("touchend", () => {
+      if (!swipeState) return;
+      const { card, bg, id, dx, locked, cancelled } = swipeState;
+      swipeState = null;
+
+      if (cancelled || !locked) {
+        card.style.transition = "transform 0.18s ease";
+        card.style.transform = "";
+        if (bg) bg.classList.remove("swiping-right", "swiping-left");
+        return;
+      }
+
+      const it = getAllCombinedItems().find(x => x.id === id);
+      if (!it) {
+        card.style.transform = "";
+        return;
+      }
+
+      if (dx <= -72) {
+        // Left swipe -> Gmail-style slide out & Ignore
+        card.style.transition = "transform 0.18s ease-out";
+        card.style.transform = "translateX(-105%)";
+        setTimeout(() => {
+          toggleIgnored(it);
+          showSwipeToast(isIgnored(it) ? "✕ Ignored" : "Restored");
+        }, 160);
+      } else if (dx >= 72) {
+        // Right swipe -> Gmail-style bounce back & Read Later
+        card.style.transition = "transform 0.2s cubic-bezier(0.22, 1, 0.36, 1)";
+        card.style.transform = "";
+        if (bg) bg.classList.remove("swiping-right", "swiping-left");
+        toggleSaved(it);
+        showSwipeToast(isSaved(it) ? "★ Saved to Read Later" : "Removed from Read Later");
+      } else {
+        card.style.transition = "transform 0.18s ease";
+        card.style.transform = "";
+        if (bg) bg.classList.remove("swiping-right", "swiping-left");
+      }
     });
 
     /* ================= RESIZABLE SPLIT DIVIDER ================= */
@@ -1717,7 +1934,7 @@
       const filtered = getFilteredItems(true);
       const list = document.getElementById("postList");
       if (!filtered.length) {
-        list.innerHTML = `<div class="empty">${selectedTab === "__SAVED__" ? "Read Later me abhi koi post save nahi hai." : "Is filter me koi post nahi mila."}</div>`;
+        list.innerHTML = `<div class="empty">${selectedTab === "__SAVED__" ? "Read Later me abhi koi post save nahi hai. Kisi bhi post ko Right Swipe ya ☆ se save karein." : "Is filter me koi post nahi mila."}</div>`;
         if (!activeItemId) {
           document.getElementById("desktopPreviewPane").innerHTML = `<div class="empty" style="margin:auto;">Is view me koi post nahi hai.</div>`;
         }
@@ -1732,19 +1949,25 @@
         const unreadDot = (!r && !ign) ? `<span class="unread-dot" title="Unread"></span>` : "";
         const snippet = getCleanSnippet(it);
 
-        return `<div class="card ${r ? 'watched' : ''} ${ign ? 'ignored' : ''} ${sv ? 'bookmarked' : ''} ${sel ? 'selected' : ''}" data-id="${esc(it.id)}">
-          ${buildCardThumbHTML(it)}
-          <div class="info">
-            <div class="title">${unreadDot}${esc(cleanTitle(it.title))}</div>
-            <span class="sub"><span class="ch-link" data-sname="${esc(it.source)}">${esc(it.source)}</span> • ${esc(it.pubDate || it.timestamp)}</span>
-            <div class="snippet">${esc(snippet)}</div>
-            <div class="card-acts">
-              ${pdf ? `<span class="pdf-tag">PDF</span>` : ""}
-              ${statusBadge}
-              <button class="bm-btn ${sv ? 'done' : ''}" data-sid="${esc(it.id)}" title="${sv ? 'Remove from Read Later' : 'Save for Read Later'}">${sv ? '★ Saved' : '☆'}</button>
-              <button class="w-btn ${r ? 'done' : ''}" data-rid="${esc(it.id)}" title="Mark read">✓</button>
-              <button class="ign-btn ${ign ? 'done' : ''}" data-iid="${esc(it.id)}" title="Ignore post">✕</button>
-              <button class="cat-chip ${ok ? 'assigned' : ''}" data-edit-site="${esc(it.source)}">${ok ? esc(cat) : '+ Cat'}</button>
+        return `<div class="swipe-shell">
+          <div class="swipe-bg">
+            <span class="swipe-pill right-pill"><span class="sp-ico">★</span> Read Later</span>
+            <span class="swipe-pill left-pill"><span class="sp-ico">✕</span> Ignore</span>
+          </div>
+          <div class="card ${r ? 'watched' : ''} ${ign ? 'ignored' : ''} ${sv ? 'bookmarked' : ''} ${sel ? 'selected' : ''}" data-id="${esc(it.id)}">
+            ${buildCardThumbHTML(it)}
+            <div class="info">
+              <div class="title">${unreadDot}${esc(cleanTitle(it.title))}</div>
+              <span class="sub"><span class="ch-link" data-sname="${esc(it.source)}">${esc(it.source)}</span> • ${esc(it.pubDate || it.timestamp)}</span>
+              <div class="snippet">${esc(snippet)}</div>
+              <div class="card-acts">
+                ${pdf ? `<span class="pdf-tag">PDF</span>` : ""}
+                ${statusBadge}
+                <button class="bm-btn ${sv ? 'done' : ''}" data-sid="${esc(it.id)}" title="${sv ? 'Remove from Read Later' : 'Save for Read Later'}">${sv ? '★ Saved' : '☆'}</button>
+                <button class="w-btn ${r ? 'done' : ''}" data-rid="${esc(it.id)}" title="Mark read">✓</button>
+                <button class="ign-btn ${ign ? 'done' : ''}" data-iid="${esc(it.id)}" title="Ignore post">✕</button>
+                <button class="cat-chip ${ok ? 'assigned' : ''}" data-edit-site="${esc(it.source)}">${ok ? esc(cat) : '+ Cat'}</button>
+              </div>
             </div>
           </div>
         </div>`;
@@ -1761,7 +1984,6 @@
         : safeLink;
 
       const key = itemKey(it);
-      // PDFs auto-open in Google Docs iframe; web pages use Clean Reader View so blank X-Frame-Options boxes never appear
       const autoShowPdfIframe = Boolean(autoPreview && pdf && embedUrl);
 
       const isSummaryOpen = openSummaryIds.has(key);
@@ -1770,8 +1992,6 @@
       const ruSummaryText = ruSummaryCache[key] || buildSmartFallbackRomanUrdu(it);
       const ruLabel = isLoadingAi
         ? "✦ Roman Urdu Summary & AI Chat (Generating...)"
-        : ruSummaryCache[key] && !ruSummaryCache[key].startsWith("⚠️")
-        ? "✦ Roman Urdu Summary & AI Chat"
         : "✦ Roman Urdu Summary & AI Chat";
 
       const msgs = aiChatHistory[key] || [];
@@ -1893,14 +2113,35 @@
       loadReaderContentForItem(it);
 
       if (window.innerWidth < 820) {
-        document.getElementById("detailModal").classList.add("open");
+        const modal = document.getElementById("detailModal");
+        modal.classList.add("open");
+        const sheet = modal.querySelector(".sheet");
+        if (sheet) sheet.scrollTop = 0;
+        if (!history.state || !history.state.previewOpen) {
+          history.pushState({ previewOpen: true }, "");
+        }
+      }
+    }
+
+    window.addEventListener("popstate", () => {
+      const modal = document.getElementById("detailModal");
+      if (modal && modal.classList.contains("open")) {
+        modal.classList.remove("open");
+      }
+    });
+
+    function closeDetail() {
+      const modal = document.getElementById("detailModal");
+      if (modal) modal.classList.remove("open");
+      if (history.state && history.state.previewOpen) {
+        history.back();
       }
     }
 
     function filterBySiteName(srcName) {
       selectedTab = "All";
       selectedSite = srcName;
-      closeDetail();
+      document.getElementById("detailModal").classList.remove("open");
       closePicker();
       closeManager();
       renderTabs();
@@ -1953,7 +2194,7 @@
       if (!it) return;
       try {
         await navigator.clipboard.writeText(`${cleanTitle(it.title)}\n${it.link}`);
-        alert("Link copy ho gaya!");
+        showSwipeToast("Link copy ho gaya!");
       } catch (_) {}
     }
 
@@ -2011,8 +2252,6 @@
         toggleRomanUrduBox(activeItemId);
       }
     });
-
-    const closeDetail = () => document.getElementById("detailModal").classList.remove("open");
 
     /* ================= EDIT WEBSITE ================= */
     function openPicker(srcName) {
