@@ -326,7 +326,7 @@
       vertical-align: middle;
     }
 
-    /* 1. MAGAZINE VIEW (Default) */
+    /* 1. MAGAZINE VIEW */
     .thumb-wrap {
       position: relative;
       width: 104px;
@@ -383,7 +383,7 @@
       word-break: break-word;
     }
 
-    /* 2. CARDS VIEW (Proper Fixed-Height Grid Cards) */
+    /* 2. CARDS VIEW */
     .list-pane.view-cards {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
@@ -403,15 +403,9 @@
       border-top: 3.5px solid var(--accent);
     }
     .list-pane.view-cards .card.watched,
-    .list-pane.view-cards .card.ignored {
-      border-top-color: #cbd5e1;
-    }
-    .list-pane.view-cards .card.bookmarked {
-      border-top-color: #f59e0b;
-    }
-    .list-pane.view-cards .card.selected {
-      border-top-color: #1d4ed8;
-    }
+    .list-pane.view-cards .card.ignored { border-top-color: #cbd5e1; }
+    .list-pane.view-cards .card.bookmarked { border-top-color: #f59e0b; }
+    .list-pane.view-cards .card.selected { border-top-color: #1d4ed8; }
     .list-pane.view-cards .thumb-wrap {
       width: 100%;
       min-width: 100%;
@@ -425,30 +419,15 @@
       flex: 1;
       justify-content: space-between;
     }
-    .list-pane.view-cards .title {
-      -webkit-line-clamp: 3;
-      font-size: 13px;
-    }
-    .list-pane.view-cards .snippet {
-      -webkit-line-clamp: 2;
-      font-size: 11.5px;
-    }
+    .list-pane.view-cards .title { -webkit-line-clamp: 3; font-size: 13px; }
+    .list-pane.view-cards .snippet { -webkit-line-clamp: 2; font-size: 11.5px; }
 
-    /* 3. TITLE-ONLY COMPACT VIEW */
-    .list-pane.view-title {
-      gap: 5px;
-    }
-    .list-pane.view-title .card {
-      padding: 7px 10px;
-    }
+    /* 3. TITLE-ONLY VIEW */
+    .list-pane.view-title { gap: 5px; }
+    .list-pane.view-title .card { padding: 7px 10px; }
     .list-pane.view-title .thumb-wrap,
-    .list-pane.view-title .snippet {
-      display: none !important;
-    }
-    .list-pane.view-title .title {
-      -webkit-line-clamp: 2;
-      font-size: 13px;
-    }
+    .list-pane.view-title .snippet { display: none !important; }
+    .list-pane.view-title .title { -webkit-line-clamp: 2; font-size: 13px; }
 
     .card-acts { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; margin-top: 3px; }
     .w-btn, .ign-btn, .bm-btn {
@@ -486,7 +465,7 @@
     }
     .cat-chip.assigned { background: #eff6ff; border-color: #bfdbfe; color: #1d4ed8; font-weight: 500; }
 
-    /* Yellow Highlighted Roman Urdu Summary Box */
+    /* Yellow Highlighted Roman Urdu Summary & Interactive AI Chat Box */
     .ru-summary-box {
       background: #fef9c3;
       border: 1px solid #fde047;
@@ -533,6 +512,88 @@
       word-break: break-word;
     }
 
+    /* Interactive AI Chat inside AI Section */
+    .ai-chat-wrap {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed #eab308;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .ai-quick-row {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+    .ai-qchip {
+      background: #fef08a;
+      border: 1px solid #facc15;
+      color: #713f12;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+    .ai-qchip:hover { background: #fde047; }
+    .ai-chat-log {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+    .ai-msg {
+      padding: 7px 10px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      line-height: 1.5;
+      white-space: pre-line;
+      word-break: break-word;
+    }
+    .ai-msg.user {
+      background: #fef08a;
+      color: #422006;
+      font-weight: 600;
+      align-self: flex-end;
+      max-width: 88%;
+    }
+    .ai-msg.bot {
+      background: #ffffff;
+      border: 1px solid #fde047;
+      color: #1e293b;
+      align-self: flex-start;
+      max-width: 96%;
+    }
+    .ai-chat-form {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .ai-chat-input {
+      flex: 1;
+      background: #ffffff !important;
+      border: 1px solid #eab308 !important;
+      border-radius: 16px !important;
+      padding: 6px 11px !important;
+      font-size: 12.5px !important;
+      color: #0f172a !important;
+    }
+    .ai-send-btn {
+      background: #ca8a04;
+      color: #fff;
+      border: none;
+      border-radius: 16px;
+      padding: 6px 13px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .ai-send-btn:hover { background: #a16207; }
+    .ai-send-btn:disabled { opacity: 0.6; cursor: wait; }
+
     .pv-header { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; padding-bottom: 8px; border-bottom: 1px solid var(--border); margin-bottom: 10px; }
     .pv-source-badge { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; color: var(--accent); cursor: pointer; }
     .pv-source-badge:hover { text-decoration: underline; }
@@ -541,7 +602,7 @@
     .pv-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
     .pv-hero-img { width: 100%; max-height: 240px; object-fit: cover; border-radius: 10px; margin-bottom: 10px; border: 1px solid var(--border); }
 
-    /* Reader Mode Box for Sites That Block Iframes */
+    /* Reader Mode Box */
     .reader-card {
       background: var(--surface-alt);
       border: 1px solid var(--border);
@@ -554,6 +615,7 @@
       justify-content: space-between;
       align-items: center;
       gap: 8px;
+      flex-wrap: wrap;
       padding-bottom: 8px;
       margin-bottom: 10px;
       border-bottom: 1px solid var(--border);
@@ -678,7 +740,7 @@
         <button class="toggle-btn active" id="postsToggle">Posts</button>
         <button class="toggle-btn active" id="pdfsToggle">PDFs</button>
         <button class="toggle-btn" id="todayToggle">Today</button>
-        <button class="toggle-btn active" id="autoPreviewToggle" title="Click karte hi Reader / PDF preview kholein">Auto Preview</button>
+        <button class="toggle-btn active" id="autoPreviewToggle" title="PDFs aur Reader view automatic kholein">Auto Preview</button>
         <button class="toggle-btn active" id="watchedToggle">Hide Read</button>
         <button class="toggle-btn active" id="ignoredToggle">Hide Ignored</button>
         <button class="toggle-btn mark-all" onclick="markCurrentViewRead()">✓ Mark All</button>
@@ -786,7 +848,7 @@
       <div class="sheet-hdr">
         <span class="sheet-title" id="managerTitle">Sites</span>
         <div class="hdr-actions">
-          <button class="hdr-btn ai-btn" onclick="setupGeminiApiKey()" title="Optional free Gemini key for AI Roman Urdu summaries">✦ AI Key</button>
+          <button class="hdr-btn ai-btn" onclick="setupGeminiApiKey()" title="Optional free Gemini key for AI Roman Urdu summaries & chat">✦ AI Key</button>
           <button class="hdr-btn" onclick="openRenameCatModal()">✎ Rename Cat</button>
           <button class="save-btn" onclick="toggleAddBox()">+ Add</button>
           <button class="close-btn" onclick="closeManager()">✕</button>
@@ -836,7 +898,7 @@
     let ruSummaryCache = JSON.parse(localStorage.getItem(SUM_CACHE_KEY) || "{}");
     let prefs = JSON.parse(localStorage.getItem(PREF_KEY) || "null") || { showPosts: true, showPdfs: true, autoPreview: true, hideRead: true, hideIgnored: true, viewMode: "magazine" };
 
-    let allItems = [], jsonSources = [], lastPostMap = {}, itemCatMap = {}, readerTextCache = {}, loadingReaderIds = new Set(), syncTimer = null, summarizingIds = new Set(), openSummaryIds = new Set();
+    let allItems = [], jsonSources = [], lastPostMap = {}, itemCatMap = {}, readerTextCache = {}, loadingReaderIds = new Set(), syncTimer = null, summarizingIds = new Set(), openSummaryIds = new Set(), aiChatHistory = {}, chattingIds = new Set();
     let selectedTab = "All", selectedSite = "ALL", showPosts = prefs.showPosts !== false, showPdfs = prefs.showPdfs !== false, autoPreview = prefs.autoPreview !== false, onlyToday = false, hideRead = prefs.hideRead !== false, hideIgnored = prefs.hideIgnored !== false, viewMode = prefs.viewMode || "magazine";
     let activeItemId = null, editingSite = null, matchedExisting = null, filterUncatOnly = false, filterZeroOnly = false, sortMode = "az";
 
@@ -1003,15 +1065,14 @@
         });
         if (res.ok) {
           const txt = await res.text();
-          if (txt && txt.length > 200) {
-            // Strip Jina metadata header lines if present
+          if (txt && txt.length > 180) {
             const cleaned = txt
               .replace(/^Title:.*\n?/gm, "")
               .replace(/^URL Source:.*\n?/gm, "")
               .replace(/^Published Time:.*\n?/gm, "")
               .replace(/^Markdown Content:\s*/gm, "")
               .trim();
-            return cleaned.slice(0, 6000);
+            return cleaned.slice(0, 6500);
           }
         }
       } catch (_) {}
@@ -1032,7 +1093,7 @@
         if (fetched) {
           readerTextCache[key] = fetched;
           if ((it.summary || "").length < 300) {
-            it.summary = fetched.slice(0, 1200);
+            it.summary = fetched.slice(0, 1400);
           }
         } else {
           readerTextCache[key] = "__NONE__";
@@ -1043,11 +1104,58 @@
       }
     }
 
-    /* ================= ROMAN URDU 3-5 LINE SUMMARY ENGINE ================= */
+    /* ================= GEMINI API CALLER (SUMMARY & CHAT) ================= */
+    async function callGeminiWithFallback(apiKey, contentsArray, maxTokens = 450) {
+      const modelsToTry = ["gemini-3.5-flash-lite", "gemini-2.5-flash-lite", "gemini-2.5-flash"];
+      let lastErr = "Gemini API error";
+
+      for (const modelName of modelsToTry) {
+        const payload = {
+          contents: contentsArray,
+          tools: [{ google_search: {} }],
+          generationConfig: { temperature: 0.35, maxOutputTokens: maxTokens }
+        };
+
+        let res = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(apiKey)}`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          }
+        );
+
+        if (!res.ok) {
+          delete payload.tools;
+          res = await fetch(
+            `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(apiKey)}`,
+            {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(payload)
+            }
+          );
+        }
+
+        const data = await res.json();
+        if (res.ok) {
+          const text = (data?.candidates?.[0]?.content?.parts || [])
+            .map(p => p.text || "")
+            .join("")
+            .trim();
+          if (text) return text;
+        } else {
+          lastErr = data?.error?.message || `HTTP ${res.status}`;
+          if (/API key not valid|API_KEY_INVALID/i.test(lastErr)) break;
+        }
+      }
+      throw new Error(lastErr);
+    }
+
     function setupGeminiApiKey() {
       const cur = (localStorage.getItem(GEM_KEY) || "").trim();
       const inp = prompt(
-        "Optional: Apna free Google Gemini API Key (aistudio.google.com/apikey) paste karein taaki AI Roman Urdu summary bane (khali chhod kar OK dabane par key hat jayegi):",
+        "Optional: Apna free Google Gemini API Key (aistudio.google.com/apikey) paste karein taaki AI Roman Urdu summary & chat kaam kare (khali chhod kar OK dabane par key hat jayegi):",
         cur
       );
       if (inp === null) return;
@@ -1060,7 +1168,7 @@
         }
       } else {
         localStorage.removeItem(GEM_KEY);
-        alert("Gemini API key hata diya gaya. Built-in Roman Urdu summary active rahega.");
+        alert("Gemini API key hata diya gaya.");
       }
     }
 
@@ -1105,7 +1213,7 @@
           if (fetchedBody) {
             richText = fetchedBody;
             readerTextCache[key] = fetchedBody;
-            it.summary = fetchedBody.slice(0, 1200);
+            it.summary = fetchedBody.slice(0, 1400);
           }
         }
 
@@ -1117,52 +1225,11 @@
           `URL: ${it.link}\n` +
           `Article Content: ${richText.slice(0, 4500)}`;
 
-        const modelsToTry = ["gemini-3.5-flash-lite", "gemini-2.5-flash-lite", "gemini-2.5-flash"];
-        let aiText = "";
-        let lastErr = "Gemini API error";
-
-        for (const modelName of modelsToTry) {
-          const payload = {
-            contents: [{ parts: [{ text: promptText }] }],
-            tools: [{ google_search: {} }],
-            generationConfig: { temperature: 0.3, maxOutputTokens: 420 }
-          };
-
-          let res = await fetch(
-            `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(apiKey)}`,
-            {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify(payload)
-            }
-          );
-
-          if (!res.ok) {
-            delete payload.tools;
-            res = await fetch(
-              `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(apiKey)}`,
-              {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(payload)
-              }
-            );
-          }
-
-          const data = await res.json();
-          if (res.ok) {
-            aiText = (data?.candidates?.[0]?.content?.parts || [])
-              .map(p => p.text || "")
-              .join("")
-              .trim();
-            if (aiText) break;
-          } else {
-            lastErr = data?.error?.message || `HTTP ${res.status}`;
-            if (/API key not valid|API_KEY_INVALID/i.test(lastErr)) break;
-          }
-        }
-
-        if (!aiText) throw new Error(lastErr);
+        const aiText = await callGeminiWithFallback(
+          apiKey,
+          [{ role: "user", parts: [{ text: promptText }] }],
+          420
+        );
 
         ruSummaryCache[key] = aiText;
         ruSummaryCache = Object.fromEntries(Object.entries(ruSummaryCache).slice(-350));
@@ -1174,6 +1241,77 @@
         summarizingIds.delete(key);
         if (activeItemId === it.id) renderPreviewPanel(it);
       }
+    }
+
+    async function askAiAboutPost(id, presetQuestion = "") {
+      const it = getAllCombinedItems().find(x => x.id === id);
+      if (!it) return;
+      const key = itemKey(it);
+      const apiKey = (localStorage.getItem(GEM_KEY) || "").trim();
+      if (!apiKey) {
+        setupGeminiApiKey();
+        return;
+      }
+
+      const inputEl = document.querySelector(`[data-aichat-input="${CSS.escape(id)}"]`);
+      const question = (presetQuestion || (inputEl ? inputEl.value : "")).trim();
+      if (!question || chattingIds.has(key)) return;
+
+      if (inputEl) inputEl.value = "";
+      if (!aiChatHistory[key]) aiChatHistory[key] = [];
+      aiChatHistory[key].push({ role: "user", text: question });
+
+      chattingIds.add(key);
+      if (activeItemId === it.id) renderPreviewPanel(it);
+
+      try {
+        let richText = (readerTextCache[key] && readerTextCache[key] !== "__NONE__")
+          ? readerTextCache[key]
+          : (it.summary || "").trim();
+
+        if (richText.length < 250) {
+          const fetchedBody = await fetchArticleTextViaProxy(it.link);
+          if (fetchedBody) {
+            richText = fetchedBody;
+            readerTextCache[key] = fetchedBody;
+          }
+        }
+
+        const contextIntro =
+          `You are a helpful AI assistant for a Senior Clinical Research Project Manager in India. Answer the user's question about this article/notice in clear, natural Roman Urdu (keeping medical/regulatory/project terms like CAR-T, CDSCO, ICH-GCP, Phase I/II, PMP in English). Be concise, practical, and accurate.\n\n` +
+          `Article Source: ${it.source} (${getCategory(it.source, it.category)})\n` +
+          `Article Title: ${cleanTitle(it.title)}\n` +
+          `Article URL: ${it.link}\n` +
+          `Summary: ${ruSummaryCache[key] || ""}\n` +
+          `Article Content: ${richText.slice(0, 4500)}`;
+
+        const contents = [
+          { role: "user", parts: [{ text: contextIntro }] },
+          { role: "model", parts: [{ text: "Samajh gaya. Main is article ke baare me aapke sawalon ka jawab Roman Urdu me doonga." }] }
+        ];
+
+        aiChatHistory[key].slice(-6).forEach(msg => {
+          contents.push({
+            role: msg.role === "user" ? "user" : "model",
+            parts: [{ text: msg.text }]
+          });
+        });
+
+        const reply = await callGeminiWithFallback(apiKey, contents, 550);
+        aiChatHistory[key].push({ role: "bot", text: reply });
+      } catch (err) {
+        aiChatHistory[key].push({ role: "bot", text: `⚠️ Error: ${err.message}` });
+      } finally {
+        chattingIds.delete(key);
+        if (activeItemId === it.id) renderPreviewPanel(it);
+      }
+    }
+
+    function clearAiChat(id) {
+      const it = getAllCombinedItems().find(x => x.id === id);
+      if (!it) return;
+      delete aiChatHistory[itemKey(it)];
+      renderPreviewPanel(it);
     }
 
     function toggleRomanUrduBox(id) {
@@ -1613,12 +1751,6 @@
       }).join("");
     }
 
-    function canIframeEmbedDirectly(url, isPdf) {
-      if (!url) return false;
-      if (isPdf) return true;
-      return /(?:wikipedia\.org|pubmed\.ncbi\.nlm\.nih\.gov|immunoact\.com|icmr\.gov\.in|cdsco\.gov\.in|dhr\.gov\.in|iscr\.org|fda\.gov)/i.test(url);
-    }
-
     function buildPreviewHTML(it, embedBoxId) {
       const cat = getCategory(it.source, it.category), ok = cat !== "Uncategorized";
       const r = isRead(it), ign = isIgnored(it), sv = isSaved(it), pdf = isPdfItem(it);
@@ -1629,18 +1761,21 @@
         : safeLink;
 
       const key = itemKey(it);
-      const directEmbedAllowed = canIframeEmbedDirectly(safeLink, pdf);
-      const autoShowIframe = Boolean(autoPreview && directEmbedAllowed && embedUrl);
+      // PDFs auto-open in Google Docs iframe; web pages use Clean Reader View so blank X-Frame-Options boxes never appear
+      const autoShowPdfIframe = Boolean(autoPreview && pdf && embedUrl);
 
       const isSummaryOpen = openSummaryIds.has(key);
       const hasAiKey = Boolean((localStorage.getItem(GEM_KEY) || "").trim());
       const isLoadingAi = summarizingIds.has(key);
       const ruSummaryText = ruSummaryCache[key] || buildSmartFallbackRomanUrdu(it);
       const ruLabel = isLoadingAi
-        ? "✦ Roman Urdu Summary (AI generating...)"
+        ? "✦ Roman Urdu Summary & AI Chat (Generating...)"
         : ruSummaryCache[key] && !ruSummaryCache[key].startsWith("⚠️")
-        ? "✦ Roman Urdu Summary (AI)"
-        : "✦ Roman Urdu Summary";
+        ? "✦ Roman Urdu Summary & AI Chat"
+        : "✦ Roman Urdu Summary & AI Chat";
+
+      const msgs = aiChatHistory[key] || [];
+      const isChatting = chattingIds.has(key);
 
       const isReaderLoading = loadingReaderIds.has(key);
       const readerFullText = (readerTextCache[key] && readerTextCache[key] !== "__NONE__")
@@ -1661,9 +1796,9 @@
         <div class="pv-meta">Website: <b>${esc(it.source)}</b> • Category: <b>${esc(cat)}</b> • Fetched: ${esc(it.timestamp || it.pubDate || "Recent")}</div>
 
         <div class="pv-actions">
-          <button class="hdr-btn ai-btn ${isSummaryOpen ? 'active' : ''}" onclick="toggleRomanUrduBox('${esc(it.id)}')">✦ Roman Urdu</button>
+          <button class="hdr-btn ai-btn ${isSummaryOpen ? 'active' : ''}" onclick="toggleRomanUrduBox('${esc(it.id)}')">✦ Roman Urdu & AI</button>
           ${safeLink ? `<a class="hdr-btn primary" href="${esc(safeLink)}" target="_blank" rel="noopener">Open ${pdf ? 'PDF' : 'Portal'} ↗</a>` : ""}
-          ${embedUrl ? `<button class="hdr-btn ${autoShowIframe ? 'ok' : ''}" onclick="toggleInlineEmbed('${esc(embedBoxId)}', '${esc(embedUrl)}')">${autoShowIframe ? 'Hide Frame' : 'Raw Frame'}</button>` : ""}
+          ${embedUrl ? `<button class="hdr-btn ${autoShowPdfIframe ? 'ok' : ''}" onclick="toggleInlineEmbed('${esc(embedBoxId)}', '${esc(embedUrl)}')">${autoShowPdfIframe ? 'Hide PDF' : 'Raw Frame'}</button>` : ""}
           <button class="hdr-btn ${sv ? 'star-on' : ''}" onclick="toggleSaveById('${esc(it.id)}')">${sv ? '★ Saved' : '☆ Read Later'}</button>
           <button class="hdr-btn ${r ? 'ok' : ''}" onclick="toggleReadById('${esc(it.id)}')">${r ? '✓ Read' : 'Mark Read'}</button>
           <button class="hdr-btn ${ign ? 'del-btn' : ''}" onclick="toggleIgnoreById('${esc(it.id)}')">${ign ? '✕ Ignored' : 'Ignore'}</button>
@@ -1675,20 +1810,46 @@
             <div class="ru-summary-hdr">
               <span class="ru-summary-badge">${ruLabel}</span>
               <div style="display:flex;gap:6px;align-items:center;">
+                ${msgs.length ? `<button class="ru-regen-btn" onclick="clearAiChat('${esc(it.id)}')">Clear Chat</button>` : ""}
                 <button class="ru-regen-btn" onclick="regenActiveSummary('${esc(it.id)}')">${hasAiKey ? "↻ Refresh AI" : "+ Enable AI"}</button>
                 <button class="ru-regen-btn" onclick="toggleRomanUrduBox('${esc(it.id)}')">✕</button>
               </div>
             </div>
             <div class="ru-summary-text">${esc(ruSummaryText)}</div>
+
+            <!-- Interactive AI Chat inside AI Section -->
+            <div class="ai-chat-wrap">
+              <div class="ai-quick-row">
+                <button type="button" class="ai-qchip" onclick="askAiAboutPost('${esc(it.id)}', 'Is post ke 3 sabse important points Roman Urdu me batao')">Key Points</button>
+                <button type="button" class="ai-qchip" onclick="askAiAboutPost('${esc(it.id)}', 'Is update ka clinical research ya career par kya asar hai?')">Clinical / Career Impact</button>
+                <button type="button" class="ai-qchip" onclick="askAiAboutPost('${esc(it.id)}', 'Isme koi eligibility, deadline, ya action item hai toh batao')">Action / Deadlines</button>
+              </div>
+
+              ${msgs.length ? `
+                <div class="ai-chat-log">
+                  ${msgs.map(m => `<div class="ai-msg ${m.role === 'user' ? 'user' : 'bot'}">${esc(m.text)}</div>`).join("")}
+                </div>
+              ` : ""}
+
+              <form class="ai-chat-form" onsubmit="event.preventDefault(); askAiAboutPost('${esc(it.id)}');">
+                <input
+                  type="text"
+                  class="ai-chat-input"
+                  data-aichat-input="${esc(it.id)}"
+                  placeholder="${hasAiKey ? 'Is article ke baare me AI se sawal poochein...' : 'Pehle + Enable AI par free Gemini key save karein...'}"
+                  ${isChatting ? "disabled" : ""} />
+                <button type="submit" class="ai-send-btn" ${isChatting ? "disabled" : ""}>${isChatting ? "Thinking..." : "Ask AI"}</button>
+              </form>
+            </div>
           </div>
         ` : ""}
 
         <div id="${esc(embedBoxId)}">
-          ${autoShowIframe ? `
+          ${autoShowPdfIframe ? `
             <div class="embed-wrap">
               <div class="embed-note">
-                <span>Live ${pdf ? 'PDF Document' : 'Portal'} Preview</span>
-                <span>Agar blank dikhe toh upar <b>Open ${pdf ? 'PDF' : 'Portal'} ↗</b> dabayein</span>
+                <span>Live PDF Document Viewer</span>
+                <span>Agar load na ho toh upar <b>Open PDF ↗</b> dabayein</span>
               </div>
               <iframe class="embed-frame" src="${esc(embedUrl)}" loading="lazy" referrerpolicy="no-referrer"></iframe>
             </div>
@@ -1696,8 +1857,8 @@
             ${thumb ? `<img class="pv-hero-img" src="${esc(thumb)}" alt="" onerror="this.remove()" />` : ""}
             <div class="reader-card">
               <div class="reader-card-hdr">
-                <span><b>Reader Preview</b> ${isReaderLoading ? "(Loading full article text...)" : ""}</span>
-                <span>Yeh website iframe embed block karti hai — poora page ke liye <b>Open Portal ↗</b> dabayein</span>
+                <span><b>Article Reader View</b> ${isReaderLoading ? "• Fetching full article text..." : ""}</span>
+                <span>Full website page ke liye upar <b>Open ${pdf ? 'PDF' : 'Portal'} ↗</b> dabayein</span>
               </div>
               <div class="reader-body">${esc(readerFullText || "Full article dekhne ke liye upar Open Portal ↗ par click karein.")}</div>
             </div>
