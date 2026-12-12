@@ -280,24 +280,6 @@
   },
   {
     "active": true,
-    "category": "Finance",
-    "sourceName": "ET Wealth & Personal Finance",
-    "parserType": "RSS",
-    "url": "https://economictimes.indiatimes.com/wealth/rssfeeds/837555174.cms",
-    "baseUrl": "https://economictimes.indiatimes.com",
-    "keywordFilter": ""
-  },
-  {
-    "active": true,
-    "category": "Finance",
-    "sourceName": "LiveMint Money & Tax",
-    "parserType": "RSS",
-    "url": "https://www.livemint.com/rss/money",
-    "baseUrl": "https://www.livemint.com",
-    "keywordFilter": ""
-  },
-  {
-    "active": true,
     "category": "News",
     "sourceName": "THE BETTER INDIA",
     "parserType": "HTML",
