@@ -416,18 +416,18 @@
   {
     "active": true,
     "category": "News",
-    "sourceName": "News IACT India",
+    "sourceName": "News IACT global",
     "parserType": "RSS",
-    "url": "https://news.google.com/rss/search?q=ImmunoACT+OR+NexCAR19&hl=en-IN&gl=IN&ceid=IN:en",
+    "url": "https://news.google.com/rss/search?q=ImmunoACT+OR+NexCAR19&hl=en",
     "baseUrl": "https://news.google.com",
     "keywordFilter": ""
   },
   {
     "active": true,
     "category": "News",
-    "sourceName": "NEWS search",
+    "sourceName": "News IACT India",
     "parserType": "RSS",
-    "url": "https://news.google.com/rss/search?q=ImmunoACT+OR+NexCAR19&hl=en",
+    "url": "https://news.google.com/rss/search?q=ImmunoACT+OR+NexCAR19&hl=en-IN&gl=IN&ceid=IN:en",
     "baseUrl": "https://news.google.com",
     "keywordFilter": ""
   }
