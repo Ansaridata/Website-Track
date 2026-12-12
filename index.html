@@ -78,8 +78,8 @@
     .del-btn { background: #fef2f2; border: 1px solid #fecaca; color: #dc2626; padding: 5px 10px; border-radius: 16px; font-size: 12px; font-weight: 600; cursor: pointer; }
 
     .toolbar-row { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; flex-wrap: wrap; }
-    .search-wrap { flex: 1.2; min-width: 160px; }
-    .site-drop-wrap { flex: 1; min-width: 150px; max-width: 230px; }
+    .search-wrap { flex: 1.2; min-width: 150px; }
+    .site-drop-wrap { flex: 1; min-width: 145px; max-width: 220px; }
     input[type="search"], input[type="text"], input[type="password"], select.cat-select {
       width: 100%;
       background: var(--surface-alt);
@@ -97,7 +97,33 @@
     }
     select.cat-select { appearance: auto; cursor: pointer; }
 
-    .filter-row { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+    /* Feedly View Mode Segmented Switcher */
+    .view-switch {
+      display: inline-flex;
+      background: var(--pill);
+      border: 1px solid #cbd5e1;
+      border-radius: 16px;
+      padding: 2px;
+      flex-shrink: 0;
+    }
+    .view-opt {
+      background: transparent;
+      border: none;
+      color: #475569;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 13px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .view-opt.active {
+      background: var(--surface);
+      color: var(--accent);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.1);
+    }
+
+    .filter-row { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; align-items: center; }
     .filter-row::-webkit-scrollbar, .tabs::-webkit-scrollbar, .sub-tabs::-webkit-scrollbar { display: none; }
     .toggle-btn {
       background: var(--surface);
@@ -198,15 +224,15 @@
         height: calc(100vh - 156px);
       }
       .list-pane {
-        width: 400px;
-        min-width: 270px;
+        width: 440px;
+        min-width: 280px;
         max-width: 72%;
         flex-shrink: 0;
         height: 100%;
         overflow-y: auto;
         background: var(--surface-alt);
         padding: 10px;
-        gap: 7px;
+        gap: 8px;
       }
       .split-divider {
         display: flex;
@@ -246,15 +272,16 @@
       }
     }
 
-    /* Distinct Read vs Unread Cards */
+    /* ==================== FEEDLY MULTIPLE VIEWS ==================== */
+    /* Base Card State (Unread vs Read) */
     .card {
       display: flex;
-      gap: 10px;
+      gap: 11px;
       background: #ffffff;
       border: 1px solid #cbd5e1;
       border-left: 4px solid var(--accent);
       border-radius: 10px;
-      padding: 10px 11px;
+      padding: 10px 12px;
       align-items: flex-start;
       cursor: pointer;
       box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
@@ -268,8 +295,11 @@
       box-shadow: none;
     }
     .card.watched .title, .card.ignored .title {
-      font-weight: 400;
+      font-weight: 500;
       color: #64748b;
+    }
+    .card.watched .snippet, .card.ignored .snippet {
+      color: #94a3b8;
     }
     .card.watched .thumb-wrap, .card.ignored .thumb-wrap {
       opacity: 0.65;
@@ -296,11 +326,12 @@
       vertical-align: middle;
     }
 
+    /* 1. MAGAZINE VIEW (Default - Feedly style with thumbnail + snippet) */
     .thumb-wrap {
       position: relative;
-      width: 84px;
-      min-width: 84px;
-      height: 62px;
+      width: 104px;
+      min-width: 104px;
+      height: 74px;
       border-radius: 8px;
       overflow: hidden;
       background: #e2e8f0;
@@ -323,24 +354,78 @@
       padding: 4px;
       border: 1px solid rgba(15, 23, 42, 0.06);
     }
-    .thumb-fallback .tf-code { font-size: 14px; letter-spacing: 0.4px; line-height: 1.1; }
+    .thumb-fallback .tf-code { font-size: 15px; letter-spacing: 0.4px; line-height: 1.1; }
     .thumb-fallback .tf-type { font-size: 9px; font-weight: 700; text-transform: uppercase; opacity: 0.78; letter-spacing: 0.5px; }
 
     .info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
     .title {
-      font-size: 13px;
-      font-weight: 600;
-      line-height: 1.35;
+      font-size: 13.5px;
+      font-weight: 700;
+      line-height: 1.32;
       color: var(--text);
       display: -webkit-box;
-      -webkit-line-clamp: 3;
+      -webkit-line-clamp: 2;
       -webkit-box-orient: vertical;
       overflow: hidden;
       word-break: break-word;
     }
     .sub { font-size: 11.5px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block; }
-    .ch-link { cursor: pointer; color: #334155; font-weight: 600; }
-    .ch-link:hover { color: var(--accent); text-decoration: underline; }
+    .ch-link { cursor: pointer; color: #16a34a; font-weight: 600; }
+    .ch-link:hover { text-decoration: underline; }
+    .snippet {
+      font-size: 12px;
+      line-height: 1.42;
+      color: #475569;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      word-break: break-word;
+    }
+
+    /* 2. CARDS VIEW (Grid/Large Visual Cards) */
+    .list-pane.view-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 10px;
+      align-content: start;
+    }
+    .list-pane.view-cards .card {
+      flex-direction: column;
+      padding: 0;
+      overflow: hidden;
+      gap: 0;
+    }
+    .list-pane.view-cards .thumb-wrap {
+      width: 100%;
+      min-width: 100%;
+      height: 128px;
+      border-radius: 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .list-pane.view-cards .info {
+      padding: 10px 11px;
+      width: 100%;
+    }
+    .list-pane.view-cards .snippet {
+      -webkit-line-clamp: 3;
+    }
+
+    /* 3. TITLE-ONLY COMPACT VIEW */
+    .list-pane.view-title {
+      gap: 5px;
+    }
+    .list-pane.view-title .card {
+      padding: 7px 10px;
+    }
+    .list-pane.view-title .thumb-wrap,
+    .list-pane.view-title .snippet {
+      display: none !important;
+    }
+    .list-pane.view-title .title {
+      -webkit-line-clamp: 2;
+      font-size: 13px;
+    }
 
     .card-acts { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; margin-top: 2px; }
     .w-btn, .ign-btn, .bm-btn {
@@ -471,7 +556,7 @@
       background: #ffffff;
     }
 
-    .empty { text-align: center; padding: 36px 16px; color: var(--muted); font-size: 13px; }
+    .empty { text-align: center; padding: 36px 16px; color: var(--muted); font-size: 13px; grid-column: 1 / -1; }
 
     .modal-bg { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.5); z-index: 50; display: none; align-items: flex-end; justify-content: center; }
     .modal-bg.open { display: flex; }
@@ -546,6 +631,11 @@
         <select id="siteFilterSelect" class="cat-select" title="Filter by specific website"></select>
       </div>
       <div class="filter-row">
+        <div class="view-switch" title="Feedly Layout View">
+          <button type="button" class="view-opt active" data-vmode="magazine">☰ Magazine</button>
+          <button type="button" class="view-opt" data-vmode="cards">⊞ Cards</button>
+          <button type="button" class="view-opt" data-vmode="title">≡ Title</button>
+        </div>
         <button class="toggle-btn active" id="postsToggle">Posts</button>
         <button class="toggle-btn active" id="pdfsToggle">PDFs</button>
         <button class="toggle-btn" id="todayToggle">Today</button>
@@ -562,7 +652,7 @@
 
   <!-- 2-Pane Split Workspace with Draggable Divider -->
   <div class="workspace" id="mainWorkspace">
-    <aside class="list-pane" id="postList"></aside>
+    <aside class="list-pane view-magazine" id="postList"></aside>
     <div class="split-divider" id="splitDivider" title="Drag karke panel ka size chhota-bada karein"></div>
     <main class="preview-pane" id="desktopPreviewPane">
       <div class="empty" style="margin:auto;">Left panel se kisi bhi post par click karke yahan padhein.</div>
@@ -693,7 +783,7 @@
   </div>
 
   <script>
-    const CAT_KEY = "st_custom_categories_v1", ADD_KEY = "st_added_sources_v1", DEL_KEY = "st_deleted_sources_v1", READ_KEY = "st_read_v1", IGN_KEY = "st_ignored_v1", SAVED_KEY = "st_saved_v1", REN_SITE_KEY = "st_site_renames_v1", REN_CAT_KEY = "st_cat_renames_v1", TOK_KEY = "st_gh_token_v1", GEM_KEY = "st_gemini_api_key_v1", SUM_CACHE_KEY = "st_ru_summaries_v1", PREF_KEY = "st_prefs_v2", SPLIT_KEY = "st_split_width_v1";
+    const CAT_KEY = "st_custom_categories_v1", ADD_KEY = "st_added_sources_v1", DEL_KEY = "st_deleted_sources_v1", READ_KEY = "st_read_v1", IGN_KEY = "st_ignored_v1", SAVED_KEY = "st_saved_v1", REN_SITE_KEY = "st_site_renames_v1", REN_CAT_KEY = "st_cat_renames_v1", TOK_KEY = "st_gh_token_v1", GEM_KEY = "st_gemini_api_key_v1", SUM_CACHE_KEY = "st_ru_summaries_v2", PREF_KEY = "st_prefs_v3", SPLIT_KEY = "st_split_width_v1";
     const REPO_API = "https://api.github.com/repos/Ansaridata/Website-Track";
 
     let customCats = JSON.parse(localStorage.getItem(CAT_KEY) || "{}");
@@ -705,18 +795,34 @@
     let siteRenames = JSON.parse(localStorage.getItem(REN_SITE_KEY) || "{}");
     let catRenames = JSON.parse(localStorage.getItem(REN_CAT_KEY) || "{}");
     let ruSummaryCache = JSON.parse(localStorage.getItem(SUM_CACHE_KEY) || "{}");
-    let prefs = JSON.parse(localStorage.getItem(PREF_KEY) || "null") || { showPosts: true, showPdfs: true, autoPreview: true, hideRead: true, hideIgnored: true };
+    let prefs = JSON.parse(localStorage.getItem(PREF_KEY) || "null") || { showPosts: true, showPdfs: true, autoPreview: true, hideRead: true, hideIgnored: true, viewMode: "magazine" };
 
     let allItems = [], jsonSources = [], lastPostMap = {}, itemCatMap = {}, syncTimer = null, summarizingIds = new Set(), openSummaryIds = new Set();
-    let selectedTab = "All", selectedSite = "ALL", showPosts = prefs.showPosts !== false, showPdfs = prefs.showPdfs !== false, autoPreview = prefs.autoPreview !== false, onlyToday = false, hideRead = prefs.hideRead !== false, hideIgnored = prefs.hideIgnored !== false;
+    let selectedTab = "All", selectedSite = "ALL", showPosts = prefs.showPosts !== false, showPdfs = prefs.showPdfs !== false, autoPreview = prefs.autoPreview !== false, onlyToday = false, hideRead = prefs.hideRead !== false, hideIgnored = prefs.hideIgnored !== false, viewMode = prefs.viewMode || "magazine";
     let activeItemId = null, editingSite = null, matchedExisting = null, filterUncatOnly = false, filterZeroOnly = false, sortMode = "az";
 
     function savePrefs() {
-      localStorage.setItem(PREF_KEY, JSON.stringify({ showPosts, showPdfs, autoPreview, hideRead, hideIgnored }));
+      localStorage.setItem(PREF_KEY, JSON.stringify({ showPosts, showPdfs, autoPreview, hideRead, hideIgnored, viewMode }));
     }
 
-    /* ================= RESIZABLE SPLIT DIVIDER ================= */
+    /* ================= FEEDLY VIEW MODE SWITCHER ================= */
     const listPaneEl = document.getElementById("postList");
+    function applyViewMode(mode) {
+      viewMode = ["magazine", "cards", "title"].includes(mode) ? mode : "magazine";
+      listPaneEl.classList.remove("view-magazine", "view-cards", "view-title");
+      listPaneEl.classList.add("view-" + viewMode);
+      document.querySelectorAll(".view-opt").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.vmode === viewMode);
+      });
+      savePrefs();
+    }
+    applyViewMode(viewMode);
+
+    document.querySelectorAll(".view-opt").forEach(btn => {
+      btn.addEventListener("click", () => applyViewMode(btn.dataset.vmode));
+    });
+
+    /* ================= RESIZABLE SPLIT DIVIDER ================= */
     const dividerEl = document.getElementById("splitDivider");
     const workspaceEl = document.getElementById("mainWorkspace");
 
@@ -760,6 +866,22 @@
     const isRead = it => Boolean(readMap[it.link] || readMap[it.id]);
     const isIgnored = it => Boolean(ignoredMap[it.link] || ignoredMap[it.id]);
     const isSaved = it => Boolean(savedMap[it.link] || savedMap[it.id]);
+
+    function getCleanSnippet(it) {
+      const title = cleanTitle(it.title || "");
+      let raw = String(it.summary || "")
+        .replace(/^(Table Row Details:|Direct PDF notice detected on.*|Extracted from.*|Published on.*)\s*/i, "")
+        .replace(/\(Fetched via Google News index for.*?\)/gi, "")
+        .replace(/\s+/g, " ")
+        .trim();
+      if (!raw || raw.toLowerCase() === title.toLowerCase() || raw.length < 18) {
+        return `Latest ${isPdfItem(it) ? "PDF document" : "update"} published on ${it.source || "portal"} (${getCategory(it.source, it.category)}).`;
+      }
+      if (raw.toLowerCase().startsWith(title.toLowerCase())) {
+        raw = raw.slice(title.length).replace(/^[\s\-:|–—]+/, "").trim();
+      }
+      return raw || title;
+    }
 
     function resolveSiteName(name) {
       let cur = String(name || "").trim();
@@ -837,7 +959,7 @@
     function setupGeminiApiKey() {
       const cur = (localStorage.getItem(GEM_KEY) || "").trim();
       const inp = prompt(
-        "Optional: Apna free Google Gemini API Key (aistudio.google.com/apikey) paste karein taaki har article ka AI Roman Urdu summary bane (khali chhod kar OK dabane par key hat jayegi):",
+        "Optional: Apna free Google Gemini API Key (aistudio.google.com/apikey) paste karein taaki AI Roman Urdu summary bane (khali chhod kar OK dabane par key hat jayegi):",
         cur
       );
       if (inp === null) return;
@@ -859,23 +981,14 @@
       const src = it.source || "Portal";
       const cat = getCategory(it.source, it.category);
       const pdf = isPdfItem(it);
-      const rawSum = String(it.summary || "")
-        .replace(/^(Table Row Details:|Direct PDF notice detected on.*|Extracted from.*|Published on.*)\s*/i, "")
-        .replace(/\(Fetched via Google News index for.*?\)/gi, "")
-        .replace(/\s+/g, " ")
-        .trim();
+      const snippet = getCleanSnippet(it);
 
       const lines = [];
       lines.push(`• Yeh ${pdf ? "official PDF notice" : "update"} "${src}" (${cat}) par publish hui hai.`);
       lines.push(`• Mukhya vishay: ${title}.`);
-
-      if (rawSum && rawSum.toLowerCase() !== title.toLowerCase() && rawSum.length > 25) {
-        const cleanBody = rawSum.length > 260 ? rawSum.slice(0, 257).replace(/\s+\S*$/, "") + "..." : rawSum;
-        lines.push(`• Khaas jaankari: ${cleanBody}`);
-      } else {
-        lines.push(`• Is post me ${cat} se judi latest announcement ya article details di gayi hain.`);
+      if (snippet && snippet.toLowerCase() !== title.toLowerCase()) {
+        lines.push(`• Khaas jaankari: ${snippet.slice(0, 260)}`);
       }
-
       lines.push(`• Poora document aur original link dekhne ke liye "Open ${pdf ? "PDF" : "Portal"} ↗" par click karein.`);
       return lines.join("\n");
     }
@@ -926,45 +1039,52 @@
           `URL: ${it.link}\n` +
           `Article Content: ${richText.slice(0, 4000)}`;
 
-        const payload = {
-          contents: [{ parts: [{ text: promptText }] }],
-          tools: [{ google_search: {} }],
-          generationConfig: { temperature: 0.3, maxOutputTokens: 420 }
-        };
+        const modelsToTry = ["gemini-3.5-flash-lite", "gemini-2.5-flash-lite", "gemini-2.5-flash"];
+        let aiText = "";
+        let lastErr = "Gemini API error";
 
-        let res = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
-          {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(payload)
-          }
-        );
+        for (const modelName of modelsToTry) {
+          const payload = {
+            contents: [{ parts: [{ text: promptText }] }],
+            tools: [{ google_search: {} }],
+            generationConfig: { temperature: 0.3, maxOutputTokens: 420 }
+          };
 
-        if (!res.ok) {
-          delete payload.tools;
-          res = await fetch(
-            `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
+          let res = await fetch(
+            `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(apiKey)}`,
             {
               method: "POST",
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify(payload)
             }
           );
+
+          if (!res.ok) {
+            delete payload.tools;
+            res = await fetch(
+              `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(apiKey)}`,
+              {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(payload)
+              }
+            );
+          }
+
+          const data = await res.json();
+          if (res.ok) {
+            aiText = (data?.candidates?.[0]?.content?.parts || [])
+              .map(p => p.text || "")
+              .join("")
+              .trim();
+            if (aiText) break;
+          } else {
+            lastErr = data?.error?.message || `HTTP ${res.status}`;
+            if (/API key not valid|API_KEY_INVALID/i.test(lastErr)) break;
+          }
         }
 
-        const data = await res.json();
-        if (!res.ok) {
-          const errMsg = data?.error?.message || `HTTP ${res.status}`;
-          throw new Error(errMsg);
-        }
-
-        const aiText = (data?.candidates?.[0]?.content?.parts || [])
-          .map(p => p.text || "")
-          .join("")
-          .trim();
-
-        if (!aiText) throw new Error("Empty response from Gemini");
+        if (!aiText) throw new Error(lastErr);
 
         ruSummaryCache[key] = aiText;
         ruSummaryCache = Object.fromEntries(Object.entries(ruSummaryCache).slice(-350));
@@ -1394,11 +1514,14 @@
         const sel = it.id === activeItemId;
         const statusBadge = ign ? `<span class="st-tag ign">Ignored</span>` : r ? `<span class="st-tag">Read</span>` : "";
         const unreadDot = (!r && !ign) ? `<span class="unread-dot" title="Unread"></span>` : "";
+        const snippet = getCleanSnippet(it);
+
         return `<div class="card ${r ? 'watched' : ''} ${ign ? 'ignored' : ''} ${sv ? 'bookmarked' : ''} ${sel ? 'selected' : ''}" data-id="${esc(it.id)}">
           ${buildCardThumbHTML(it)}
           <div class="info">
             <div class="title">${unreadDot}${esc(cleanTitle(it.title))}</div>
             <span class="sub"><span class="ch-link" data-sname="${esc(it.source)}">${esc(it.source)}</span> • ${esc(it.pubDate || it.timestamp)}</span>
+            <div class="snippet">${esc(snippet)}</div>
             <div class="card-acts">
               ${pdf ? `<span class="pdf-tag">PDF</span>` : ""}
               ${statusBadge}
