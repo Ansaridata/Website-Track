@@ -403,5 +403,14 @@
     "url": "https://en.m.wikipedia.org/w/api.php?action=featuredfeed&feed=onthisday&feedformat=atom",
     "baseUrl": "https://en.m.wikipedia.org",
     "keywordFilter": ""
+  },
+  {
+    "active": true,
+    "category": "News",
+    "sourceName": "Google News India",
+    "parserType": "HTML",
+    "url": "https://news.google.com/home?hl=en-IN&gl=IN&ceid=IN%3Aen",
+    "baseUrl": "https://news.google.com",
+    "keywordFilter": ""
   }
 ]
